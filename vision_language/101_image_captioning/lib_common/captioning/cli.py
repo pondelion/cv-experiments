@@ -39,6 +39,8 @@ def run_conditions(args: argparse.Namespace) -> None:
     progress_path = experiment / "runs/comparison_progress.json"
     progress = {"split_set": identity, "image_size": configuration["image_size"], "conditions": []}
     for condition in configuration["conditions"]:
+        if not condition.get("enabled", True):
+            continue
         name = condition["name"]
         run = experiment / "runs" / name
         run.mkdir(parents=True, exist_ok=True)
@@ -60,7 +62,12 @@ def run_conditions(args: argparse.Namespace) -> None:
                   "--log-interval-seconds", str(args.log_interval_seconds),
                   "--test-every-epochs", str(args.test_every_epochs)]
         summary_path = run / "training_summary.json"
-        if summary_path.exists() and json.loads(summary_path.read_text()).get("status", "").startswith("training finished"):
+        if summary_path.exists() and json.loads(summary_path.read_text()).get(
+            'status',
+            '',
+        ).startswith(
+            'training finished',
+        ):
             command = ["evaluate", "--checkpoint", portable(run / "best.pt", ROOT),
                        "--split", "test", "--output", portable(
                            run / 'test.predictions.json',
@@ -70,6 +77,12 @@ def run_conditions(args: argparse.Namespace) -> None:
             command = ["train", "--model", configuration["candidate"], "--name", name,
                        "--image-size", str(configuration["image_size"]), "--batch-size", "32",
                        "--backbone", condition.get("backbone", DEFAULT_BACKBONE),
+                       "--tokenizer", condition.get("tokenizer", "word"),
+                       "--tokenizer-name", condition.get(
+                           'tokenizer_name',
+                           'openai/clip-vit-base-patch16',
+                       ),
+                       "--max-length", str(condition.get("max_length", 40)),
                        "--train-backbone" if condition["train_backbone"] else "--freeze-backbone",
                        "--final-test"] + common
             if (run / "last.pt").exists():
@@ -155,6 +168,10 @@ def arguments() -> argparse.Namespace:
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--vocab-size", type=int, default=10000)
     parser.add_argument("--min-count", type=int, default=5)
+    parser.add_argument("--tokenizer", choices=("word", "clip"), default="word",
+                        help="Train-only word vocabulary or the complete pretrained CLIP BPE")
+    parser.add_argument("--tokenizer-name", default="openai/clip-vit-base-patch16",
+                        help="Pretrained CLIP tokenizer repository; used with --tokenizer clip")
     parser.add_argument(
         '--eval-metrics',
         nargs='+',

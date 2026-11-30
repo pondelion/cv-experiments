@@ -6,6 +6,7 @@ from pathlib import Path
 import random
 import time
 import importlib.metadata
+from functools import partial
 
 import torch
 from torch.utils.data import DataLoader, RandomSampler
@@ -19,7 +20,7 @@ from vision_language.lib_common.runtime import (
 from .. import ROOT, ANNOTATIONS as DATASET
 from ..data.io import portable, save_json, sha256
 from ..data.dataset import CaptionDataset, collate_captions, load_coco_caption_split
-from ..data.tokenizer import Vocabulary
+from ..data.tokenizer import Vocabulary, ClipTokenizer
 from ..data.splits import load_split_set, provenance
 from ..models import build_training_model
 from ..losses import CaptionLoss, build_loss
@@ -27,9 +28,9 @@ from .checkpoint import read_checkpoint, restore_training_state, save_checkpoint
 from .inference import evaluate_split
 
 
-def training_converged(history: list[dict], patience: int = 20,
-                       min_delta: float = 0.005) -> bool:
-    """Stop after validation CIDEr-D has plateaued for the configured patience.
+def early_stopping_status(history: list[dict], patience: int = 20,
+                          min_delta: float = 0.005) -> dict:
+    """Report validation selection and the remaining early-stopping patience.
 
     Args:
         history: Validation scores ordered by completed epoch.
@@ -37,16 +38,27 @@ def training_converged(history: list[dict], patience: int = 20,
         min_delta: Required improvement in raw CIDEr-D units.
 
     Returns:
-        Whether validation has plateaued long enough to stop training.
+        Best checkpoint epoch and score, meaningful-improvement reference,
+        elapsed and remaining patience, and the stopping decision. Scores are
+        raw CIDEr-D values. The absolute best checkpoint and the min_delta
+        reference are tracked separately because small gains still select weights.
     """
-    if not history:
-        return False
     best, last_improvement = float("-inf"), 0
     for point in history:
         score = point["scores"]["CIDEr_D"]
         if score > best + min_delta:
             best, last_improvement = score, point["epoch"]
-    return history[-1]["epoch"] - last_improvement >= patience
+    peak = max(history, key=lambda point: point["scores"]["CIDEr_D"], default=None)
+    elapsed = history[-1]["epoch"] - last_improvement if history else 0
+    return {"metric": "CIDEr_D", "mode": "max", "min_delta": min_delta,
+            "best_epoch": peak["epoch"] if peak else None,
+            "best_score": peak["scores"]["CIDEr_D"] if peak else None,
+            "last_improvement_epoch": last_improvement if history else None,
+            "reference_score": best if history else None,
+            "epochs_without_improvement": elapsed, "patience": patience,
+            "remaining_epochs": max(0, patience - elapsed),
+            "stop_epoch_if_no_improvement": last_improvement + patience if history else None,
+            "should_stop": bool(history) and elapsed >= patience}
 
 
 def evaluate_training_split(model, dataset, vocabulary, args, split: str = "val") -> dict:
@@ -55,7 +67,7 @@ def evaluate_training_split(model, dataset, vocabulary, args, split: str = "val"
     Args:
         model: Custom caption decoder.
         dataset: Selected validation images with all references.
-        vocabulary: Training-only vocabulary.
+        vocabulary: Word or BPE tokenizer selected for this run.
         args: CLI configuration.
         split: val or test; periodic test artifacts are separate from final test results.
 
@@ -194,8 +206,14 @@ def train(args: argparse.Namespace) -> dict:
     if (run / "last.pt").exists() and not args.resume:
         raise FileExistsError("Run already exists; choose another --name or explicitly --resume")
     run.mkdir(parents=True, exist_ok=True)
-    vocabulary = Vocabulary.from_training_file(DATASET / "captions_train.json",
-                                              args.vocab_size, args.min_count, definition["image_ids"]["train"])
+    if args.tokenizer == "clip":
+        vocabulary = ClipTokenizer(args.tokenizer_name)
+        args.token_ids = vocabulary.special_token_ids
+    else:
+        vocabulary = Vocabulary.from_training_file(
+            DATASET / "captions_train.json", args.vocab_size, args.min_count,
+            definition["image_ids"]["train"],
+        )
     vocabulary.save(run / "vocabulary.json")
     model, config = build_training_model(args.model, args, len(vocabulary.tokens))
     model = model.to(device)
@@ -219,7 +237,10 @@ def train(args: argparse.Namespace) -> dict:
                                               image_ids=definition["image_ids"]["test"])
         test_set = CaptionDataset(DATASET / "captions_test.json", test_images, test_captions,
                                   model.transform, vocabulary, args.max_length, first_only=True)
-    criterion, loss_config = build_loss(args.loss, args.loss_options)
+    loss_options = dict(args.loss_options)
+    if args.loss == "cross_entropy":
+        loss_options.setdefault("ignore_index", vocabulary.pad_token_id)
+    criterion, loss_config = build_loss(args.loss, loss_options)
     criterion = criterion.to(device)
     groups = model.optimizer_groups(args.lr, args.backbone_lr)
     loss_parameters = list(criterion.parameters())
@@ -234,7 +255,7 @@ def train(args: argparse.Namespace) -> dict:
         batch_size=effective_batch,
         sampler=RandomSampler(train_set, generator=torch.Generator().manual_seed(args.seed)),
         generator=torch.Generator().manual_seed(args.seed),
-        collate_fn=collate_captions,
+        collate_fn=partial(collate_captions, pad_token_id=vocabulary.pad_token_id),
         num_workers=args.image_workers,
         pin_memory=device.type == "cuda",
         persistent_workers=args.image_workers > 0,
@@ -253,6 +274,9 @@ def train(args: argparse.Namespace) -> dict:
                              "early_stopping": protocol["early_stopping"],
                              "warmup_steps": args.warmup_steps, "caption_pairs": len(train_set),
                              "shuffle": "DataLoader generator seeded with seed + epoch"}}
+    if args.tokenizer == "clip":
+        metadata["tokenizer"] = vocabulary.configuration
+        metadata["condition"]["tokenizer"] = "clip_bpe"
     if loss_parameters:
         metadata["parameters"]["loss_trainable"] = sum(
             (parameter.numel() for parameter in loss_parameters),
@@ -339,13 +363,15 @@ def train(args: argparse.Namespace) -> dict:
             criterion=criterion,
         )
         save_json(run / "history.json", history)
-        converged = training_converged(
+        stopping = early_stopping_status(
             validation_history, patience=protocol["early_stopping"]["patience_epochs"],
             min_delta=protocol["early_stopping"]["min_delta_raw"],
         )
+        converged = stopping["should_stop"]
         log_event({"event":"validation_checkpoint", "step":completed, "epoch":epoch + 1,
                    "val":last_evaluation["scores"], "best_val_cider_d":best_score,
                    "checkpoint":"last.pt", "converged":converged,
+                   "early_stopping": stopping,
                    "evaluation_seconds":evaluation_seconds})
         if args.test_every_epochs and (epoch + 1) % args.test_every_epochs == 0:
             evaluation_started = time.monotonic()
@@ -383,7 +409,8 @@ def train(args: argparse.Namespace) -> dict:
                "stop_reason": "early_stopping" if converged else "max_epochs",
                "resumed_from_step": first_step,
                "history": history,
-               "best_val_cider_d": best_score, "last_validation": last_evaluation, "elapsed_seconds": time.monotonic() - started,
+               "best_val_cider_d": best_score, "early_stopping": stopping,
+               "last_validation": last_evaluation, "elapsed_seconds": time.monotonic() - started,
                "artifacts": {"last_checkpoint": portable(run / "last.pt", ROOT),
                              "best_checkpoint": portable(run / "best.pt", ROOT)}}
     save_json(run / "training_summary.json", summary)

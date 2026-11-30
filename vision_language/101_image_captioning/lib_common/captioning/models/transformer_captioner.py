@@ -19,7 +19,7 @@ class TransformerCaptioner(CaptionModel):
     def __init__(self, decoder: dict, backbone_name: str = DEFAULT_BACKBONE,
                  image_size: int = 384, train_backbone: bool = True,
                  pretrained: bool = True, backbone_kwargs: dict | None = None,
-                 backbone: nn.Module | None = None):
+                 backbone: nn.Module | None = None, token_ids: dict | None = None):
         """Assemble reusable blocks without exposing their wiring to the trainer.
 
         Args:
@@ -30,6 +30,7 @@ class TransformerCaptioner(CaptionModel):
             pretrained: Load pretrained weights using the standard timm cache.
             backbone_kwargs: Additional timm constructor arguments.
             backbone: Optional injected backbone block with feature_dim and transform attributes.
+            token_ids: Optional PAD/BOS/EOS IDs for a pretrained tokenizer.
         """
         super().__init__()
         self.backbone_source = {"model": backbone_name, "pretrained": pretrained}
@@ -37,7 +38,7 @@ class TransformerCaptioner(CaptionModel):
             backbone_name, image_size, train_backbone, pretrained, backbone_kwargs
         )
         decoder = {**decoder, "visual_dim": self.backbone.feature_dim}
-        self.decoder = TransformerCaptionDecoder(DecoderConfig(**decoder))
+        self.decoder = TransformerCaptionDecoder(DecoderConfig(**decoder), **(token_ids or {}))
         self.transform = self.backbone.transform
         self.transform_config = self.backbone.transform_config
         self.configuration = {"decoder": asdict(
@@ -47,6 +48,8 @@ class TransformerCaptioner(CaptionModel):
                               "pretrained": pretrained, "backbone_kwargs": dict(
                                   backbone_kwargs or {},
                               )}
+        if token_ids:
+            self.configuration["token_ids"] = dict(token_ids)
 
     @classmethod
     def training_config(cls, options, vocabulary_size: int) -> dict:
@@ -59,13 +62,16 @@ class TransformerCaptioner(CaptionModel):
         Returns:
             Arguments for this complete caption model.
         """
-        return {"backbone_name": options.backbone, "image_size": options.image_size,
+        configuration = {"backbone_name": options.backbone, "image_size": options.image_size,
                 "train_backbone": options.train_backbone,
                 "pretrained": options.pretrained_backbone,
                 "backbone_kwargs": options.backbone_options,
                 "decoder": {"vocabulary_size": vocabulary_size, "dim": options.dim,
                             "layers": options.layers, "heads": options.heads,
                             "max_length": options.max_length, "dropout": options.dropout}}
+        if getattr(options, "token_ids", None):
+            configuration["token_ids"] = options.token_ids
+        return configuration
 
     def forward(self, images, tokens):
         """Predict next-token logits from images and caption prefixes.
@@ -90,7 +96,8 @@ class TransformerCaptioner(CaptionModel):
         """
         tokens = batch["tokens"]
         return {"logits": self(batch["images"], tokens[:, :-1]),
-                "targets": tokens[:, 1:], "target_mask": tokens[:, 1:].ne(0)}
+                "targets": tokens[:, 1:],
+                "target_mask": tokens[:, 1:].ne(self.decoder.pad_token_id)}
 
     @torch.no_grad()
     def generate(self, images):

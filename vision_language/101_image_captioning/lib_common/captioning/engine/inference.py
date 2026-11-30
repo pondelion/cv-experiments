@@ -3,6 +3,7 @@
 import argparse
 import json
 import math
+from functools import partial
 from pathlib import Path
 
 import torch
@@ -17,7 +18,7 @@ from vision_language.lib_common.runtime import (
 from .. import ROOT
 from ..data.io import portable, save_json, sha256
 from ..data.dataset import CaptionDataset, collate_captions, load_coco_caption_split
-from ..data.tokenizer import Vocabulary
+from ..data.tokenizer import Vocabulary, ClipTokenizer, tokenizer_from_metadata
 from ..data.splits import load_split_set, provenance
 from ..models import build_model, model_config_from_metadata
 from ..models.base import CaptionModel
@@ -28,7 +29,8 @@ from .checkpoint import read_checkpoint, cleanup_completed_run
 
 @torch.no_grad()
 def predict(model: CaptionModel, dataset: CaptionDataset,
-            vocabulary: Vocabulary, batch_size: int, workers: int = 0) -> list[dict]:
+            vocabulary: Vocabulary | ClipTokenizer, batch_size: int,
+            workers: int = 0) -> list[dict]:
     """Generate one caption per image using a standard PyTorch DataLoader.
 
     Args:
@@ -45,7 +47,7 @@ def predict(model: CaptionModel, dataset: CaptionDataset,
     loader = DataLoader(
         dataset,
         batch_size=batch_size,
-        collate_fn=collate_captions,
+        collate_fn=partial(collate_captions, pad_token_id=vocabulary.pad_token_id),
         num_workers=workers,
         pin_memory=device.type == "cuda",
         multiprocessing_context="spawn" if workers else None,
@@ -119,13 +121,14 @@ def run_prediction(args: argparse.Namespace) -> None:
                 'Final test evaluation requires completed training and val-selected best.pt',
             )
         summary = json.loads(summary_path.read_text())
-        if not summary.get("converged") or summary["metadata"]["split_set"] != split_identity:
-            raise ValueError("Training summary uses a different split set")
+        finished = summary.get("converged") or summary.get("stop_reason") == "max_epochs"
+        if not finished or summary["metadata"]["split_set"] != split_identity:
+            raise ValueError("Training is unfinished or its split set differs")
     device, resources = configure_device(args.device, args.max_vram_gib, args.reserve_free_gib,
                                          args.cpu_threads)
     verify_allocator(device, resources)
     condition = metadata.get("condition", {"image_size": 224, "train_backbone": False})
-    vocabulary = Vocabulary(metadata["vocabulary"])
+    vocabulary = tokenizer_from_metadata(metadata)
     configuration = model_config_from_metadata(metadata)
     max_length = configuration.get("max_length", metadata.get("decoder", {}).get("max_length", 40))
     model = build_model(metadata["candidate"], configuration).to(device)

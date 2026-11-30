@@ -53,6 +53,10 @@ def fixture_captioner(decoder, train_backbone: bool = False):
         decoder=asdict(decoder.config), backbone_name="fixture", pretrained=False,
         train_backbone=train_backbone, image_size=32,
         backbone=FeatureBackbone(decoder.config.visual_dim, train_backbone),
+        token_ids=({"pad_token_id": decoder.pad_token_id,
+                    "bos_token_id": decoder.bos_token_id,
+                    "eos_token_id": decoder.eos_token_id}
+                   if decoder.pad_token_id != 0 else None),
     )
     model.decoder.load_state_dict(decoder.state_dict())
     return model

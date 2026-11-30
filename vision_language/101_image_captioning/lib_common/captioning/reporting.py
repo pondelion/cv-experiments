@@ -188,6 +188,8 @@ def preview_predictions(records: list[dict], experiment: Path, definition: dict)
             text += (f'[出典]({sample["source_url"]})：{sample["author"]}、'
                      f'{sample["captured_at"]}撮影、[{sample["license"]}]({sample["license_url"]})。'
                      "配布元の縮小画像を使用。\n\n")
+            if sample.get("note"):
+                text += sample["note"] + "\n\n"
             text += "| モデル・run | 予測文 |\n|---|---|\n"
             for prediction in sample["predictions"]:
                 caption = html.escape(prediction["caption"]).replace("|", "\\|").replace("\n", " ")

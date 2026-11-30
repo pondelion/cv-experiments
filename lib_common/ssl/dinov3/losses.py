@@ -76,8 +76,9 @@ def ibot_loss(student_logits: torch.Tensor, teacher_probs: torch.Tensor, masks_w
     Returns:
         損失。
     """
-    ce = torch.sum(teacher_probs * F.log_softmax(student_logits.float() / student_temp, dim=-1), dim=-1)  # (M,)
-    return -(ce * masks_weight).sum() / n_crops
+    # -Σ p·log_softmax と同じ値。cross_entropy(確率の正解)は途中の (M, K) の表を少なく持つので、大きい切り抜きでもメモリに収まる
+    ce = F.cross_entropy(student_logits.float() / student_temp, teacher_probs, reduction="none")  # (M,)
+    return (ce * masks_weight).sum() / n_crops
 
 
 def koleo_loss(x: torch.Tensor, eps: float = 1e-8) -> torch.Tensor:

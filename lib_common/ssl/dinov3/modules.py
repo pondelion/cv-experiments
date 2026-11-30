@@ -75,6 +75,8 @@ class MaskableViT(nn.Module):
             ([CLS] から各パッチへの注意。softmax は全部のトークンで取る)}。
         """
         v = self.vit
+        p = v.patch_embed.patch_size[0]
+        x = x[..., : x.shape[-2] // p * p, : x.shape[-1] // p * p]  # 公式の畳み込みと同じく、余りの画素は捨てる(168 画素 → 160)
         t = v.patch_embed(x)  # (B, h, w, C)(dynamic_img_size のとき)
         if masks is not None:
             m = rearrange(masks, "b (h w) -> b h w 1", h=t.shape[1])

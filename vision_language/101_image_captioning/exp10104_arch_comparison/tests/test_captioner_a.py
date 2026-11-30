@@ -194,27 +194,33 @@ class ConvergenceTests(unittest.TestCase):
 
     def test_patience_boundary(self) -> None:
         """Stop on exactly twenty epochs without improvement, without a minimum budget."""
-        from captioning.engine.trainer import training_converged
-        self.assertFalse(training_converged([]))
-        self.assertFalse(training_converged(self.history(20)))
-        self.assertTrue(training_converged(self.history(21)))
+        from captioning.engine.trainer import early_stopping_status
+        self.assertFalse(early_stopping_status([])["should_stop"])
+        self.assertFalse(early_stopping_status(self.history(20))["should_stop"])
+        self.assertTrue(early_stopping_status(self.history(21))["should_stop"])
 
     def test_improvement_resets_patience(self) -> None:
         """A meaningful improvement restarts the patience window."""
-        from captioning.engine.trainer import training_converged
+        from captioning.engine.trainer import early_stopping_status
         history = self.history(40)
         for point in history[19:]:
             point["scores"]["CIDEr_D"] = 1.02
-        self.assertFalse(training_converged(history[:39]))
-        self.assertTrue(training_converged(history))
+        self.assertFalse(early_stopping_status(history[:39])["should_stop"])
+        self.assertTrue(early_stopping_status(history)["should_stop"])
 
     def test_small_fluctuations_do_not_reset_patience(self) -> None:
         """Subthreshold noise does not prolong a validation plateau."""
-        from captioning.engine.trainer import training_converged
+        from captioning.engine.trainer import early_stopping_status
         history = self.history(21)
         for point in history[1:]:
             point["scores"]["CIDEr_D"] += 0.004
-        self.assertTrue(training_converged(history))
+        status = early_stopping_status(history)
+        self.assertTrue(status["should_stop"])
+        self.assertEqual(status["best_epoch"], 2)
+        self.assertEqual(status["last_improvement_epoch"], 1)
+        self.assertEqual(status["epochs_without_improvement"], 20)
+        self.assertEqual(status["remaining_epochs"], 0)
+        self.assertEqual(status["stop_epoch_if_no_improvement"], 21)
 
 
 class BackbonePolicyTests(unittest.TestCase):

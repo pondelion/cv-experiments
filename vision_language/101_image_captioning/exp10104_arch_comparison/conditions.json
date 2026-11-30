@@ -6,25 +6,36 @@
       "name": "a_384_backbone_trainable",
       "train_backbone": true,
       "backbone": "vit_base_patch16_clip_224.openai",
-      "description": "CLIP事前学習 ViT-B/16、backbone非凍結、384×384"
+      "description": "CLIPの画像特徴＋COCOで学習した固定語彙captioner（ViT-B/16、backbone非凍結、384×384）"
     },
     {
       "name": "a_384_backbone_frozen",
       "train_backbone": false,
       "backbone": "vit_base_patch16_clip_224.openai",
-      "description": "CLIP事前学習 ViT-B/16、backbone凍結、384×384"
+      "description": "CLIPの画像特徴＋COCOで学習した固定語彙captioner（ViT-B/16、backbone凍結、384×384）"
     },
     {
       "name": "a_384_imagenet1k_backbone_trainable",
       "backbone": "vit_base_patch16_224.augreg_in1k",
       "train_backbone": true,
-      "description": "ImageNet-1k事前学習 ViT-B/16、backbone非凍結、384×384"
+      "description": "ImageNet-1k事前学習の画像特徴＋COCOで学習した固定語彙captioner（ViT-B/16、backbone非凍結、384×384）"
     },
     {
       "name": "a_384_imagenet1k_backbone_frozen",
       "backbone": "vit_base_patch16_224.augreg_in1k",
       "train_backbone": false,
-      "description": "ImageNet-1k事前学習 ViT-B/16、backbone凍結、384×384"
+      "description": "ImageNet-1k事前学習の画像特徴＋COCOで学習した固定語彙captioner（ViT-B/16、backbone凍結、384×384）"
+    },
+    {
+      "name": "a_384_backbone_frozen_clip_bpe",
+      "backbone": "vit_base_patch16_clip_224.openai",
+      "train_backbone": false,
+      "tokenizer": "clip",
+      "tokenizer_name": "openai/clip-vit-base-patch16",
+      "max_length": 77,
+      "description": "CLIPの画像特徴＋CLIP BPE全語彙captioner（ViT-B/16、backbone凍結、384×384、最大77 BPE tokens）",
+      "enabled": false,
+      "priority": "low"
     }
   ]
 }

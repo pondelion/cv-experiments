@@ -28,6 +28,21 @@
             "input_size": 384
           },
           "seconds": 0.8492142830509692
+        },
+        {
+          "candidate": "A",
+          "run": "a_384_backbone_frozen",
+          "caption": "a cat sitting on a couch next to a door.",
+          "checkpoint": "vision_language/101_image_captioning/exp10104_arch_comparison/runs/a_384_backbone_frozen/best.pt",
+          "checkpoint_sha256": "54911c632c839636d89d0faf3bb4ff029601ff8ec7a0b9ad097fcf8afb2b736f",
+          "selected_epoch": 12.0,
+          "generation": {
+            "strategy": "greedy",
+            "device": "cpu",
+            "dtype": "float32",
+            "input_size": 384
+          },
+          "seconds": 0.5669743081089109
         }
       ]
     },
@@ -58,6 +73,67 @@
             "input_size": 384
           },
           "seconds": 0.7585601250175387
+        },
+        {
+          "candidate": "A",
+          "run": "a_384_backbone_frozen",
+          "caption": "a man riding a bike down a road with trees in the background.",
+          "checkpoint": "vision_language/101_image_captioning/exp10104_arch_comparison/runs/a_384_backbone_frozen/best.pt",
+          "checkpoint_sha256": "54911c632c839636d89d0faf3bb4ff029601ff8ec7a0b9ad097fcf8afb2b736f",
+          "selected_epoch": 12.0,
+          "generation": {
+            "strategy": "greedy",
+            "device": "cpu",
+            "dtype": "float32",
+            "input_size": 384
+          },
+          "seconds": 0.5508695971220732
+        }
+      ]
+    },
+    {
+      "id": "mushroom_2025",
+      "title": "Web画像3：COCOの80物体クラス外の被写体",
+      "author": "R-paths",
+      "captured_at": "2025-06-17",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Fresh_shielding_mushroom.jpg",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f2/Fresh_shielding_mushroom.jpg/500px-Fresh_shielding_mushroom.jpg",
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "image": "results/web_samples/mushroom_2025.jpg",
+      "sha256": "55892dc6c868d48d5fa599b849ad37e6e7bd7ab6aed63151060821753cb4ca9c",
+      "bytes": 37543,
+      "note": "主体のキノコはCOCOの80物体クラスに含まれず、目視では対象クラスの物体も見当たらない。物体クラス外であることは、caption中の単語や事前学習でも未知であることを意味しない。",
+      "predictions": [
+        {
+          "candidate": "A",
+          "run": "a_384_backbone_trainable",
+          "caption": "a small white <unk> is in the middle of a field.",
+          "checkpoint": "vision_language/101_image_captioning/exp10104_arch_comparison/runs/a_384_backbone_trainable/best.pt",
+          "checkpoint_sha256": "6f073ef38174e451626ed99f70687f882ef391f1d5e1c1a3c73d17c1a409eb3b",
+          "selected_epoch": 5,
+          "generation": {
+            "strategy": "greedy",
+            "device": "cpu",
+            "dtype": "float32",
+            "input_size": 384
+          },
+          "seconds": 1.041941124945879
+        },
+        {
+          "candidate": "A",
+          "run": "a_384_backbone_frozen",
+          "caption": "a black and white photo of a person in a <unk>.",
+          "checkpoint": "vision_language/101_image_captioning/exp10104_arch_comparison/runs/a_384_backbone_frozen/best.pt",
+          "checkpoint_sha256": "54911c632c839636d89d0faf3bb4ff029601ff8ec7a0b9ad097fcf8afb2b736f",
+          "selected_epoch": 12.0,
+          "generation": {
+            "strategy": "greedy",
+            "device": "cpu",
+            "dtype": "float32",
+            "input_size": 384
+          },
+          "seconds": 0.8314870989415795
         }
       ]
     }

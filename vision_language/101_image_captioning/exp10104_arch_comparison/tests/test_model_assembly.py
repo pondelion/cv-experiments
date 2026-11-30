@@ -96,7 +96,6 @@ class CompleteModelTests(unittest.TestCase):
         model.load_weights({"model": state, "format_version": 2})
 
 
-
 class TrainerAssemblyIntegrationTests(unittest.TestCase):
     """Exercise epoch training with a complete model and isolated CPU data."""
 
@@ -109,64 +108,160 @@ class TrainerAssemblyIntegrationTests(unittest.TestCase):
         from captioning.engine.checkpoint import read_checkpoint
         from captioning.data.tokenizer import Vocabulary
         torch.set_num_threads(1)
-        captions = ["a red image", "a blue image", "a small image"]
-        vocabulary = Vocabulary.build(captions, min_count=1)
-        decoder = TransformerCaptionDecoder(
-            DecoderConfig(len(vocabulary.tokens), 8, 16, 1, 2, 2, 10, 0.0)
+        for tokenizer_kind in ("word", "clip"):
+            with self.subTest(tokenizer=tokenizer_kind):
+                captions = ["a red image", "a blue image", "a small image"]
+                from captioning.data.tokenizer import ClipTokenizer
+                vocabulary = (Vocabulary.build(captions, min_count=1)
+                              if tokenizer_kind == "word" else ClipTokenizer())
+                decoder = TransformerCaptionDecoder(
+                    DecoderConfig(len(vocabulary.tokens), 8, 16, 1, 2, 2, 10, 0.0),
+                    **(vocabulary.special_token_ids if tokenizer_kind == "clip" else {}),
+                )
+                model = fixture_captioner(decoder)
+                model.transform = lambda image: ToTensor()(image)[:, 0, :]
+                definition = {"training_protocol": {"max_epochs": 1, "effective_batch_size": 2,
+                                                   "early_stopping": {
+                                                       'patience_epochs': 20,
+                                                       'min_delta_raw': 0.005,
+                                                   }},
+                              "image_ids": {"train": [1, 2, 3], "val": [4], "test": [5]}}
+                score = {"scores": {"CIDEr_D": 0.5}, "coverage": {"evaluated_images": 1}}
+                with tempfile.TemporaryDirectory() as directory:
+                    root = Path(directory)
+                    annotations = root / "annotations"
+                    annotations.mkdir()
+                    for image_id in range(1, 6):
+                        Image.new("RGB", (8, 8)).save(root / f"{image_id}.png")
+                    for split, ids in definition["image_ids"].items():
+                        payload = {"images": [{"id": i, "file_name": f"{i}.png"} for i in ids],
+                                   "annotations": [{
+                                       'id': i,
+                                       'image_id': i,
+                                       'caption': captions[(i - 1) % 3],
+                                   }
+                                                   for i in ids]}
+                        (annotations / f"captions_{split}.json").write_text(json.dumps(payload))
+                    args = SimpleNamespace(
+                        experiment=root / "experiment", name="fixture", split_set="unit_fixture",
+                        epochs=1, batch_size=2, resume=None, device="cpu", max_vram_gib=15,
+                        reserve_free_gib=2, cpu_threads=1, seed=42, image_workers=0,
+                        vocab_size=20, min_count=1, max_length=10, test_every_epochs=1,
+                        tokenizer=tokenizer_kind, tokenizer_name="openai/clip-vit-base-patch16",
+                        model="A", loss="cross_entropy", loss_options={}, lr=0.001,
+                        backbone_lr=0.0001, warmup_steps=0, log_interval_seconds=300,
+                        eval_metrics=["bleu", "rouge", "cider"],
+                    )
+                    with patch("captioning.engine.trainer.DATASET", annotations), \
+                            patch(
+                                'captioning.engine.trainer.load_split_set',
+                                return_value=definition,
+                            ), \
+                            patch(
+                                'captioning.engine.trainer.provenance',
+                                return_value={'name': 'unit_fixture'},
+                            ), \
+                            patch(
+                                'captioning.engine.trainer.build_training_model',
+                                return_value=(model, model.configuration),
+                            ), \
+                            patch(
+                                'captioning.engine.trainer.evaluate_training_split',
+                                return_value=score,
+                            ) as evaluate, \
+                            patch("captioning.engine.trainer.log_event"):
+                        summary = train(args)
+                    self.assertEqual(summary["completed_epochs"], 1)
+                    self.assertEqual(summary["completed_steps"], 2)
+                    self.assertEqual(evaluate.call_count, 2)
+                    self.assertEqual(evaluate.call_args_list[-1].kwargs["split"], "test")
+                    best = read_checkpoint(root / "experiment/runs/fixture/best.pt")
+                    self.assertEqual(best["format_version"], 2)
+                    self.assertIn("model_config", best["metadata"])
+                    self.assertTrue(any(key.startswith("decoder.") for key in best["model"]))
+                    self.assertTrue(any(key.startswith("backbone.") for key in best["model"]))
+
+                    if tokenizer_kind == "clip":
+                        self.assertEqual(best["metadata"]["tokenizer"], vocabulary.configuration)
+                        self.assertEqual(best["metadata"]["loss"]["kwargs"]["ignore_index"], 49408)
+                        self.assertEqual(
+                            best['metadata']['model_config']['token_ids'],
+                            vocabulary.special_token_ids,
+                        )
+
+
+class ClipTokenizerTests(unittest.TestCase):
+    """Exercise native BPE IDs, caption padding, loss and generation together."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        """Load only the cached standard tokenizer assets for bounded CPU tests."""
+        from captioning.data.tokenizer import ClipTokenizer
+
+        torch.set_num_threads(1)
+        cls.tokenizer = ClipTokenizer()
+
+    def test_native_vocabulary_is_preserved(self) -> None:
+        """All native CLIP IDs remain available and only PAD is appended."""
+        tokenizer = self.tokenizer
+        self.assertEqual(tokenizer.configuration["base_vocabulary_size"], 49408)
+        self.assertEqual(len(tokenizer.tokens), 49409)
+        self.assertEqual(tokenizer.special_token_ids,
+                         {"pad_token_id": 49408, "bos_token_id": 49406, "eos_token_id": 49407})
+        ids = tokenizer.encode("a mushroom in a field.", 77)
+        self.assertEqual(ids, [49406, 320, 13011, 530, 320, 1570, 269, 49407])
+        self.assertEqual(ids, tokenizer.backend.encode("a mushroom in a field."))
+        rare = tokenizer.encode("floccinaucinihilipilification", 77)
+        self.assertNotIn(tokenizer.backend.unk_token_id, rare[1:-1])
+        self.assertEqual(tokenizer.encode("a mushroom in a field.", 3)[-1], 49407)
+
+    def test_padding_does_not_ignore_eos_or_native_token_zero(self) -> None:
+        """BPE token zero and EOS contribute to loss, while only appended PAD is ignored."""
+        from torch.nn import functional as F
+        from captioning.data.dataset import collate_captions
+        from captioning.models.transformer_captioner import TransformerCaptioner
+        from helpers import FeatureBackbone
+
+        tokenizer = self.tokenizer
+        batch = collate_captions([
+            (torch.randn(3, 8), torch.tensor([49406, 0, 49407]), 1),
+            (torch.randn(3, 8), torch.tensor([49406, 320, 13011, 49407]), 2),
+        ], pad_token_id=tokenizer.pad_token_id)
+        model = TransformerCaptioner(
+            decoder={"vocabulary_size": len(tokenizer.tokens), "dim": 16,
+                     "layers": 1, "heads": 2, "max_length": 77, "dropout": 0.0},
+            backbone_name="fixture", pretrained=False, train_backbone=False,
+            backbone=FeatureBackbone(), token_ids=tokenizer.special_token_ids,
         )
-        model = fixture_captioner(decoder)
-        model.transform = lambda image: ToTensor()(image)[:, 0, :]
-        definition = {"training_protocol": {"max_epochs": 1, "effective_batch_size": 2,
-                                           "early_stopping": {"patience_epochs": 20, "min_delta_raw": 0.005}},
-                      "image_ids": {"train": [1, 2, 3], "val": [4], "test": [5]}}
-        score = {"scores": {"CIDEr_D": 0.5}, "coverage": {"evaluated_images": 1}}
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            annotations = root / "annotations"
-            annotations.mkdir()
-            for image_id in range(1, 6):
-                Image.new("RGB", (8, 8)).save(root / f"{image_id}.png")
-            for split, ids in definition["image_ids"].items():
-                payload = {"images": [{"id": i, "file_name": f"{i}.png"} for i in ids],
-                           "annotations": [{
-                               'id': i,
-                               'image_id': i,
-                               'caption': captions[(i - 1) % 3],
-                           }
-                                           for i in ids]}
-                (annotations / f"captions_{split}.json").write_text(json.dumps(payload))
-            args = SimpleNamespace(
-                experiment=root / "experiment", name="fixture", split_set="unit_fixture",
-                epochs=1, batch_size=2, resume=None, device="cpu", max_vram_gib=15,
-                reserve_free_gib=2, cpu_threads=1, seed=42, image_workers=0,
-                vocab_size=20, min_count=1, max_length=10, test_every_epochs=1,
-                model="A", loss="cross_entropy", loss_options={}, lr=0.001,
-                backbone_lr=0.0001, warmup_steps=0, log_interval_seconds=300,
-                eval_metrics=["bleu", "rouge", "cider"],
-            )
-            with patch("captioning.engine.trainer.DATASET", annotations), \
-                    patch("captioning.engine.trainer.load_split_set", return_value=definition), \
-                    patch(
-                        'captioning.engine.trainer.provenance',
-                        return_value={'name': 'unit_fixture'},
-                    ), \
-                    patch(
-                        'captioning.engine.trainer.build_training_model',
-                        return_value=(model, model.configuration),
-                    ), \
-                    patch(
-                        'captioning.engine.trainer.evaluate_training_split',
-                        return_value=score,
-                    ) as evaluate, \
-                    patch("captioning.engine.trainer.training_converged", return_value=True), \
-                    patch("captioning.engine.trainer.log_event"):
-                summary = train(args)
-            self.assertEqual(summary["completed_epochs"], 1)
-            self.assertEqual(summary["completed_steps"], 2)
-            self.assertEqual(evaluate.call_count, 2)
-            self.assertEqual(evaluate.call_args_list[-1].kwargs["split"], "test")
-            best = read_checkpoint(root / "experiment/runs/fixture/best.pt")
-            self.assertEqual(best["format_version"], 2)
-            self.assertIn("model_config", best["metadata"])
-            self.assertTrue(any(key.startswith("decoder.") for key in best["model"]))
-            self.assertTrue(any(key.startswith("backbone.") for key in best["model"]))
+        outputs = model.forward_train(batch)
+        criterion = CaptionCrossEntropy(ignore_index=tokenizer.pad_token_id)
+        self.assertEqual(criterion.normalizer(batch), 5)
+        self.assertEqual(outputs["target_mask"].tolist(), [[True, True, False], [True, True, True]])
+        loss = criterion(outputs, batch)
+        expected = F.cross_entropy(outputs["logits"].reshape(-1, 49409),
+                                   outputs["targets"].reshape(-1), ignore_index=49408)
+        torch.testing.assert_close(loss, expected)
+        loss.backward()
+        self.assertGreater(model.decoder.head.weight.grad[0].norm().item(), 0)
+        model.eval()
+        with torch.no_grad():
+            model.decoder.head.weight.zero_()
+            model.decoder.head.bias.zero_()
+            model.decoder.head.bias[49408] = 300
+            model.decoder.head.bias[49406] = 200
+            model.decoder.head.bias[49407] = 100
+        self.assertEqual(model.generate(batch["images"]).tolist(),
+                         [[49406, 49407], [49406, 49407]])
+        self.assertEqual(model.configuration["token_ids"], tokenizer.special_token_ids)
+
+    def test_checkpoint_metadata_restores_the_same_tokenizer(self) -> None:
+        """Restore BPE decoding from checkpoint metadata without fitting train captions."""
+        from captioning.data.tokenizer import tokenizer_from_metadata
+
+        tokenizer = tokenizer_from_metadata({"tokenizer": self.tokenizer.configuration,
+                                             "vocabulary": self.tokenizer.tokens})
+        ids = self.tokenizer.encode("a mushroom in a field.", 77)
+        self.assertEqual(tokenizer.decode(ids + [320]), self.tokenizer.decode(ids))
+        bad = {"tokenizer": self.tokenizer.configuration, "vocabulary": ["wrong vocabulary"]}
+        with self.assertRaises(ValueError):
+            tokenizer_from_metadata(bad)

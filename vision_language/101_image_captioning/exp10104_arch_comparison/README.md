@@ -26,7 +26,7 @@
 
 | 順序 | 区分・ID | 方式・モデル | 実装・学習する部分 | 比較する内容 |
 |---|---|---|---|---|
-| 1 | ①・A | ViT + 自作 Transformer decoder | decoder・画像 cross-attention・学習・生成を自作 | 特定論文の再現ではない共通基準 |
+| 1 | ①・A | ViT + 自作 Transformer decoder | decoder・画像 cross-attention・学習・生成を自作 | 特定論文の再現ではない共通基準。COCO固定単語語彙と、CLIP凍結＋CLIP BPE全語彙を別条件で比較 |
 | 2 | ①・B | MM-SeR の軽量 captioner を参考にした小型 LM + projector | MLP projector・visual prefix・loss mask を自作し、標準 OPT-125M と接続 | A に対する接続構造と言語事前学習を含む差 |
 | 3 | ①・C | MM-SeR 系 multimodal self-refinement | B に SeR-Connector・複数層の画像特徴・修正学習を追加 | B に対する画像を再参照する修正の効果 |
 | 4 | ①・D0 | SmallCap 系 retrieval-augmented captioner | train-only retrieval・prompt 構築・縮小 cross-attention を自作。CLIP・GPT-2 は標準モデルを利用 | 検索なし条件との比較、D の共通基準 |
@@ -107,7 +107,8 @@ A と B は decoder の構造と初期値の両方が異なるため、精度差
 
 | モデル・run | 条件 | 学習epoch | 選択epoch | BLEU-4 | METEOR | ROUGE-L | CIDEr-D | SPICE | CHAIR_i | CHAIR_s |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| A / a_384_backbone_trainable | CLIP事前学習 ViT-B/16、backbone非凍結、384×384 | 100 | 5 | 31.38 | 26.05 | 54.46 | 102.56 | 19.62 | 5.93 | 8.60 |
+| A / a_384_backbone_frozen | CLIPの画像特徴＋COCOで学習した固定語彙captioner（ViT-B/16、backbone凍結、384×384） | 32 | 12 | 28.88 | 25.50 | 53.02 | 96.80 | 18.96 | 8.01 | 11.80 |
+| A / a_384_backbone_trainable | CLIPの画像特徴＋COCOで学習した固定語彙captioner（ViT-B/16、backbone非凍結、384×384） | 100 | 5 | 31.38 | 26.05 | 54.46 | 102.56 | 19.62 | 5.93 | 8.60 |
 
 ### ② val 精度の epoch 推移
 
@@ -120,10 +121,11 @@ A と B は decoder の構造と初期値の両方が異なるため、精度差
 ### ③ 結果の考察
 
 <!-- CAPTION_DISCUSSION_START -->
-- **非凍結条件の最良checkpointはepoch 5。** 100 epochsのval推移でCIDEr-Dはepoch 5の105.24が最大となった。このcheckpointの最終test CIDEr-Dは102.56、BLEU-4は31.38。
-- **学習後半は過学習の傾向がある。** epoch 5→100でval CIDEr-Dは105.24→88.70、定期test CIDEr-Dは102.52→84.87へ低下した。一方、epoch 100のtrain lossは0.244まで低下している。学習率低下後も最良値を更新せず、100 epochsへの延長による汎化性能の向上は確認できない。
-- **物体言及の誤りは残る。** CHAIRの正解物体集合にない物体言及は464 / 7,830件（CHAIR_i=5.93%）、それを含む生成文は430 / 5,000件（CHAIR_s=8.60%）。CHAIRは物体名の指標であり、個数・動作・関係の誤りすべてを検出するものではない。
-- **固定6例では、場面を捉える例と詳細を誤る例がある。** TVを見る人々、列車、スキー場面は説明できている。一方、520482では2羽を単数で述べ、142346では大人が子供を牽引する関係が欠落している。249131は機内の食事トレーを列車内と誤認しており、文法も不自然。この6例だけから誤りの頻度は推定しない。
+- **非凍結条件の方がtest精度は高い。** 同じtest全5,000画像で、非凍結はCIDEr-D 102.56・BLEU-4 31.38、凍結は96.80・28.88となり、非凍結がそれぞれ5.76・2.50上回った。METEOR・ROUGE-L・SPICEも非凍結が高い。val最良CIDEr-Dの差は0.66にとどまるが、testでは同等の精度とはならなかった。
+- **凍結条件は物体のhallucinationも多い。** CHAIR_iは凍結8.01%に対して非凍結5.93%、CHAIR_sは11.80%に対して8.60%。誤物体言及は凍結647 / 8,080件、非凍結464 / 7,830件で、誤物体言及を含む文は590 / 5,000件と430 / 5,000件だった。CHAIRは個数・動作・関係の誤りすべてを測る指標ではない。
+- **両条件とも最良checkpointは早期に得られ、その後は過学習の傾向がある。** 非凍結はepoch 5のval CIDEr-D 105.24からepoch 100で88.70へ、凍結はepoch 12の104.58からepoch 32で94.27へ低下した。凍結は20 epochs改善せずearly stoppingした。test表は両条件ともval最良checkpointを使うが、非凍結100 epochs・凍結32 epochsと学習量・停止規則は異なる。
+- **固定6例の優劣は画像によって異なる。** 520482では凍結が複数の鳥とcageを記述し、非凍結の単数の鳥・fenceという誤りを改善した。一方、142346では凍結が子供への言及を落としている。249131では両条件とも機内の食事トレーを正しく説明できず、凍結はperson・laptopも生成した。少数例だけで全体の誤り率は判断しない。
+- **Web画像でも説明の誤りが残る。** 自転車の画像は両条件とも場面を捉える一方、猫の画像では凍結が写っていないcouchを言及した。COCOの80物体クラス外のキノコ画像では、非凍結が`a small white <unk> ...`、凍結が`a black and white photo of a person in a <unk>.`と生成し、いずれも主体を適切に説明できなかった。`<unk>`は学習時の語彙外単語の置換tokenであり、未知物体の検出や不確かさの校正を意味しない。
 <!-- CAPTION_DISCUSSION_END -->
 
 ### ④ test 画像と各モデルの予測文
@@ -136,6 +138,7 @@ A と B は decoder の構造と初期値の両方が異なるため、精度差
 
 | モデル・run | 予測文 |
 |---|---|
+| A / a_384_backbone_frozen | a couple of birds are standing in a cage |
 | A / a_384_backbone_trainable | a bird that is standing in a fence. |
 
 #### image_id=68864
@@ -146,6 +149,7 @@ A と B は decoder の構造と初期値の両方が異なるため、精度差
 
 | モデル・run | 予測文 |
 |---|---|
+| A / a_384_backbone_frozen | a classroom with students and kids watching tv |
 | A / a_384_backbone_trainable | a group of people sitting in front of a tv. |
 
 #### image_id=308894
@@ -156,6 +160,7 @@ A と B は decoder の構造と初期値の両方が異なるため、精度差
 
 | モデル・run | 予測文 |
 |---|---|
+| A / a_384_backbone_frozen | a yellow and blue train is coming down the tracks. |
 | A / a_384_backbone_trainable | a yellow and black train is coming down the tracks. |
 
 #### image_id=142346
@@ -166,6 +171,7 @@ A と B は decoder の構造と初期値の両方が異なるため、精度差
 
 | モデル・run | 予測文 |
 |---|---|
+| A / a_384_backbone_frozen | a man skiing down a snow covered ski slope. |
 | A / a_384_backbone_trainable | a man and child are skiing down a snowy slope. |
 
 #### image_id=321195
@@ -176,6 +182,7 @@ A と B は decoder の構造と初期値の両方が異なるため、精度差
 
 | モデル・run | 予測文 |
 |---|---|
+| A / a_384_backbone_frozen | a car is parked in front of a parking lot. |
 | A / a_384_backbone_trainable | a car is parked in front of a parking lot. |
 
 #### image_id=249131
@@ -186,6 +193,7 @@ A と B は decoder の構造と初期値の両方が異なるため、精度差
 
 | モデル・run | 予測文 |
 |---|---|
+| A / a_384_backbone_frozen | a person sitting at a table next to a laptop. |
 | A / a_384_backbone_trainable | a couple of food sitting on a train. |
 
 #### Web画像の予測例（参照文なし）
@@ -201,6 +209,7 @@ COCO・Flickr30kの公開後に撮影されたCC0写真。全ベンチマーク�
 | モデル・run | 予測文 |
 |---|---|
 | A / a_384_backbone_trainable | a cat standing on the floor in a house. |
+| A / a_384_backbone_frozen | a cat sitting on a couch next to a door. |
 
 ##### Web画像2
 
@@ -211,6 +220,20 @@ COCO・Flickr30kの公開後に撮影されたCC0写真。全ベンチマーク�
 | モデル・run | 予測文 |
 |---|---|
 | A / a_384_backbone_trainable | a man riding a bike down a street. |
+| A / a_384_backbone_frozen | a man riding a bike down a road with trees in the background. |
+
+##### Web画像3：COCOの80物体クラス外の被写体
+
+![Web画像3：COCOの80物体クラス外の被写体](results/web_samples/mushroom_2025.jpg)
+
+[出典](https://commons.wikimedia.org/wiki/File:Fresh_shielding_mushroom.jpg)：R-paths、2025-06-17撮影、[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)。配布元の縮小画像を使用。
+
+主体のキノコはCOCOの80物体クラスに含まれず、目視では対象クラスの物体も見当たらない。物体クラス外であることは、caption中の単語や事前学習でも未知であることを意味しない。
+
+| モデル・run | 予測文 |
+|---|---|
+| A / a_384_backbone_trainable | a small white &lt;unk&gt; is in the middle of a field. |
+| A / a_384_backbone_frozen | a black and white photo of a person in a &lt;unk&gt;. |
 <!-- CAPTION_RESULTS_END -->
 
 ## 付録
@@ -218,14 +241,23 @@ COCO・Flickr30kの公開後に撮影されたCC0写真。全ベンチマーク�
 <details>
 <summary>A: backbone比較条件</summary>
 
-入力は **384×384に統一**し、CLIPとImageNet-1kの事前学習済みViT-B/16を、非凍結・凍結の各条件で比較する。decoderの構造、共通split、seed 42、実効batch 32、学習率・学習量・評価間隔を揃える。
+入力は **384×384に統一**し、CLIPとImageNet-1kの事前学習済みViT-B/16を、非凍結・凍結の各条件で比較する。decoder blockの層数・幅、共通split、seed 42、実効batch 32、学習率・学習量・評価間隔を揃える。
 
-| 順序 | run | 事前学習backbone | 更新範囲 | 学習率（decoder / backbone） |
-|---|---|---|---|---|
-| 1 | `a_384_backbone_trainable` | CLIP ViT-B/16 | encoder・decoder | 3e-4 / 1e-5 |
-| 2 | `a_384_backbone_frozen` | CLIP ViT-B/16 | decoderのみ | 3e-4 / 更新なし |
-| 3 | `a_384_imagenet1k_backbone_trainable` | ImageNet-1k ViT-B/16 | encoder・decoder | 3e-4 / 1e-5 |
-| 4 | `a_384_imagenet1k_backbone_frozen` | ImageNet-1k ViT-B/16 | decoderのみ | 3e-4 / 更新なし |
+| 順序 | run | 事前学習backbone | caption語彙 | 更新範囲 | 学習率（decoder / backbone） |
+|---|---|---|---|---|---|
+| 1 | `a_384_backbone_trainable` | CLIP ViT-B/16 | COCO train固定単語語彙 | encoder・decoder | 3e-4 / 1e-5 |
+| 2 | `a_384_backbone_frozen` | CLIP ViT-B/16 | COCO train固定単語語彙 | decoderのみ | 3e-4 / 更新なし |
+| 3 | `a_384_imagenet1k_backbone_trainable` | ImageNet-1k ViT-B/16 | COCO train固定単語語彙 | encoder・decoder | 3e-4 / 1e-5 |
+| 4 | `a_384_imagenet1k_backbone_frozen` | ImageNet-1k ViT-B/16 | COCO train固定単語語彙 | decoderのみ | 3e-4 / 更新なし |
+| 低優先・自動実行対象外 | `a_384_backbone_frozen_clip_bpe` | CLIP ViT-B/16 | CLIP標準BPEの全49,408語彙＋専用PAD | decoderのみ | 3e-4 / 更新なし |
+
+CLIP BPE条件は[標準tokenizer](https://huggingface.co/openai/clip-vit-base-patch16)を使い、出現頻度・語彙数による絞り込みを行わない。標準のtoken IDを維持し、EOSとPADを区別するため専用PADを1つ追加する（BOS=49,406、EOS=49,407、PAD=49,408）。通常tokenのID 0も学習対象とし、PADだけをlossから除外する。
+
+BPE条件の最大長は標準CLIPに合わせてBOS/EOS込み77 tokens、従来の単語語彙条件は40 tokens。decoderの幅・層数は同じだが、語彙拡大によりembedding・出力headのparameter数が増え、position embeddingの長さも変わる（decoder全体は約6.87M→29.78M）。単純にtokenizerだけを入れ替えてparameter数を固定した比較とはしない。
+
+BPE条件は語彙制限の影響を見る補助比較として低優先で残し、`compare`の自動実行対象から外す。tokenizerの流用だけでは、画像特徴と未知語の意味の対応は学習済みにならない。
+
+CLIPから流用するのは画像encoderとtokenizerで、text encoderの重み・学習済み言語モデルは使わない。BPE条件でもcaption decoderはランダム初期化してCOCO trainで学習するため、全語彙を出力可能であることと、CLIPの知識を任意の単語へ変換できることは区別する。
 
 | 比較項目 | CLIP | ImageNet-1k |
 |---|---|---|
@@ -242,7 +274,7 @@ COCO・Flickr30kの公開後に撮影されたCC0写真。全ベンチマーク�
 
 ImageNet条件は[公式モデルカード](https://huggingface.co/timm/vit_base_patch16_224.augreg_in1k)でImageNet-1k学習を確認したAugReg版を使用する。両backboneとも224の位置embeddingを384へ補間し、checkpoint指定の正規化を適用する。encoderの規模はほぼ同じだが、入力LayerNorm・patch bias・LayerNorm eps・正規化・事前学習手順には差があるため、事前学習データだけの効果を厳密に分離した比較とはしない。
 
-全条件で最大100 epochs・val CIDEr-Dのearly stopping（patience 20、raw min_delta 0.005）を適用し、valは毎epoch、定期testは5 epochsごとに評価する。最終testはval最良checkpointを用いる。各runのVRAM上限は15 GiBとし、順次実行する。条件の定義は [conditions.json](conditions.json)。
+全条件で最大100 epochs・val CIDEr-Dのearly stopping（patience 20、raw min_delta 0.005）を適用し、valは毎epoch、定期testは5 epochsごとに評価する。最終testはval最良checkpointを用いる。VRAM上限は各runで明示し、同時実行中の別実験がある凍結条件は4 GiBを上限として順次実行する。条件の定義は [conditions.json](conditions.json)。
 
 </details>
 
@@ -309,6 +341,8 @@ models/
 `TransformerCaptioner`がbackboneとdecoderを組み立て、`forward(images, tokens)`・`forward_train(batch)`・`generate(images)`を提供する。trainerは全体モデルへ画像batchを渡し、内部のbackboneやdecoderを直接呼び出さない。追加の方式も、完成モデルのファイルとクラスを`models/`直下へ置き、同じI/Fで登録する。
 
 `--model transformer_captioner`で完成モデルを選択し、`--backbone TIMM_MODEL_NAME`でtimm名を指定する。`A`は同じモデルの実験上の別名。`--backbone-options`でtimmの追加kwargs、`--model-options`でモデルの構築設定をJSON指定できる。事前学習重みの取得・cache管理はtimmの標準動作に従う。`--no-pretrained-backbone`ではランダム初期化する。
+
+`--tokenizer clip --tokenizer-name openai/clip-vit-base-patch16 --max-length 77`でBPE全語彙条件を指定する。既定の`--tokenizer word`は従来のCOCO train固定単語語彙を使う。tokenizer設定・特殊token ID・語彙・モデル設定はcheckpointに保存し、評価時にも同じ設定を復元する。
 
 
 | 配置 | 役割 |

@@ -71,11 +71,15 @@ class DecoderBlock(nn.Module):
 class TransformerCaptionDecoder(nn.Module):
     """Randomly initialized autoregressive caption decoder, without a pretrained LM."""
 
-    def __init__(self, config: DecoderConfig):
+    def __init__(self, config: DecoderConfig, pad_token_id: int = 0,
+                 bos_token_id: int = 1, eos_token_id: int = 2):
         """Initialize token/position embeddings, visual projection and decoder.
 
         Args:
             config: Complete serializable architecture configuration.
+            pad_token_id: Padding token, excluded from generation.
+            bos_token_id: Initial token for autoregressive generation.
+            eos_token_id: Token that ends generation.
 
         Raises:
             ValueError: Dimensions or generation limits are invalid.
@@ -86,7 +90,11 @@ class TransformerCaptionDecoder(nn.Module):
                 or config.visual_dim < 1 or config.ff_mult < 1 or not 0 <= config.dropout < 1):
             raise ValueError("Invalid decoder configuration")
         self.config = config
-        self.embedding = nn.Embedding(config.vocabulary_size, config.dim, padding_idx=0)
+        ids = (pad_token_id, bos_token_id, eos_token_id)
+        if len(set(ids)) != 3 or any(not 0 <= value < config.vocabulary_size for value in ids):
+            raise ValueError("PAD/BOS/EOS must be distinct valid vocabulary IDs")
+        self.pad_token_id, self.bos_token_id, self.eos_token_id = ids
+        self.embedding = nn.Embedding(config.vocabulary_size, config.dim, padding_idx=pad_token_id)
         self.position = nn.Embedding(config.max_length, config.dim)
         self.visual = VisualProjection(config.visual_dim, config.dim)
         self.blocks = nn.ModuleList(DecoderBlock(config) for _ in range(config.layers))
@@ -95,7 +103,7 @@ class TransformerCaptionDecoder(nn.Module):
         self.dropout = nn.Dropout(config.dropout)
         self.apply(self._initialize)
         with torch.no_grad():
-            self.embedding.weight[0].zero_()
+            self.embedding.weight[pad_token_id].zero_()
 
     @staticmethod
     def _initialize(module: nn.Module) -> None:
@@ -114,7 +122,7 @@ class TransformerCaptionDecoder(nn.Module):
 
         Args:
             features: Ordered image patch features B,N,V, excluding the CLS token.
-            tokens: Prefix token IDs B,T, beginning with BOS=1.
+            tokens: Prefix token IDs B,T, beginning with the configured BOS.
 
         Returns:
             Next-token logits B,T,vocabulary_size.
@@ -145,14 +153,15 @@ class TransformerCaptionDecoder(nn.Module):
         """
         if self.training:
             raise RuntimeError("Call eval() before deterministic greedy generation")
-        tokens = torch.ones(features.shape[0], 1, device=features.device, dtype=torch.long)
+        tokens = torch.full((features.shape[0], 1), self.bos_token_id,
+                            device=features.device, dtype=torch.long)
         finished = torch.zeros(features.shape[0], device=features.device, dtype=torch.bool)
         for _ in range(self.config.max_length - 1):
             logits = self(features, tokens)[:, -1].clone()
-            logits[:, :2] = float("-inf")  # PAD/BOS are never valid active predictions.
-            next_token = logits.argmax(-1).masked_fill(finished, 0)
+            logits[:, [self.pad_token_id, self.bos_token_id]] = float("-inf")
+            next_token = logits.argmax(-1).masked_fill(finished, self.pad_token_id)
             tokens = torch.cat((tokens, next_token[:, None]), dim=1)
-            finished |= next_token.eq(2)
+            finished |= next_token.eq(self.eos_token_id)
             if finished.all():
                 break
         return tokens

@@ -22,7 +22,7 @@ import copy
 import json
 import math
 import time
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 
 import numpy as np
@@ -104,6 +104,16 @@ class DINOv3Config:
     max_vram_gb: float | None = None
     max_steps: int | None = None  # 動作確認用
     save_every: int = 5000
+    log_every: int = 500  # 学習の記録を書く間隔(step)
+    # 公式の 7B の手順(dinov3_vit7b16_{pretrain,gram_anchor,high_res_adapt}.yaml)の項目:
+    # schedules: 公式の schedules(v2)。{"lr"・"weight_decay"・"teacher_temp"・"momentum": {start, peak, end, warmup_epochs,
+    #   [cosine_epochs], [freeze_last_layer_epochs](lr だけ)}}。あれば lr・weight_decay などの上の項目の代わりに使う
+    schedules: dict | None = None
+    gram_loss_weight_schedule: dict | None = None  # Gram の損失の重みの変化 {start, peak, end, warmup_epochs, cosine_epochs}
+    crop_pairs: list | None = None  # 大きさの違う切り抜きの組 [[global, local, Gram の先生, 割合], ...](global_local_crop_pairs_ratios)
+    resume: str | None = None  # 学習の状態全部(state.pt)から、step も続きから学習する(公式の resume。段階 1 → 2)
+    resume_from_teacher: str | None = None  # 先生の重み(teacher.pt。head を含む)を学生と先生に読む(公式の
+    #   student.resume_from_teacher_chkpt。段階 2 → 3。optimizer は新しく作り、step は 0 から)
 
 
 def cosine_schedule(base: float, final: float, total: int, warmup: int = 0, start_warmup: float = 0.0) -> np.ndarray:
@@ -124,8 +134,8 @@ def cosine_schedule(base: float, final: float, total: int, warmup: int = 0, star
     return np.concatenate([w, final + 0.5 * (base - final) * (1 + np.cos(np.pi * it / max(len(it), 1)))])
 
 
-def warmup_cosine(start: float, peak: float, end: float, warmup: int, total: int) -> np.ndarray:
-    """start → peak の線形の warmup の後、コサインで end へ(公式の linear_warmup_cosine_decay。損失の重みの変化に使う)。
+def warmup_cosine(start: float, peak: float, end: float, warmup: int, total: int, cosine: int | None = None) -> np.ndarray:
+    """start → peak の線形の warmup、コサインで end へ、残りは end で一定(公式の linear_warmup_cosine_decay と同じ式)。
 
     Args:
         start: 始めの値。
@@ -133,13 +143,31 @@ def warmup_cosine(start: float, peak: float, end: float, warmup: int, total: int
         end: 最後の値。
         warmup: warmup の step の数。
         total: 全部の step の数。
+        cosine: コサインの step の数(None なら warmup の後の全部)。
 
     Returns:
         step ごとの値 (total,)。
     """
+    cosine = total - warmup if cosine is None else cosine
     w = np.linspace(start, peak, warmup, endpoint=False)
-    it = np.arange(total - warmup)
-    return np.concatenate([w, end + 0.5 * (peak - end) * (1 + np.cos(np.pi * it / max(len(it), 1)))])
+    c = (peak - end) * (np.cos(np.linspace(0, np.pi, cosine)) + 1) / 2 + end
+    return np.concatenate([w, c, np.full(total - warmup - cosine, end)])
+
+
+def schedule_v2(s: dict, total: int, epoch_length: int, scale: float = 1.0) -> np.ndarray:
+    """公式の schedules(v2)の 1 項目から、step ごとの値を作る(build_schedulers_v2 と同じ)。
+
+    Args:
+        s: {start, peak, end, warmup_epochs, [cosine_epochs]}。
+        total: 全部の step の数。
+        epoch_length: 1 エポックの step の数。
+        scale: peak・end に掛ける倍率(学習率の batch の大きさの規則)。
+
+    Returns:
+        step ごとの値 (total,)。
+    """
+    cos = s["cosine_epochs"] * epoch_length if "cosine_epochs" in s else None
+    return warmup_cosine(s["start"], s["peak"] * scale, s["end"] * scale, s["warmup_epochs"] * epoch_length, total, cos)
 
 
 def param_groups(model: nn.Module, cfg: DINOv3Config, is_backbone: bool) -> list[dict]:
@@ -204,7 +232,7 @@ class DINOv3SSL(nn.Module):
             self.ema = self.teacher
         self.teacher.requires_grad_(False)
         self.gram_teacher = None
-        if cfg.gram_loss_weight > 0 and not cfg.gram_ema_teacher:
+        if (cfg.gram_loss_weight > 0 or cfg.gram_loss_weight_schedule) and not cfg.gram_ema_teacher:
             self.gram_teacher = copy.deepcopy(self.student["backbone"]).requires_grad_(False)
             self.gram_ready = cfg.gram_ckpt is not None
             if cfg.gram_ckpt:
@@ -268,13 +296,15 @@ class DINOv3SSL(nn.Module):
             self.load_gram_teacher()
             self.gram_updates += 1
 
-    def forward(self, batch: dict, teacher_temp: float, local_weight: float = 1.0) -> tuple[torch.Tensor, dict]:
+    def forward(self, batch: dict, teacher_temp: float, local_weight: float = 1.0,
+                gram_weight: float | None = None) -> tuple[torch.Tensor, dict]:
         """1 回の損失を計算する。
 
         Args:
             batch: DINOCollate の出力(GPU の上)。
             teacher_temp: 先生の温度。
             local_weight: 小さい切り抜きの DINO の損失の重み(reweight_dino_local_loss の変化)。
+            gram_weight: Gram の損失の重み(gram_loss_weight_schedule の変化。None なら gram_loss_weight)。
 
         Returns:
             (損失の合計, 内訳 {名前: float})。
@@ -309,9 +339,10 @@ class DINOv3SSL(nn.Module):
         total = (c.dino_loss_weight * local_terms / (global_terms + local_terms) * local_weight * parts["dino_local"]
                  + c.dino_loss_weight * global_terms / (global_terms + local_terms) * parts["dino_global"]
                  + c.koleo_loss_weight * 2 * parts["koleo"] + c.ibot_loss_weight * parts["ibot"])
-        if c.gram_loss_weight > 0:
+        gw = c.gram_loss_weight if gram_weight is None else gram_weight
+        if c.gram_loss_weight > 0 or c.gram_loss_weight_schedule:
             parts["gram"] = self._gram(batch, s_g["patch"], t_out["patch"], masks, g.shape[-1])
-            total = total + c.gram_loss_weight * parts["gram"]
+            total = total + gw * parts["gram"]
         return total, {k: float(v.detach()) for k, v in parts.items()}
 
     def _gram(self, batch: dict, s_patch: torch.Tensor, t_patch: torch.Tensor, masks: torch.Tensor, size: int) -> torch.Tensor:
@@ -398,55 +429,87 @@ def train_dinov3(cfg: DINOv3Config, dataset: Dataset) -> Path:
     out.mkdir(parents=True, exist_ok=True)
     (out / "config.json").write_text(json.dumps(asdict(cfg), indent=1, ensure_ascii=False, default=str))
     model = DINOv3SSL(cfg).cuda().train()
+    if cfg.resume_from_teacher:  # 先生の重み(head を含む)を学生に読み、先生 ← 学生(公式の resume_from_teacher_chkpt)
+        model.student.load_state_dict(torch.load(cfg.resume_from_teacher, map_location="cuda"))
+        model.ema.load_state_dict(model.student.state_dict())
     groups = [g for k, m in model.student.items() for g in param_groups(m, cfg, k == "backbone")]
     opt = torch.optim.AdamW(groups, betas=cfg.adamw_betas, fused=True)
     total = cfg.epochs * cfg.epoch_length
-    lr = cfg.lr
-    if cfg.lr_scaling == "sqrt_wrt_1024":
-        lr *= 4 * math.sqrt(cfg.batch_size / 1024)
-    elif cfg.lr_scaling == "linear_wrt_256":
-        lr *= cfg.batch_size / 256
-    lr_s = cosine_schedule(lr, cfg.min_lr, total, cfg.warmup_epochs * cfg.epoch_length)
-    last_s = lr_s.copy()
-    last_s[: cfg.freeze_last_layer_epochs * cfg.epoch_length] = 0  # 最初は head の最後の層を固定
-    wd_s = cosine_schedule(cfg.weight_decay, cfg.weight_decay_end, total)
-    mom_s = cosine_schedule(cfg.momentum_teacher, cfg.final_momentum_teacher, total)
-    temp_s = cosine_schedule(cfg.teacher_temp, cfg.teacher_temp, total, cfg.warmup_teacher_temp_epochs * cfg.epoch_length,
-                             cfg.warmup_teacher_temp)
+    scale = {"sqrt_wrt_1024": 4 * math.sqrt(cfg.batch_size / 1024), "linear_wrt_256": cfg.batch_size / 256}.get(cfg.lr_scaling, 1.0)
+    if cfg.schedules:  # 公式の schedules(v2)
+        sc = cfg.schedules
+        lr_s = schedule_v2(sc["lr"], total, cfg.epoch_length, scale)
+        last_s = lr_s.copy()
+        last_s[: sc["lr"].get("freeze_last_layer_epochs", 0) * cfg.epoch_length] = 0
+        wd_s, mom_s, temp_s = (schedule_v2(sc[k], total, cfg.epoch_length) for k in ("weight_decay", "momentum", "teacher_temp"))
+    else:
+        lr_s = cosine_schedule(cfg.lr * scale, cfg.min_lr, total, cfg.warmup_epochs * cfg.epoch_length)
+        last_s = lr_s.copy()
+        last_s[: cfg.freeze_last_layer_epochs * cfg.epoch_length] = 0  # 最初は head の最後の層を固定
+        wd_s = cosine_schedule(cfg.weight_decay, cfg.weight_decay_end, total)
+        mom_s = cosine_schedule(cfg.momentum_teacher, cfg.final_momentum_teacher, total)
+        temp_s = cosine_schedule(cfg.teacher_temp, cfg.teacher_temp, total, cfg.warmup_teacher_temp_epochs * cfg.epoch_length,
+                                 cfg.warmup_teacher_temp)
     r = cfg.reweight_dino_local_loss
-    local_s = warmup_cosine(r["start"], r["peak"], r["end"], r["warmup_epochs"] * cfg.epoch_length, total) if r else None
-    grid = cfg.crops.global_crops_size // cfg.crops.patch_size
-    collate = DINOCollate(BlockMaskGenerator((grid, grid)), cfg.mask_ratio, cfg.mask_probability, cfg.mask_random_circular_shift)
-    loader = DataLoader(dataset, batch_size=cfg.batch_size, shuffle=True, drop_last=True, num_workers=cfg.workers,
-                        collate_fn=collate, persistent_workers=cfg.workers > 0, pin_memory=True)
+    local_s = schedule_v2(r, total, cfg.epoch_length) if r else None
+    gw_s = schedule_v2(cfg.gram_loss_weight_schedule, total, cfg.epoch_length) if cfg.gram_loss_weight_schedule else None
+    # 切り抜きの大きさの組ごとに loader を作り、step ごとに割合で選ぶ(公式の multi-resolution の loader。組がなければ 1 つ)
+    pairs = cfg.crop_pairs or [[cfg.crops.global_crops_size, cfg.crops.local_crops_size, cfg.crops.gram_teacher_crops_size, 1.0]]
+    loaders = []
+    for gsz, lsz, gram_sz, ratio in pairs:
+        crops = replace(cfg.crops, global_crops_size=gsz, local_crops_size=lsz, gram_teacher_crops_size=gram_sz)
+        grid = gsz // crops.patch_size
+        collate = DINOCollate(BlockMaskGenerator((grid, grid)), cfg.mask_ratio, cfg.mask_probability, cfg.mask_random_circular_shift)
+        ds = dataset if len(pairs) == 1 else type(dataset)(dataset.paths, crops)
+        # worker は使う割合に応じて分ける(全部の組で合わせて約 cfg.workers。組ごとに cfg.workers だと共有メモリを使い切る)
+        nw = max(1, round(cfg.workers * ratio / sum(q[3] for q in pairs))) if cfg.workers else 0
+        loaders.append(DataLoader(ds, batch_size=cfg.batch_size, shuffle=True, drop_last=True, num_workers=nw,
+                                  collate_fn=collate, persistent_workers=nw > 0, pin_memory=True))
+    ratios = np.array([p[3] for p in pairs], dtype=float) / sum(p[3] for p in pairs)
+    step = 0
+    if cfg.resume:  # 学習の状態全部から、step も続きから(公式の resume)
+        st = torch.load(cfg.resume, map_location="cuda", weights_only=False)  # optimizer の状態に numpy の数値を含む(自分で保存したもの)
+        # 前の段階に Gram の先生がないときは、その重みだけ欠けてよい(gram_it_load_ema_teacher の step で EMA の先生から写す)
+        missing, unexpected = model.load_state_dict(st["model"], strict=False)
+        assert not unexpected and all(k.startswith("gram_teacher.") for k in missing), (missing, unexpected)
+        opt.load_state_dict(st["opt"]); step = st["step"]
+        model.gram_updates = st.get("gram_updates", 0)
     log = open(out / "train_log.jsonl", "a")
-    step, t0 = 0, time.time()
+    t0 = time.time()
     end = min(total, cfg.max_steps or total)
+    iters = [iter(l) for l in loaders]
+    rng = np.random.default_rng(cfg.seed + step)
     while step < end:
-        for batch in loader:
-            batch = {k: v.cuda(non_blocking=True) for k, v in batch.items()}
-            for g in opt.param_groups:  # この step の学習率と weight decay
-                g["lr"] = (last_s if g["is_last_layer"] else lr_s)[step] * g["lr_mult"]
-                g["weight_decay"] = wd_s[step] * g["wd_mult"]
-            model.gram_before_step(step)
-            with torch.autocast("cuda", dtype=torch.bfloat16):
-                loss, parts = model(batch, float(temp_s[step]), float(local_s[step]) if local_s is not None else 1.0)
-            opt.zero_grad(set_to_none=True)
-            loss.backward()
-            for m in model.student.values():  # 公式と同じく、部品ごとに勾配の大きさの上限をかける
-                torch.nn.utils.clip_grad_norm_(m.parameters(), cfg.clip_grad)
-            opt.step()
-            model.update_ema(float(mom_s[step]))
-            model.gram_after_step(step)
-            step += 1
-            if step % 20 == 0 or step == 1:
-                rec = {"step": step, "loss": float(loss.detach()), **parts, "lr": float(lr_s[step - 1]),
-                       "teacher_temp": float(temp_s[step - 1]), "elapsed_s": round(time.time() - t0, 1)}
-                log.write(json.dumps(rec) + "\n"); log.flush()
-                print(rec, flush=True)
-            if step % cfg.save_every == 0 or step == end:  # 使う重みは学生の EMA(自己蒸留では先生そのもの)
-                torch.save(model.ema["backbone"].vit.state_dict(), out / "teacher_backbone.pt")
-                torch.save(model.student["backbone"].vit.state_dict(), out / "student_backbone.pt")
-            if step >= end:
-                break
+        k = int(rng.choice(len(loaders), p=ratios))
+        try:
+            batch = next(iters[k])
+        except StopIteration:
+            iters[k] = iter(loaders[k]); batch = next(iters[k])
+        batch = {key: v.cuda(non_blocking=True) for key, v in batch.items()}
+        for g in opt.param_groups:  # この step の学習率と weight decay
+            g["lr"] = (last_s if g["is_last_layer"] else lr_s)[step] * g["lr_mult"]
+            g["weight_decay"] = wd_s[step] * g["wd_mult"]
+        model.gram_before_step(step)
+        with torch.autocast("cuda", dtype=torch.bfloat16):
+            loss, parts = model(batch, float(temp_s[step]), float(local_s[step]) if local_s is not None else 1.0,
+                                float(gw_s[step]) if gw_s is not None else None)
+        opt.zero_grad(set_to_none=True)
+        loss.backward()
+        for m in model.student.values():  # 公式と同じく、部品ごとに勾配の大きさの上限をかける
+            torch.nn.utils.clip_grad_norm_(m.parameters(), cfg.clip_grad)
+        opt.step()
+        model.update_ema(float(mom_s[step]))
+        model.gram_after_step(step)
+        step += 1
+        if step % cfg.log_every == 0 or step == 1:
+            rec = {"step": step, "loss": float(loss.detach()), **parts, "lr": float(lr_s[step - 1]),
+                   "teacher_temp": float(temp_s[step - 1]), "elapsed_s": round(time.time() - t0, 1)}
+            log.write(json.dumps(rec) + "\n"); log.flush()
+            print(rec, flush=True)
+        if step % cfg.save_every == 0 or step == end:  # 使う重みは学生の EMA(自己蒸留では先生そのもの)
+            torch.save(model.ema["backbone"].vit.state_dict(), out / "teacher_backbone.pt")
+            torch.save(model.student["backbone"].vit.state_dict(), out / "student_backbone.pt")
+            torch.save(model.ema.state_dict(), out / "teacher.pt")  # 次の段階の resume_from_teacher(head を含む)
+            torch.save({"model": model.state_dict(), "opt": opt.state_dict(), "step": step,
+                        "gram_updates": model.gram_updates}, out / "state.pt")  # 次の段階の resume
     return out / "teacher_backbone.pt"

@@ -8,7 +8,7 @@ import torch
 from torch.utils.data import Dataset
 
 from .io import iter_coco_json_records
-from .tokenizer import Vocabulary
+from .tokenizer import Vocabulary, ClipTokenizer
 
 
 def load_coco_caption_split(annotation: Path, limit: int = 0, seed: int = 42,
@@ -52,7 +52,8 @@ class CaptionDataset(Dataset):
     """Decode only selected images and expose all or the first training caption."""
 
     def __init__(self, annotation: Path, images: dict, captions: dict, transform,
-                 vocabulary: Vocabulary, max_length: int = 40, first_only: bool = False):
+                 vocabulary: Vocabulary | ClipTokenizer, max_length: int = 40,
+                 first_only: bool = False):
         """Store portable image references and pre-encode the selected captions.
 
         Args:
@@ -60,7 +61,7 @@ class CaptionDataset(Dataset):
             images: Selected image IDs and dataset-relative filenames.
             captions: All reference captions for the selected IDs.
             transform: Deterministic backbone input transform.
-            vocabulary: Training-only vocabulary.
+            vocabulary: Word or BPE tokenizer selected for this run.
             max_length: Encoded caption limit including BOS/EOS.
             first_only: Use one row per image for inference or explicit memorization checks.
         """
@@ -104,17 +105,19 @@ class CaptionDataset(Dataset):
                 torch.tensor(tokens, dtype=torch.long), image_id)
 
 
-def collate_captions(rows: list[tuple]) -> dict:
+def collate_captions(rows: list[tuple], pad_token_id: int = 0) -> dict:
     """Build a caption batch with CPU metadata and decoded images.
 
     Args:
         rows: Dataset items containing images, token sequences and IDs.
+        pad_token_id: Padding ID selected by the caption tokenizer.
 
     Returns:
         Padded tokens, unpadded token_ids, image_ids and image tensors.
     """
     images, captions, ids = zip(*rows)
-    batch = {"tokens": torch.nn.utils.rnn.pad_sequence(captions, batch_first=True),
+    batch = {"tokens": torch.nn.utils.rnn.pad_sequence(
+                 captions, batch_first=True, padding_value=pad_token_id),
              "token_ids": [tokens.tolist() for tokens in captions], "image_ids": list(ids)}
     batch["images"] = torch.stack(images)
     return batch
