@@ -94,6 +94,40 @@ def frame_eval_tracker(model: nn.Module, cfg: VideoTrainConfig, video_cat_ids: l
     return evaluate(FRAMES, preds, boundary=False, pixel=False)
 
 
+@torch.no_grad()
+def frame_eval_predict_video(model: nn.Module, cfg: VideoTrainConfig, video_cat_ids: list[int]) -> dict:
+    """forward を持たない動画のモデル(GTR 系 × VidEoMT 型)の「画像 AP(1 枚ずつ予測)」: 各画像を 1 フレームの動画として
+    predict_video に通し、動画の評価と同じ後処理(video_infer.video_predictions)の 1 フレームの予測で画像の評価をする。
+
+    Args:
+        model: predict_video を持つモデル。
+        cfg: 学習の設定(入力の大きさ・AMP・top_k)。
+        video_cat_ids: 動画のモデルのクラスの番号 → 動画のセットのカテゴリーの id。
+
+    Returns:
+        evaluate の返り値。
+    """
+    from segmentation.instance_segmentation.lib_common.data import InstanceDataset
+    from segmentation.instance_segmentation.lib_common.transforms import eval_transforms
+    from segmentation.instance_segmentation.lib_common.video_infer import video_predictions
+    frame_cats = json.load(open(set_path(FRAMES)))["categories"]
+    vid_cats = {c["id"]: c["name"] for c in load_video_set(cfg.train_set)["categories"]}
+    to_frame_id = {cid: next(c["id"] for c in frame_cats if c["name"] == name) for cid, name in vid_cats.items()}
+    ds = InstanceDataset(set_path(FRAMES), eval_transforms(cfg.size))
+    preds = []
+    for i in range(len(ds)):
+        item = ds[i]
+        h, w = item["orig_size"]
+        scale = cfg.size / max(h, w)
+        with amp_autocast(cfg):
+            logits, masks = model.predict_video(item["image"].cuda()[None])
+        vp = video_predictions(logits, masks, 0, video_cat_ids, cfg.size, (round(h * scale), round(w * scale)), (h, w),
+                               cfg.top_k, getattr(model, "activation", "softmax"))
+        preds += [{"image_id": item["image_id"], "category_id": to_frame_id[p["category_id"]], "segmentation": p["segmentations"][0],
+                   "score": float(p["score"])} for p in vp if p["segmentations"][0] is not None]
+    return evaluate(FRAMES, preds, boundary=False, pixel=False)
+
+
 def main() -> None:
     """止めた学習の最後の評価を行い、results/{名前}.json に保存する。"""
     p = argparse.ArgumentParser()
@@ -113,6 +147,10 @@ def main() -> None:
     gt_cats = load_video_set(cfg.train_set)["categories"]
     model = build_video_model(cfg, len(gt_cats)).cuda()
     model.load_state_dict(torch.load(run_dir / "best.pt", map_location="cuda"))
+    if cfg.arch == "deva" and cfg.segmenter:  # DEVA は学習と同じく、固定した画像のモデルと組み合わせて評価する
+        from segmentation.instance_segmentation.lib_common.models.video.deva.inference import DEVAVideo
+        from segmentation.instance_segmentation.lib_common.models.video.image_adapter import ImageSegmenter
+        model = DEVAVideo(model, ImageSegmenter.from_run(cfg.segmenter, cfg.train_set).cuda().eval())
     model.eval()
     history = [json.loads(l)["eval"] for l in open(run_dir / "train_log.jsonl") if '"eval"' in l]
     # 結果のファイルは GitHub に上げるので、設定の中のパスはリポジトリ直下からの相対パスにする(train_video の最後と同じ)
@@ -121,10 +159,15 @@ def main() -> None:
               "stopped_at_epoch": max((h["epoch"] for h in history), default=None),
               "eval": {s: evaluate_video_set(model, s, cfg) for s in cfg.eval_sets}}
     print({s: {k: v for k, v in r.items() if not isinstance(v, dict)} for s, r in result["eval"].items()}, flush=True)
-    # 画像 AP(1 枚ずつ予測)
+    save_metrics(common.RESULTS_DIR / f"{a.name}.json", result)  # 画像 AP(1 枚ずつ予測)の前に、動画の評価を保存しておく
+    # 画像 AP(1 枚ずつ予測)。DEVA は検出を 3 フレームの投票で取り込むので、1 フレームの動画では予測が出ず、測れない
+    if cfg.arch == "deva":
+        return
     video_names = [c["name"] for c in gt_cats]
     if hasattr(model, "track_video"):
         m = frame_eval_tracker(model, cfg, [c["id"] for c in gt_cats])
+    elif cfg.arch == "gtr_track":
+        m = frame_eval_predict_video(model, cfg, [c["id"] for c in gt_cats])
     else:
         frame_names = [c["name"] for c in sorted(json.load(open(set_path(FRAMES)))["categories"], key=lambda c: c["id"])]
         order = [video_names.index(n) for n in frame_names]

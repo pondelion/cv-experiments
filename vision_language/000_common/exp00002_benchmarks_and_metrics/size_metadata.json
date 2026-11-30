@@ -1,0 +1,391 @@
+{
+  "checked_date": "2026-11-28",
+  "policy": "HEAD requests only; no dataset response bodies downloaded",
+  "head_results": [
+    {
+      "key": "coco_train2014",
+      "url": "https://images.cocodataset.org/zips/train2014.zip",
+      "method": "HEAD",
+      "error": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'images.cocodataset.org'. (_ssl.c:1000)>"
+    },
+    {
+      "key": "coco_val2014",
+      "url": "https://images.cocodataset.org/zips/val2014.zip",
+      "method": "HEAD",
+      "error": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'images.cocodataset.org'. (_ssl.c:1000)>"
+    },
+    {
+      "key": "coco_test2015",
+      "url": "https://images.cocodataset.org/zips/test2015.zip",
+      "method": "HEAD",
+      "error": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'images.cocodataset.org'. (_ssl.c:1000)>"
+    },
+    {
+      "key": "coco_annotations2014",
+      "url": "https://images.cocodataset.org/annotations/annotations_trainval2014.zip",
+      "method": "HEAD",
+      "error": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'images.cocodataset.org'. (_ssl.c:1000)>"
+    },
+    {
+      "key": "coco_train2017",
+      "url": "https://images.cocodataset.org/zips/train2017.zip",
+      "method": "HEAD",
+      "error": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'images.cocodataset.org'. (_ssl.c:1000)>"
+    },
+    {
+      "key": "coco_val2017",
+      "url": "https://images.cocodataset.org/zips/val2017.zip",
+      "method": "HEAD",
+      "error": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'images.cocodataset.org'. (_ssl.c:1000)>"
+    },
+    {
+      "key": "docci_images",
+      "url": "https://storage.googleapis.com/docci/data/docci_images.tar.gz",
+      "method": "HEAD",
+      "status": 200,
+      "bytes": 7592938768,
+      "content_type": "application/octet-stream"
+    },
+    {
+      "key": "docci_descriptions",
+      "url": "https://storage.googleapis.com/docci/data/docci_descriptions.jsonlines",
+      "method": "HEAD",
+      "status": 200,
+      "bytes": 11000214,
+      "content_type": "application/octet-stream"
+    },
+    {
+      "key": "dci_annotations",
+      "url": "https://dl.fbaipublicfiles.com/densely_captioned_images/dci.tar.gz",
+      "method": "HEAD",
+      "status": 200,
+      "bytes": 870557829,
+      "content_type": "application/x-tar"
+    },
+    {
+      "key": "gqa_images",
+      "url": "https://downloads.cs.stanford.edu/nlp/data/gqa/images.zip",
+      "method": "HEAD",
+      "status": 200,
+      "bytes": 21817965542,
+      "content_type": "application/zip"
+    },
+    {
+      "key": "gqa_questions",
+      "url": "https://downloads.cs.stanford.edu/nlp/data/gqa/questions1.2.zip",
+      "method": "HEAD",
+      "error": "HTTP Error 503: Service Temporarily Unavailable"
+    },
+    {
+      "key": "vizwiz_train",
+      "url": "https://vizwiz.cs.colorado.edu/VizWiz_final/images/train.zip",
+      "method": "HEAD",
+      "status": 200,
+      "bytes": 11298421598,
+      "content_type": "application/zip"
+    },
+    {
+      "key": "vizwiz_val",
+      "url": "https://vizwiz.cs.colorado.edu/VizWiz_final/images/val.zip",
+      "method": "HEAD",
+      "status": 200,
+      "bytes": 3488913457,
+      "content_type": "application/zip"
+    },
+    {
+      "key": "vizwiz_test",
+      "url": "https://vizwiz.cs.colorado.edu/VizWiz_final/images/test.zip",
+      "method": "HEAD",
+      "status": 200,
+      "bytes": 3975272799,
+      "content_type": "application/zip"
+    },
+    {
+      "key": "refcoco",
+      "url": "https://bvisionweb1.cs.unc.edu/licheng/referit/data/refcoco.zip",
+      "method": "HEAD",
+      "error": "<urlopen error [Errno -2] Name or service not known>"
+    },
+    {
+      "key": "refcocoplus",
+      "url": "https://bvisionweb1.cs.unc.edu/licheng/referit/data/refcoco+.zip",
+      "method": "HEAD",
+      "error": "<urlopen error [Errno -2] Name or service not known>"
+    },
+    {
+      "key": "refcocog",
+      "url": "https://bvisionweb1.cs.unc.edu/licheng/referit/data/refcocog.zip",
+      "method": "HEAD",
+      "error": "<urlopen error [Errno -2] Name or service not known>"
+    },
+    {
+      "key": "vqa_train_answers",
+      "url": "https://cvmlp.s3.amazonaws.com/vqa/mscoco/vqa/v2_Annotations_Train_mscoco.zip",
+      "method": "HEAD",
+      "status": 200,
+      "bytes": 21708861,
+      "content_type": "application/zip"
+    },
+    {
+      "key": "vqa_val_answers",
+      "url": "https://cvmlp.s3.amazonaws.com/vqa/mscoco/vqa/v2_Annotations_Val_mscoco.zip",
+      "method": "HEAD",
+      "status": 200,
+      "bytes": 10518930,
+      "content_type": "application/zip"
+    },
+    {
+      "key": "vqa_train_questions",
+      "url": "https://cvmlp.s3.amazonaws.com/vqa/mscoco/vqa/v2_Questions_Train_mscoco.zip",
+      "method": "HEAD",
+      "status": 200,
+      "bytes": 7239401,
+      "content_type": "application/zip"
+    },
+    {
+      "key": "vqa_val_questions",
+      "url": "https://cvmlp.s3.amazonaws.com/vqa/mscoco/vqa/v2_Questions_Val_mscoco.zip",
+      "method": "HEAD",
+      "status": 200,
+      "bytes": 3494929,
+      "content_type": "application/zip"
+    },
+    {
+      "key": "vatex_features",
+      "url": "https://vatex-feats.s3.amazonaws.com/trainval.zip",
+      "method": "HEAD",
+      "error": "HTTP Error 404: Not Found"
+    },
+    {
+      "key": "msvd_videos",
+      "url": "https://www.cs.utexas.edu/~ml/clamp/videoDescription/YouTubeClips.tar",
+      "method": "HEAD",
+      "status": 200,
+      "bytes": 1856460800,
+      "content_type": "application/x-tar"
+    },
+    {
+      "key": "calvin_D",
+      "url": "https://calvin.cs.uni-freiburg.de/dataset/task_D_D.zip",
+      "method": "HEAD",
+      "error": "<urlopen error [Errno 111] Connection refused>"
+    },
+    {
+      "key": "calvin_ABC",
+      "url": "https://calvin.cs.uni-freiburg.de/dataset/task_ABC_D.zip",
+      "method": "HEAD",
+      "error": "<urlopen error [Errno 111] Connection refused>"
+    },
+    {
+      "key": "calvin_ABCD",
+      "url": "https://calvin.cs.uni-freiburg.de/dataset/task_ABCD_D.zip",
+      "method": "HEAD",
+      "error": "<urlopen error [Errno 111] Connection refused>"
+    },
+    {
+      "key": "calvin_debug",
+      "url": "https://calvin.cs.uni-freiburg.de/dataset/calvin_debug_dataset.zip",
+      "method": "HEAD",
+      "error": "<urlopen error [Errno 111] Connection refused>"
+    },
+    {
+      "key": "coco_train2014_http",
+      "url": "http://images.cocodataset.org/zips/train2014.zip",
+      "method": "HEAD",
+      "status": 200,
+      "bytes": 13510573713,
+      "content_type": "application/zip"
+    },
+    {
+      "key": "coco_val2014_http",
+      "url": "http://images.cocodataset.org/zips/val2014.zip",
+      "method": "HEAD",
+      "status": 200,
+      "bytes": 6645013297,
+      "content_type": "application/zip"
+    },
+    {
+      "key": "coco_annotations2014_http",
+      "url": "http://images.cocodataset.org/annotations/annotations_trainval2014.zip",
+      "method": "HEAD",
+      "status": 200,
+      "bytes": 252872794,
+      "content_type": "application/zip"
+    },
+    {
+      "key": "coco_test2015_http",
+      "url": "http://images.cocodataset.org/zips/test2015.zip",
+      "method": "HEAD",
+      "status": 200,
+      "bytes": 13270587935,
+      "content_type": "application/zip"
+    },
+    {
+      "key": "okvqa_train_answers",
+      "url": "https://okvqa.allenai.org/static/data/mscoco_train2014_annotations.json.zip",
+      "method": "HEAD",
+      "status": 200,
+      "bytes": 711437,
+      "content_type": "application/x-zip-compressed"
+    },
+    {
+      "key": "okvqa_val_answers",
+      "url": "https://okvqa.allenai.org/static/data/mscoco_val2014_annotations.json.zip",
+      "method": "HEAD",
+      "status": 200,
+      "bytes": 395495,
+      "content_type": "application/x-zip-compressed"
+    },
+    {
+      "key": "okvqa_train_questions",
+      "url": "https://okvqa.allenai.org/static/data/OpenEnded_mscoco_train2014_questions.json.zip",
+      "method": "HEAD",
+      "status": 200,
+      "bytes": 209933,
+      "content_type": "application/x-zip-compressed"
+    },
+    {
+      "key": "okvqa_val_questions",
+      "url": "https://okvqa.allenai.org/static/data/OpenEnded_mscoco_val2014_questions.json.zip",
+      "method": "HEAD",
+      "status": 200,
+      "bytes": 116271,
+      "content_type": "application/x-zip-compressed"
+    },
+    {
+      "key": "activitynet_captions",
+      "url": "https://cs.stanford.edu/people/ranjaykrishna/densevid/captions.zip",
+      "method": "HEAD",
+      "status": 200,
+      "bytes": 2690459,
+      "content_type": "application/zip"
+    },
+    {
+      "key": "activitynet_entities_regions",
+      "url": "https://dl.fbaipublicfiles.com/ActivityNet-Entities/ActivityNet-Entities/anet_detection_vg_fc6_feat_100rois.h5",
+      "method": "HEAD",
+      "status": 200,
+      "bytes": 3355256288,
+      "content_type": "application/x-hdf"
+    },
+    {
+      "key": "activitynet_entities_features",
+      "url": "https://dl.fbaipublicfiles.com/ActivityNet-Entities/ActivityNet-Entities/fc6_feat_100rois.tar.gz",
+      "method": "HEAD",
+      "status": 200,
+      "bytes": 181142555018,
+      "content_type": "binary/octet-stream"
+    },
+    {
+      "key": "activitynet_entities_features_hidden",
+      "url": "https://dl.fbaipublicfiles.com/ActivityNet-Entities/ActivityNet-Entities/fc6_feat_100rois_hidden_test.tar.gz",
+      "method": "HEAD",
+      "status": 200,
+      "bytes": 16339421094,
+      "content_type": "application/gzip"
+    },
+    {
+      "key": "flickr_entities_processed",
+      "url": "https://ailab.uniud.it/datasets/dataset_flickr.tgz",
+      "method": "HEAD",
+      "error": "HTTP Error 404: Not Found"
+    },
+    {
+      "key": "calvin_D_http",
+      "url": "http://calvin.cs.uni-freiburg.de/dataset/task_D_D.zip",
+      "method": "HEAD",
+      "status": 200,
+      "bytes": 177379436142,
+      "content_type": "application/zip"
+    },
+    {
+      "key": "calvin_ABC_http",
+      "url": "http://calvin.cs.uni-freiburg.de/dataset/task_ABC_D.zip",
+      "method": "HEAD",
+      "status": 200,
+      "bytes": 555309812705,
+      "content_type": "application/zip"
+    },
+    {
+      "key": "calvin_ABCD_http",
+      "url": "http://calvin.cs.uni-freiburg.de/dataset/task_ABCD_D.zip",
+      "method": "HEAD",
+      "status": 200,
+      "bytes": 704022347117,
+      "content_type": "application/zip"
+    },
+    {
+      "key": "calvin_debug_http",
+      "url": "http://calvin.cs.uni-freiburg.de/dataset/calvin_debug_dataset.zip",
+      "method": "HEAD",
+      "status": 200,
+      "bytes": 1299150917,
+      "content_type": "application/zip"
+    },
+    {
+      "key": "alfred_lite",
+      "url": "https://ai2-vision-alfred.s3-us-west-2.amazonaws.com/json_2.1.0.7z",
+      "method": "HEAD",
+      "status": 200,
+      "bytes": 35748602,
+      "content_type": "application/x-7z-compressed"
+    },
+    {
+      "key": "alfred_quickstart",
+      "url": "https://ai2-vision-alfred.s3-us-west-2.amazonaws.com/json_feat_2.1.0.7z",
+      "method": "HEAD",
+      "status": 200,
+      "bytes": 17835841659,
+      "content_type": "application/x-7z-compressed"
+    },
+    {
+      "key": "alfred_full",
+      "url": "https://ai2-vision-alfred.s3-us-west-2.amazonaws.com/full_2.1.0.7z",
+      "method": "HEAD",
+      "status": 200,
+      "bytes": 116073781310,
+      "content_type": "application/x-7z-compressed"
+    },
+    {
+      "key": "flickr_entities_processed_correct",
+      "url": "https://ailb-web.ing.unimore.it/publicfiles/drive/show-control-and-tell/dataset_flickr.tgz",
+      "method": "HEAD",
+      "status": 200,
+      "bytes": 34449690,
+      "content_type": "application/x-gzip"
+    },
+    {
+      "key": "flickr_entities_features_correct",
+      "url": "https://ailb-web.ing.unimore.it/publicfiles/drive/show-control-and-tell/flickr30k_detections.hdf5",
+      "method": "HEAD",
+      "status": 200,
+      "bytes": 14134976416,
+      "content_type": null
+    },
+    {
+      "key": "bridge_demos",
+      "url": "https://rail.eecs.berkeley.edu/datasets/bridge_release/data/demos_8_17.zip",
+      "method": "HEAD",
+      "status": 200,
+      "bytes": 441422383515,
+      "content_type": "application/zip"
+    },
+    {
+      "key": "bridge_scripted",
+      "url": "https://rail.eecs.berkeley.edu/datasets/bridge_release/data/scripted_6_18.zip",
+      "method": "HEAD",
+      "status": 200,
+      "bytes": 32458128057,
+      "content_type": "application/zip"
+    }
+  ],
+  "information_page_results": [
+    {
+      "key": "nextqa_original_drive",
+      "url": "https://drive.google.com/file/d/1jTcRCrVHS66ckOUfWRb-rXdzJ52XAWQH/view",
+      "method": "bounded Drive information-page GET",
+      "file_name": "NExTVideo.zip",
+      "bytes": 24253160380
+    }
+  ]
+}

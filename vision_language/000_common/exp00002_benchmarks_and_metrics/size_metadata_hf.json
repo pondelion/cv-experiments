@@ -1,0 +1,1465 @@
+{
+  "checked_date": "2026-11-28",
+  "policy": "Small metadata only; no dataset files downloaded",
+  "metadata_results": [
+    {
+      "key": "libero_spatial",
+      "metadata_url": "https://huggingface.co/api/datasets/yifengzhu-hf/LIBERO-datasets/tree/main/libero_spatial",
+      "method": "bounded metadata GET",
+      "status": 200,
+      "files": [
+        {
+          "path": "libero_spatial/pick_up_the_black_bowl_between_the_plate_and_the_ramekin_and_place_it_on_the_plate_demo.hdf5",
+          "bytes": 508779600
+        },
+        {
+          "path": "libero_spatial/pick_up_the_black_bowl_from_table_center_and_place_it_on_the_plate_demo.hdf5",
+          "bytes": 589630943
+        },
+        {
+          "path": "libero_spatial/pick_up_the_black_bowl_in_the_top_drawer_of_the_wooden_cabinet_and_place_it_on_the_plate_demo.hdf5",
+          "bytes": 748271833
+        },
+        {
+          "path": "libero_spatial/pick_up_the_black_bowl_next_to_the_cookie_box_and_place_it_on_the_plate_demo.hdf5",
+          "bytes": 632345992
+        },
+        {
+          "path": "libero_spatial/pick_up_the_black_bowl_next_to_the_plate_and_place_it_on_the_plate_demo.hdf5",
+          "bytes": 597677074
+        },
+        {
+          "path": "libero_spatial/pick_up_the_black_bowl_next_to_the_ramekin_and_place_it_on_the_plate_demo.hdf5",
+          "bytes": 671583385
+        },
+        {
+          "path": "libero_spatial/pick_up_the_black_bowl_on_the_cookie_box_and_place_it_on_the_plate_demo.hdf5",
+          "bytes": 507189857
+        },
+        {
+          "path": "libero_spatial/pick_up_the_black_bowl_on_the_ramekin_and_place_it_on_the_plate_demo.hdf5",
+          "bytes": 581087722
+        },
+        {
+          "path": "libero_spatial/pick_up_the_black_bowl_on_the_stove_and_place_it_on_the_plate_demo.hdf5",
+          "bytes": 711715594
+        },
+        {
+          "path": "libero_spatial/pick_up_the_black_bowl_on_the_wooden_cabinet_and_place_it_on_the_plate_demo.hdf5",
+          "bytes": 688768764
+        }
+      ],
+      "directories": [],
+      "listed_file_total_bytes": 6237050764
+    },
+    {
+      "key": "libero_object",
+      "metadata_url": "https://huggingface.co/api/datasets/yifengzhu-hf/LIBERO-datasets/tree/main/libero_object",
+      "method": "bounded metadata GET",
+      "status": 200,
+      "files": [
+        {
+          "path": "libero_object/pick_up_the_alphabet_soup_and_place_it_in_the_basket_demo.hdf5",
+          "bytes": 780145352
+        },
+        {
+          "path": "libero_object/pick_up_the_bbq_sauce_and_place_it_in_the_basket_demo.hdf5",
+          "bytes": 734212272
+        },
+        {
+          "path": "libero_object/pick_up_the_butter_and_place_it_in_the_basket_demo.hdf5",
+          "bytes": 785532626
+        },
+        {
+          "path": "libero_object/pick_up_the_chocolate_pudding_and_place_it_in_the_basket_demo.hdf5",
+          "bytes": 797322420
+        },
+        {
+          "path": "libero_object/pick_up_the_cream_cheese_and_place_it_in_the_basket_demo.hdf5",
+          "bytes": 718919781
+        },
+        {
+          "path": "libero_object/pick_up_the_ketchup_and_place_it_in_the_basket_demo.hdf5",
+          "bytes": 804674488
+        },
+        {
+          "path": "libero_object/pick_up_the_milk_and_place_it_in_the_basket_demo.hdf5",
+          "bytes": 727315202
+        },
+        {
+          "path": "libero_object/pick_up_the_orange_juice_and_place_it_in_the_basket_demo.hdf5",
+          "bytes": 696180446
+        },
+        {
+          "path": "libero_object/pick_up_the_salad_dressing_and_place_it_in_the_basket_demo.hdf5",
+          "bytes": 664188039
+        },
+        {
+          "path": "libero_object/pick_up_the_tomato_sauce_and_place_it_in_the_basket_demo.hdf5",
+          "bytes": 735593408
+        }
+      ],
+      "directories": [],
+      "listed_file_total_bytes": 7444084034
+    },
+    {
+      "key": "libero_goal",
+      "metadata_url": "https://huggingface.co/api/datasets/yifengzhu-hf/LIBERO-datasets/tree/main/libero_goal",
+      "method": "bounded metadata GET",
+      "status": 200,
+      "files": [
+        {
+          "path": "libero_goal/open_the_middle_drawer_of_the_cabinet_demo.hdf5",
+          "bytes": 702223367
+        },
+        {
+          "path": "libero_goal/open_the_top_drawer_and_put_the_bowl_inside_demo.hdf5",
+          "bytes": 1017886342
+        },
+        {
+          "path": "libero_goal/push_the_plate_to_the_front_of_the_stove_demo.hdf5",
+          "bytes": 762855139
+        },
+        {
+          "path": "libero_goal/put_the_bowl_on_the_plate_demo.hdf5",
+          "bytes": 468246288
+        },
+        {
+          "path": "libero_goal/put_the_bowl_on_the_stove_demo.hdf5",
+          "bytes": 509123820
+        },
+        {
+          "path": "libero_goal/put_the_bowl_on_top_of_the_cabinet_demo.hdf5",
+          "bytes": 510414285
+        },
+        {
+          "path": "libero_goal/put_the_cream_cheese_in_the_bowl_demo.hdf5",
+          "bytes": 535715512
+        },
+        {
+          "path": "libero_goal/put_the_wine_bottle_on_the_rack_demo.hdf5",
+          "bytes": 878958730
+        },
+        {
+          "path": "libero_goal/put_the_wine_bottle_on_top_of_the_cabinet_demo.hdf5",
+          "bytes": 540179470
+        },
+        {
+          "path": "libero_goal/turn_on_the_stove_demo.hdf5",
+          "bytes": 447509922
+        }
+      ],
+      "directories": [],
+      "listed_file_total_bytes": 6373112875
+    },
+    {
+      "key": "libero_10",
+      "metadata_url": "https://huggingface.co/api/datasets/yifengzhu-hf/LIBERO-datasets/tree/main/libero_10",
+      "method": "bounded metadata GET",
+      "status": 200,
+      "files": [
+        {
+          "path": "libero_10/KITCHEN_SCENE3_turn_on_the_stove_and_put_the_moka_pot_on_it_demo.hdf5",
+          "bytes": 1319613988
+        },
+        {
+          "path": "libero_10/KITCHEN_SCENE4_put_the_black_bowl_in_the_bottom_drawer_of_the_cabinet_and_close_it_demo.hdf5",
+          "bytes": 1235470452
+        },
+        {
+          "path": "libero_10/KITCHEN_SCENE6_put_the_yellow_and_white_mug_in_the_microwave_and_close_it_demo.hdf5",
+          "bytes": 1511189856
+        },
+        {
+          "path": "libero_10/KITCHEN_SCENE8_put_both_moka_pots_on_the_stove_demo.hdf5",
+          "bytes": 2061429892
+        },
+        {
+          "path": "libero_10/LIVING_ROOM_SCENE1_put_both_the_alphabet_soup_and_the_cream_cheese_box_in_the_basket_demo.hdf5",
+          "bytes": 1341166952
+        },
+        {
+          "path": "libero_10/LIVING_ROOM_SCENE2_put_both_the_alphabet_soup_and_the_tomato_sauce_in_the_basket_demo.hdf5",
+          "bytes": 1467540242
+        },
+        {
+          "path": "libero_10/LIVING_ROOM_SCENE2_put_both_the_cream_cheese_box_and_the_butter_in_the_basket_demo.hdf5",
+          "bytes": 1300335262
+        },
+        {
+          "path": "libero_10/LIVING_ROOM_SCENE5_put_the_white_mug_on_the_left_plate_and_put_the_yellow_and_white_mug_on_the_right_plate_demo.hdf5",
+          "bytes": 1285266594
+        },
+        {
+          "path": "libero_10/LIVING_ROOM_SCENE6_put_the_white_mug_on_the_plate_and_put_the_chocolate_pudding_to_the_right_of_the_plate_demo.hdf5",
+          "bytes": 1268066750
+        },
+        {
+          "path": "libero_10/STUDY_SCENE1_pick_up_the_book_and_place_it_in_the_back_compartment_of_the_caddy_demo.hdf5",
+          "bytes": 940528916
+        }
+      ],
+      "directories": [],
+      "listed_file_total_bytes": 13730608904
+    },
+    {
+      "key": "libero_90",
+      "metadata_url": "https://huggingface.co/api/datasets/yifengzhu-hf/LIBERO-datasets/tree/main/libero_90",
+      "method": "bounded metadata GET",
+      "status": 200,
+      "files": [
+        {
+          "path": "libero_90/KITCHEN_SCENE10_close_the_top_drawer_of_the_cabinet_and_put_the_black_bowl_on_top_of_it_demo.hdf5",
+          "bytes": 1061837668
+        },
+        {
+          "path": "libero_90/KITCHEN_SCENE10_close_the_top_drawer_of_the_cabinet_demo.hdf5",
+          "bytes": 383770272
+        },
+        {
+          "path": "libero_90/KITCHEN_SCENE10_put_the_black_bowl_in_the_top_drawer_of_the_cabinet_demo.hdf5",
+          "bytes": 619928559
+        },
+        {
+          "path": "libero_90/KITCHEN_SCENE10_put_the_butter_at_the_back_in_the_top_drawer_of_the_cabinet_and_close_it_demo.hdf5",
+          "bytes": 940593950
+        },
+        {
+          "path": "libero_90/KITCHEN_SCENE10_put_the_butter_at_the_front_in_the_top_drawer_of_the_cabinet_and_close_it_demo.hdf5",
+          "bytes": 903882749
+        },
+        {
+          "path": "libero_90/KITCHEN_SCENE10_put_the_chocolate_pudding_in_the_top_drawer_of_the_cabinet_and_close_it_demo.hdf5",
+          "bytes": 893861616
+        },
+        {
+          "path": "libero_90/KITCHEN_SCENE1_open_the_bottom_drawer_of_the_cabinet_demo.hdf5",
+          "bytes": 712566077
+        },
+        {
+          "path": "libero_90/KITCHEN_SCENE1_open_the_top_drawer_of_the_cabinet_and_put_the_bowl_in_it_demo.hdf5",
+          "bytes": 995040964
+        },
+        {
+          "path": "libero_90/KITCHEN_SCENE1_open_the_top_drawer_of_the_cabinet_demo.hdf5",
+          "bytes": 472881442
+        },
+        {
+          "path": "libero_90/KITCHEN_SCENE1_put_the_black_bowl_on_the_plate_demo.hdf5",
+          "bytes": 660190434
+        },
+        {
+          "path": "libero_90/KITCHEN_SCENE1_put_the_black_bowl_on_top_of_the_cabinet_demo.hdf5",
+          "bytes": 678308962
+        },
+        {
+          "path": "libero_90/KITCHEN_SCENE2_open_the_top_drawer_of_the_cabinet_demo.hdf5",
+          "bytes": 378750672
+        },
+        {
+          "path": "libero_90/KITCHEN_SCENE2_put_the_black_bowl_at_the_back_on_the_plate_demo.hdf5",
+          "bytes": 554634522
+        },
+        {
+          "path": "libero_90/KITCHEN_SCENE2_put_the_black_bowl_at_the_front_on_the_plate_demo.hdf5",
+          "bytes": 690757233
+        },
+        {
+          "path": "libero_90/KITCHEN_SCENE2_put_the_middle_black_bowl_on_the_plate_demo.hdf5",
+          "bytes": 540249340
+        },
+        {
+          "path": "libero_90/KITCHEN_SCENE2_put_the_middle_black_bowl_on_top_of_the_cabinet_demo.hdf5",
+          "bytes": 681926762
+        },
+        {
+          "path": "libero_90/KITCHEN_SCENE2_stack_the_black_bowl_at_the_front_on_the_black_bowl_in_the_middle_demo.hdf5",
+          "bytes": 641644880
+        },
+        {
+          "path": "libero_90/KITCHEN_SCENE2_stack_the_middle_black_bowl_on_the_back_black_bowl_demo.hdf5",
+          "bytes": 573681919
+        },
+        {
+          "path": "libero_90/KITCHEN_SCENE3_put_the_frying_pan_on_the_stove_demo.hdf5",
+          "bytes": 991110094
+        },
+        {
+          "path": "libero_90/KITCHEN_SCENE3_put_the_moka_pot_on_the_stove_demo.hdf5",
+          "bytes": 751979286
+        },
+        {
+          "path": "libero_90/KITCHEN_SCENE3_turn_on_the_stove_and_put_the_frying_pan_on_it_demo.hdf5",
+          "bytes": 1390387354
+        },
+        {
+          "path": "libero_90/KITCHEN_SCENE3_turn_on_the_stove_demo.hdf5",
+          "bytes": 463131456
+        },
+        {
+          "path": "libero_90/KITCHEN_SCENE4_close_the_bottom_drawer_of_the_cabinet_and_open_the_top_drawer_demo.hdf5",
+          "bytes": 1170030986
+        },
+        {
+          "path": "libero_90/KITCHEN_SCENE4_close_the_bottom_drawer_of_the_cabinet_demo.hdf5",
+          "bytes": 581756590
+        },
+        {
+          "path": "libero_90/KITCHEN_SCENE4_put_the_black_bowl_in_the_bottom_drawer_of_the_cabinet_demo.hdf5",
+          "bytes": 662104593
+        },
+        {
+          "path": "libero_90/KITCHEN_SCENE4_put_the_black_bowl_on_top_of_the_cabinet_demo.hdf5",
+          "bytes": 787549612
+        },
+        {
+          "path": "libero_90/KITCHEN_SCENE4_put_the_wine_bottle_in_the_bottom_drawer_of_the_cabinet_demo.hdf5",
+          "bytes": 635669851
+        },
+        {
+          "path": "libero_90/KITCHEN_SCENE4_put_the_wine_bottle_on_the_wine_rack_demo.hdf5",
+          "bytes": 1201708042
+        },
+        {
+          "path": "libero_90/KITCHEN_SCENE5_close_the_top_drawer_of_the_cabinet_demo.hdf5",
+          "bytes": 377038880
+        },
+        {
+          "path": "libero_90/KITCHEN_SCENE5_put_the_black_bowl_in_the_top_drawer_of_the_cabinet_demo.hdf5",
+          "bytes": 609432908
+        },
+        {
+          "path": "libero_90/KITCHEN_SCENE5_put_the_black_bowl_on_the_plate_demo.hdf5",
+          "bytes": 664737046
+        },
+        {
+          "path": "libero_90/KITCHEN_SCENE5_put_the_black_bowl_on_top_of_the_cabinet_demo.hdf5",
+          "bytes": 755029048
+        },
+        {
+          "path": "libero_90/KITCHEN_SCENE5_put_the_ketchup_in_the_top_drawer_of_the_cabinet_demo.hdf5",
+          "bytes": 1048703830
+        },
+        {
+          "path": "libero_90/KITCHEN_SCENE6_close_the_microwave_demo.hdf5",
+          "bytes": 1009177536
+        },
+        {
+          "path": "libero_90/KITCHEN_SCENE6_put_the_yellow_and_white_mug_to_the_front_of_the_white_mug_demo.hdf5",
+          "bytes": 625342455
+        },
+        {
+          "path": "libero_90/KITCHEN_SCENE7_open_the_microwave_demo.hdf5",
+          "bytes": 737167244
+        },
+        {
+          "path": "libero_90/KITCHEN_SCENE7_put_the_white_bowl_on_the_plate_demo.hdf5",
+          "bytes": 963628812
+        },
+        {
+          "path": "libero_90/KITCHEN_SCENE7_put_the_white_bowl_to_the_right_of_the_plate_demo.hdf5",
+          "bytes": 690846283
+        },
+        {
+          "path": "libero_90/KITCHEN_SCENE8_put_the_right_moka_pot_on_the_stove_demo.hdf5",
+          "bytes": 1051264520
+        },
+        {
+          "path": "libero_90/KITCHEN_SCENE8_turn_off_the_stove_demo.hdf5",
+          "bytes": 873797342
+        },
+        {
+          "path": "libero_90/KITCHEN_SCENE9_put_the_frying_pan_on_the_cabinet_shelf_demo.hdf5",
+          "bytes": 939868962
+        },
+        {
+          "path": "libero_90/KITCHEN_SCENE9_put_the_frying_pan_on_top_of_the_cabinet_demo.hdf5",
+          "bytes": 921556656
+        },
+        {
+          "path": "libero_90/KITCHEN_SCENE9_put_the_frying_pan_under_the_cabinet_shelf_demo.hdf5",
+          "bytes": 856232816
+        },
+        {
+          "path": "libero_90/KITCHEN_SCENE9_put_the_white_bowl_on_top_of_the_cabinet_demo.hdf5",
+          "bytes": 748048430
+        },
+        {
+          "path": "libero_90/KITCHEN_SCENE9_turn_on_the_stove_and_put_the_frying_pan_on_it_demo.hdf5",
+          "bytes": 1295198622
+        },
+        {
+          "path": "libero_90/KITCHEN_SCENE9_turn_on_the_stove_demo.hdf5",
+          "bytes": 584934655
+        },
+        {
+          "path": "libero_90/LIVING_ROOM_SCENE1_pick_up_the_alphabet_soup_and_put_it_in_the_basket_demo.hdf5",
+          "bytes": 692219541
+        },
+        {
+          "path": "libero_90/LIVING_ROOM_SCENE1_pick_up_the_cream_cheese_box_and_put_it_in_the_basket_demo.hdf5",
+          "bytes": 740565396
+        },
+        {
+          "path": "libero_90/LIVING_ROOM_SCENE1_pick_up_the_ketchup_and_put_it_in_the_basket_demo.hdf5",
+          "bytes": 863555906
+        },
+        {
+          "path": "libero_90/LIVING_ROOM_SCENE1_pick_up_the_tomato_sauce_and_put_it_in_the_basket_demo.hdf5",
+          "bytes": 806284784
+        },
+        {
+          "path": "libero_90/LIVING_ROOM_SCENE2_pick_up_the_alphabet_soup_and_put_it_in_the_basket_demo.hdf5",
+          "bytes": 704118226
+        },
+        {
+          "path": "libero_90/LIVING_ROOM_SCENE2_pick_up_the_butter_and_put_it_in_the_basket_demo.hdf5",
+          "bytes": 661790125
+        },
+        {
+          "path": "libero_90/LIVING_ROOM_SCENE2_pick_up_the_milk_and_put_it_in_the_basket_demo.hdf5",
+          "bytes": 588699622
+        },
+        {
+          "path": "libero_90/LIVING_ROOM_SCENE2_pick_up_the_orange_juice_and_put_it_in_the_basket_demo.hdf5",
+          "bytes": 838459508
+        },
+        {
+          "path": "libero_90/LIVING_ROOM_SCENE2_pick_up_the_tomato_sauce_and_put_it_in_the_basket_demo.hdf5",
+          "bytes": 532040832
+        },
+        {
+          "path": "libero_90/LIVING_ROOM_SCENE3_pick_up_the_alphabet_soup_and_put_it_in_the_tray_demo.hdf5",
+          "bytes": 600221186
+        },
+        {
+          "path": "libero_90/LIVING_ROOM_SCENE3_pick_up_the_butter_and_put_it_in_the_tray_demo.hdf5",
+          "bytes": 507311634
+        },
+        {
+          "path": "libero_90/LIVING_ROOM_SCENE3_pick_up_the_cream_cheese_and_put_it_in_the_tray_demo.hdf5",
+          "bytes": 768466210
+        },
+        {
+          "path": "libero_90/LIVING_ROOM_SCENE3_pick_up_the_ketchup_and_put_it_in_the_tray_demo.hdf5",
+          "bytes": 797186472
+        },
+        {
+          "path": "libero_90/LIVING_ROOM_SCENE3_pick_up_the_tomato_sauce_and_put_it_in_the_tray_demo.hdf5",
+          "bytes": 557192196
+        },
+        {
+          "path": "libero_90/LIVING_ROOM_SCENE4_pick_up_the_black_bowl_on_the_left_and_put_it_in_the_tray_demo.hdf5",
+          "bytes": 617164176
+        },
+        {
+          "path": "libero_90/LIVING_ROOM_SCENE4_pick_up_the_chocolate_pudding_and_put_it_in_the_tray_demo.hdf5",
+          "bytes": 764485112
+        },
+        {
+          "path": "libero_90/LIVING_ROOM_SCENE4_pick_up_the_salad_dressing_and_put_it_in_the_tray_demo.hdf5",
+          "bytes": 596726529
+        },
+        {
+          "path": "libero_90/LIVING_ROOM_SCENE4_stack_the_left_bowl_on_the_right_bowl_and_place_them_in_the_tray_demo.hdf5",
+          "bytes": 1073326526
+        },
+        {
+          "path": "libero_90/LIVING_ROOM_SCENE4_stack_the_right_bowl_on_the_left_bowl_and_place_them_in_the_tray_demo.hdf5",
+          "bytes": 1168927388
+        },
+        {
+          "path": "libero_90/LIVING_ROOM_SCENE5_put_the_red_mug_on_the_left_plate_demo.hdf5",
+          "bytes": 722379487
+        },
+        {
+          "path": "libero_90/LIVING_ROOM_SCENE5_put_the_red_mug_on_the_right_plate_demo.hdf5",
+          "bytes": 701829894
+        },
+        {
+          "path": "libero_90/LIVING_ROOM_SCENE5_put_the_white_mug_on_the_left_plate_demo.hdf5",
+          "bytes": 532578592
+        },
+        {
+          "path": "libero_90/LIVING_ROOM_SCENE5_put_the_yellow_and_white_mug_on_the_right_plate_demo.hdf5",
+          "bytes": 537537810
+        },
+        {
+          "path": "libero_90/LIVING_ROOM_SCENE6_put_the_chocolate_pudding_to_the_left_of_the_plate_demo.hdf5",
+          "bytes": 617426604
+        },
+        {
+          "path": "libero_90/LIVING_ROOM_SCENE6_put_the_chocolate_pudding_to_the_right_of_the_plate_demo.hdf5",
+          "bytes": 446676488
+        },
+        {
+          "path": "libero_90/LIVING_ROOM_SCENE6_put_the_red_mug_on_the_plate_demo.hdf5",
+          "bytes": 664324928
+        },
+        {
+          "path": "libero_90/LIVING_ROOM_SCENE6_put_the_white_mug_on_the_plate_demo.hdf5",
+          "bytes": 787203694
+        },
+        {
+          "path": "libero_90/STUDY_SCENE1_pick_up_the_book_and_place_it_in_the_front_compartment_of_the_caddy_demo.hdf5",
+          "bytes": 868488676
+        },
+        {
+          "path": "libero_90/STUDY_SCENE1_pick_up_the_book_and_place_it_in_the_left_compartment_of_the_caddy_demo.hdf5",
+          "bytes": 788923228
+        },
+        {
+          "path": "libero_90/STUDY_SCENE1_pick_up_the_book_and_place_it_in_the_right_compartment_of_the_caddy_demo.hdf5",
+          "bytes": 778334366
+        },
+        {
+          "path": "libero_90/STUDY_SCENE1_pick_up_the_yellow_and_white_mug_and_place_it_to_the_right_of_the_caddy_demo.hdf5",
+          "bytes": 637215910
+        },
+        {
+          "path": "libero_90/STUDY_SCENE2_pick_up_the_book_and_place_it_in_the_back_compartment_of_the_caddy_demo.hdf5",
+          "bytes": 728965938
+        },
+        {
+          "path": "libero_90/STUDY_SCENE2_pick_up_the_book_and_place_it_in_the_front_compartment_of_the_caddy_demo.hdf5",
+          "bytes": 753310436
+        },
+        {
+          "path": "libero_90/STUDY_SCENE2_pick_up_the_book_and_place_it_in_the_left_compartment_of_the_caddy_demo.hdf5",
+          "bytes": 607046484
+        },
+        {
+          "path": "libero_90/STUDY_SCENE2_pick_up_the_book_and_place_it_in_the_right_compartment_of_the_caddy_demo.hdf5",
+          "bytes": 707095798
+        },
+        {
+          "path": "libero_90/STUDY_SCENE3_pick_up_the_book_and_place_it_in_the_front_compartment_of_the_caddy_demo.hdf5",
+          "bytes": 868981714
+        },
+        {
+          "path": "libero_90/STUDY_SCENE3_pick_up_the_book_and_place_it_in_the_left_compartment_of_the_caddy_demo.hdf5",
+          "bytes": 727516086
+        },
+        {
+          "path": "libero_90/STUDY_SCENE3_pick_up_the_book_and_place_it_in_the_right_compartment_of_the_caddy_demo.hdf5",
+          "bytes": 674416599
+        },
+        {
+          "path": "libero_90/STUDY_SCENE3_pick_up_the_red_mug_and_place_it_to_the_right_of_the_caddy_demo.hdf5",
+          "bytes": 587438164
+        },
+        {
+          "path": "libero_90/STUDY_SCENE3_pick_up_the_white_mug_and_place_it_to_the_right_of_the_caddy_demo.hdf5",
+          "bytes": 514333118
+        },
+        {
+          "path": "libero_90/STUDY_SCENE4_pick_up_the_book_in_the_middle_and_place_it_on_the_cabinet_shelf_demo.hdf5",
+          "bytes": 800762622
+        },
+        {
+          "path": "libero_90/STUDY_SCENE4_pick_up_the_book_on_the_left_and_place_it_on_top_of_the_shelf_demo.hdf5",
+          "bytes": 849501494
+        },
+        {
+          "path": "libero_90/STUDY_SCENE4_pick_up_the_book_on_the_right_and_place_it_on_the_cabinet_shelf_demo.hdf5",
+          "bytes": 509121440
+        },
+        {
+          "path": "libero_90/STUDY_SCENE4_pick_up_the_book_on_the_right_and_place_it_under_the_cabinet_shelf_demo.hdf5",
+          "bytes": 595993126
+        }
+      ],
+      "directories": [],
+      "listed_file_total_bytes": 66658085995
+    },
+    {
+      "key": "flickr30k_mirror",
+      "metadata_url": "https://huggingface.co/api/datasets/cjc/flickr30k/tree/main",
+      "method": "bounded metadata GET",
+      "status": 200,
+      "files": [
+        {
+          "path": ".gitattributes",
+          "bytes": 2520
+        },
+        {
+          "path": "dataset_flickr30k.json",
+          "bytes": 38318553
+        },
+        {
+          "path": "flickr30k-images.tar",
+          "bytes": 4440780800
+        },
+        {
+          "path": "flickr30k.tar.gz",
+          "bytes": 3652513
+        }
+      ],
+      "directories": [],
+      "listed_file_total_bytes": 4482754386
+    },
+    {
+      "key": "chartqa_mirror",
+      "metadata_url": "https://huggingface.co/api/datasets/HuggingFaceM4/ChartQA/tree/main/data",
+      "method": "bounded metadata GET",
+      "status": 200,
+      "files": [
+        {
+          "path": "data/test-00000-of-00001-e2cd0b7a0f9eb20d.parquet",
+          "bytes": 68898419
+        },
+        {
+          "path": "data/train-00000-of-00003-49492f364babfa44.parquet",
+          "bytes": 219024215
+        },
+        {
+          "path": "data/train-00001-of-00003-7302bae5e425bbc7.parquet",
+          "bytes": 310674206
+        },
+        {
+          "path": "data/train-00002-of-00003-194c9400785577a2.parquet",
+          "bytes": 315273201
+        },
+        {
+          "path": "data/val-00000-of-00001-0f11003c77497969.parquet",
+          "bytes": 50225558
+        }
+      ],
+      "directories": [],
+      "listed_file_total_bytes": 964095599
+    },
+    {
+      "key": "docvqa_mirror",
+      "metadata_url": "https://huggingface.co/api/datasets/lmms-lab-encoder/DocVQA/tree/main/DocVQA",
+      "method": "bounded metadata GET",
+      "status": 200,
+      "files": [
+        {
+          "path": "DocVQA/test-00000-of-00006.parquet",
+          "bytes": 139100923
+        },
+        {
+          "path": "DocVQA/test-00001-of-00006.parquet",
+          "bytes": 161354657
+        },
+        {
+          "path": "DocVQA/test-00002-of-00006.parquet",
+          "bytes": 178752984
+        },
+        {
+          "path": "DocVQA/test-00003-of-00006.parquet",
+          "bytes": 188853064
+        },
+        {
+          "path": "DocVQA/test-00004-of-00006.parquet",
+          "bytes": 211416543
+        },
+        {
+          "path": "DocVQA/test-00005-of-00006.parquet",
+          "bytes": 227806678
+        },
+        {
+          "path": "DocVQA/train-00000-of-00012.parquet",
+          "bytes": 616602754
+        },
+        {
+          "path": "DocVQA/train-00001-of-00012.parquet",
+          "bytes": 94630890
+        },
+        {
+          "path": "DocVQA/train-00002-of-00012.parquet",
+          "bytes": 93607033
+        },
+        {
+          "path": "DocVQA/train-00003-of-00012.parquet",
+          "bytes": 327482106
+        },
+        {
+          "path": "DocVQA/train-00004-of-00012.parquet",
+          "bytes": 798907355
+        },
+        {
+          "path": "DocVQA/train-00005-of-00012.parquet",
+          "bytes": 1039426177
+        },
+        {
+          "path": "DocVQA/train-00006-of-00012.parquet",
+          "bytes": 1010826516
+        },
+        {
+          "path": "DocVQA/train-00007-of-00012.parquet",
+          "bytes": 1159424589
+        },
+        {
+          "path": "DocVQA/train-00008-of-00012.parquet",
+          "bytes": 417595455
+        },
+        {
+          "path": "DocVQA/train-00009-of-00012.parquet",
+          "bytes": 730465380
+        },
+        {
+          "path": "DocVQA/train-00010-of-00012.parquet",
+          "bytes": 309937202
+        },
+        {
+          "path": "DocVQA/train-00011-of-00012.parquet",
+          "bytes": 793766611
+        },
+        {
+          "path": "DocVQA/validation-00000-of-00006.parquet",
+          "bytes": 114817746
+        },
+        {
+          "path": "DocVQA/validation-00001-of-00006.parquet",
+          "bytes": 160435747
+        },
+        {
+          "path": "DocVQA/validation-00002-of-00006.parquet",
+          "bytes": 184452290
+        },
+        {
+          "path": "DocVQA/validation-00003-of-00006.parquet",
+          "bytes": 177861893
+        },
+        {
+          "path": "DocVQA/validation-00004-of-00006.parquet",
+          "bytes": 206232388
+        },
+        {
+          "path": "DocVQA/validation-00005-of-00006.parquet",
+          "bytes": 212034964
+        }
+      ],
+      "directories": [],
+      "listed_file_total_bytes": 9555791945
+    },
+    {
+      "key": "textvqa_mirror",
+      "metadata_url": "https://huggingface.co/api/datasets/lmms-lab-encoder/textvqa/tree/main/data",
+      "method": "bounded metadata GET",
+      "status": 200,
+      "files": [
+        {
+          "path": "data/test-00000-of-00004.parquet",
+          "bytes": 237667556
+        },
+        {
+          "path": "data/test-00001-of-00004.parquet",
+          "bytes": 245007192
+        },
+        {
+          "path": "data/test-00002-of-00004.parquet",
+          "bytes": 241793547
+        },
+        {
+          "path": "data/test-00003-of-00004.parquet",
+          "bytes": 238305323
+        },
+        {
+          "path": "data/train-00000-of-00020.parquet",
+          "bytes": 302889163
+        },
+        {
+          "path": "data/train-00001-of-00020.parquet",
+          "bytes": 297502525
+        },
+        {
+          "path": "data/train-00002-of-00020.parquet",
+          "bytes": 290498475
+        },
+        {
+          "path": "data/train-00003-of-00020.parquet",
+          "bytes": 303706731
+        },
+        {
+          "path": "data/train-00004-of-00020.parquet",
+          "bytes": 318065377
+        },
+        {
+          "path": "data/train-00005-of-00020.parquet",
+          "bytes": 262292517
+        },
+        {
+          "path": "data/train-00006-of-00020.parquet",
+          "bytes": 304082467
+        },
+        {
+          "path": "data/train-00007-of-00020.parquet",
+          "bytes": 237870285
+        },
+        {
+          "path": "data/train-00008-of-00020.parquet",
+          "bytes": 280498428
+        },
+        {
+          "path": "data/train-00009-of-00020.parquet",
+          "bytes": 299062658
+        },
+        {
+          "path": "data/train-00010-of-00020.parquet",
+          "bytes": 286222549
+        },
+        {
+          "path": "data/train-00011-of-00020.parquet",
+          "bytes": 388346128
+        },
+        {
+          "path": "data/train-00012-of-00020.parquet",
+          "bytes": 366709643
+        },
+        {
+          "path": "data/train-00013-of-00020.parquet",
+          "bytes": 384182400
+        },
+        {
+          "path": "data/train-00014-of-00020.parquet",
+          "bytes": 328495144
+        },
+        {
+          "path": "data/train-00015-of-00020.parquet",
+          "bytes": 293977117
+        },
+        {
+          "path": "data/train-00016-of-00020.parquet",
+          "bytes": 326880965
+        },
+        {
+          "path": "data/train-00017-of-00020.parquet",
+          "bytes": 259683839
+        },
+        {
+          "path": "data/train-00018-of-00020.parquet",
+          "bytes": 276378609
+        },
+        {
+          "path": "data/train-00019-of-00020.parquet",
+          "bytes": 407365604
+        },
+        {
+          "path": "data/validation-00000-of-00003.parquet",
+          "bytes": 310398494
+        },
+        {
+          "path": "data/validation-00001-of-00003.parquet",
+          "bytes": 311190265
+        },
+        {
+          "path": "data/validation-00002-of-00003.parquet",
+          "bytes": 298732781
+        }
+      ],
+      "directories": [],
+      "listed_file_total_bytes": 8097805782
+    },
+    {
+      "key": "msvd_mirror_files",
+      "metadata_url": "https://huggingface.co/api/datasets/VLM2Vec/MSVD/tree/main/raw_data",
+      "method": "bounded metadata GET",
+      "status": 200,
+      "files": [
+        {
+          "path": "raw_data/AllVideoDescriptions.txt",
+          "bytes": 4277391
+        },
+        {
+          "path": "raw_data/test_list.txt",
+          "bytes": 12186
+        },
+        {
+          "path": "raw_data/train_list.txt",
+          "bytes": 21852
+        },
+        {
+          "path": "raw_data/val_list.txt",
+          "bytes": 1794
+        }
+      ],
+      "directories": [],
+      "listed_file_total_bytes": 4313223
+    },
+    {
+      "key": "vizwiz_mirror",
+      "metadata_url": "https://huggingface.co/api/datasets/lmms-lab/VizWiz-Caps/tree/main/data",
+      "method": "bounded metadata GET",
+      "status": 200,
+      "files": [
+        {
+          "path": "data/test-00000-of-00008-047d962379c18a0e.parquet",
+          "bytes": 493812908
+        },
+        {
+          "path": "data/test-00001-of-00008-45e41338559dd2c7.parquet",
+          "bytes": 530260153
+        },
+        {
+          "path": "data/test-00002-of-00008-5cf73b4978ef71cc.parquet",
+          "bytes": 481729206
+        },
+        {
+          "path": "data/test-00003-of-00008-1bd0a56ca56e8b93.parquet",
+          "bytes": 505095888
+        },
+        {
+          "path": "data/test-00004-of-00008-d586a610c1d83267.parquet",
+          "bytes": 504365943
+        },
+        {
+          "path": "data/test-00005-of-00008-07186fbf6f0de9cb.parquet",
+          "bytes": 471206804
+        },
+        {
+          "path": "data/test-00006-of-00008-04f3b61469ea8a83.parquet",
+          "bytes": 482359353
+        },
+        {
+          "path": "data/test-00007-of-00008-acada9b22261ed03.parquet",
+          "bytes": 501833968
+        },
+        {
+          "path": "data/val-00000-of-00007-fa4aa740f2523bab.parquet",
+          "bytes": 511744679
+        },
+        {
+          "path": "data/val-00001-of-00007-a1eef7feb43d369d.parquet",
+          "bytes": 547974569
+        },
+        {
+          "path": "data/val-00002-of-00007-51c2c861421b1198.parquet",
+          "bytes": 529803460
+        },
+        {
+          "path": "data/val-00003-of-00007-566479c426988825.parquet",
+          "bytes": 544123460
+        },
+        {
+          "path": "data/val-00004-of-00007-abf6ffcd059405c5.parquet",
+          "bytes": 498030256
+        },
+        {
+          "path": "data/val-00005-of-00007-8166361890843331.parquet",
+          "bytes": 417534979
+        },
+        {
+          "path": "data/val-00006-of-00007-2a10af6f56df6206.parquet",
+          "bytes": 426006202
+        }
+      ],
+      "directories": [],
+      "listed_file_total_bytes": 7445881828
+    },
+    {
+      "key": "nocaps_server_size",
+      "metadata_url": "https://datasets-server.huggingface.co/size?dataset=HuggingFaceM4%2FNoCaps",
+      "method": "bounded metadata GET",
+      "status": 200,
+      "metadata": {
+        "size": {
+          "dataset": {
+            "dataset": "HuggingFaceM4/NoCaps",
+            "num_bytes_original_files": 8548173,
+            "num_bytes_parquet_files": 4761022941,
+            "num_bytes_memory": 4765069556,
+            "num_rows": 15100,
+            "estimated_num_rows": null
+          },
+          "configs": [
+            {
+              "dataset": "HuggingFaceM4/NoCaps",
+              "config": "default",
+              "num_bytes_original_files": 8548173,
+              "num_bytes_parquet_files": 4761022941,
+              "num_bytes_memory": 4765069556,
+              "num_rows": 15100,
+              "num_columns": 11,
+              "estimated_num_rows": null
+            }
+          ],
+          "splits": [
+            {
+              "dataset": "HuggingFaceM4/NoCaps",
+              "config": "default",
+              "split": "validation",
+              "num_bytes_parquet_files": 1419828290,
+              "num_bytes_memory": 1421970846,
+              "num_rows": 4500,
+              "num_columns": 11,
+              "estimated_num_rows": null
+            },
+            {
+              "dataset": "HuggingFaceM4/NoCaps",
+              "config": "default",
+              "split": "test",
+              "num_bytes_parquet_files": 3341194651,
+              "num_bytes_memory": 3343098710,
+              "num_rows": 10600,
+              "num_columns": 11,
+              "estimated_num_rows": null
+            }
+          ]
+        },
+        "pending": [],
+        "failed": [],
+        "partial": false
+      }
+    },
+    {
+      "key": "vqav2_server_size",
+      "metadata_url": "https://datasets-server.huggingface.co/size?dataset=HuggingFaceM4%2FVQAv2",
+      "method": "bounded metadata GET",
+      "error": "HTTP Error 501: Not Implemented"
+    },
+    {
+      "key": "okvqa_server_size",
+      "metadata_url": "https://datasets-server.huggingface.co/size?dataset=HuggingFaceM4%2FOK-VQA",
+      "method": "bounded metadata GET",
+      "error": "HTTP Error 501: Not Implemented"
+    },
+    {
+      "key": "winoground_server_size",
+      "metadata_url": "https://datasets-server.huggingface.co/size?dataset=facebook%2Fwinoground",
+      "method": "bounded metadata GET",
+      "error": "HTTP Error 401: Unauthorized"
+    },
+    {
+      "key": "refcoco_mirror",
+      "metadata_url": "https://huggingface.co/api/datasets/jxu124/refcoco/tree/main/data",
+      "method": "bounded metadata GET",
+      "files": [
+        {
+          "path": "data/test-00000-of-00001-82af0c1b600890ac.parquet",
+          "bytes": 1621290
+        },
+        {
+          "path": "data/testB-00000-of-00001-60990e4598892dc1.parquet",
+          "bytes": 1305815
+        },
+        {
+          "path": "data/train-00000-of-00001-94431d5f4bd5b93f.parquet",
+          "bytes": 32969552
+        },
+        {
+          "path": "data/validation-00000-of-00001-bfeafdc84ca37aa2.parquet",
+          "bytes": 2998472
+        }
+      ],
+      "directories": [],
+      "listed_file_total_bytes": 38895129
+    },
+    {
+      "key": "refcocoplus_mirror",
+      "metadata_url": "https://huggingface.co/api/datasets/jxu124/refcocoplus/tree/main/data",
+      "method": "bounded metadata GET",
+      "files": [
+        {
+          "path": "data/test-00000-of-00001-2b8e5d26906553b9.parquet",
+          "bytes": 1647914
+        },
+        {
+          "path": "data/testB-00000-of-00001-4f1178d399f1874a.parquet",
+          "bytes": 1337534
+        },
+        {
+          "path": "data/train-00000-of-00001-7294665695c630ee.parquet",
+          "bytes": 33726320
+        },
+        {
+          "path": "data/validation-00000-of-00001-8c57d66282bc60c9.parquet",
+          "bytes": 3061033
+        }
+      ],
+      "directories": [],
+      "listed_file_total_bytes": 39772801
+    },
+    {
+      "key": "refcocog_mirror",
+      "metadata_url": "https://huggingface.co/api/datasets/jxu124/refcocog/tree/main/data",
+      "method": "bounded metadata GET",
+      "files": [
+        {
+          "path": "data/test-00000-of-00001-2316f36b19cd7f72.parquet",
+          "bytes": 4589400
+        },
+        {
+          "path": "data/train-00000-of-00001-4fe3e6340cfb69ed.parquet",
+          "bytes": 39071124
+        },
+        {
+          "path": "data/validation-00000-of-00001-15168dfe7b5961e5.parquet",
+          "bytes": 2308331
+        }
+      ],
+      "directories": [],
+      "listed_file_total_bytes": 45968855
+    },
+    {
+      "key": "msrvtt_mirror",
+      "metadata_url": "https://huggingface.co/api/datasets/friedrichor/MSR-VTT/tree/main",
+      "method": "bounded metadata GET",
+      "files": [
+        {
+          "path": ".gitattributes",
+          "bytes": 2637
+        },
+        {
+          "path": "MSRVTT_Videos.zip",
+          "bytes": 2188992999
+        },
+        {
+          "path": "README.md",
+          "bytes": 1298
+        },
+        {
+          "path": "msrvtt_test_1k.json",
+          "bytes": 341953
+        },
+        {
+          "path": "msrvtt_train_7k.json",
+          "bytes": 11047189
+        },
+        {
+          "path": "msrvtt_train_9k.json",
+          "bytes": 14192792
+        }
+      ],
+      "directories": [
+        "raw_data"
+      ],
+      "listed_file_total_bytes": 2214578868
+    },
+    {
+      "key": "nextqa_mirror",
+      "metadata_url": "https://huggingface.co/api/datasets/lmms-eval/NExTQA/tree/main",
+      "method": "bounded metadata GET",
+      "files": [
+        {
+          "path": ".gitattributes",
+          "bytes": 2307
+        },
+        {
+          "path": "README.md",
+          "bytes": 1437
+        },
+        {
+          "path": "videos.zip",
+          "bytes": 6485377200
+        }
+      ],
+      "directories": [
+        "MC",
+        "OE"
+      ],
+      "listed_file_total_bytes": 6485380944
+    },
+    {
+      "key": "stair_script",
+      "metadata_url": "https://huggingface.co/api/datasets/shunk031/STAIR-Captions/tree/main",
+      "method": "bounded metadata GET",
+      "files": [
+        {
+          "path": ".gitattributes",
+          "bytes": 2307
+        },
+        {
+          "path": "README.md",
+          "bytes": 17807
+        }
+      ],
+      "directories": [
+        "v1.0.0",
+        "v1.1.0",
+        "v1.2.0-tokenized",
+        "v1.2.0"
+      ],
+      "listed_file_total_bytes": 20114
+    },
+    {
+      "key": "stair_v12",
+      "metadata_url": "https://huggingface.co/api/datasets/shunk031/STAIR-Captions/tree/main/v1.2.0",
+      "method": "bounded metadata GET",
+      "files": [
+        {
+          "path": "v1.2.0/train-00000-of-00028.parquet",
+          "bytes": 476422370
+        },
+        {
+          "path": "v1.2.0/train-00001-of-00028.parquet",
+          "bytes": 479565720
+        },
+        {
+          "path": "v1.2.0/train-00002-of-00028.parquet",
+          "bytes": 469402079
+        },
+        {
+          "path": "v1.2.0/train-00003-of-00028.parquet",
+          "bytes": 465767172
+        },
+        {
+          "path": "v1.2.0/train-00004-of-00028.parquet",
+          "bytes": 488371726
+        },
+        {
+          "path": "v1.2.0/train-00005-of-00028.parquet",
+          "bytes": 473903882
+        },
+        {
+          "path": "v1.2.0/train-00006-of-00028.parquet",
+          "bytes": 483186187
+        },
+        {
+          "path": "v1.2.0/train-00007-of-00028.parquet",
+          "bytes": 487142155
+        },
+        {
+          "path": "v1.2.0/train-00008-of-00028.parquet",
+          "bytes": 477888553
+        },
+        {
+          "path": "v1.2.0/train-00009-of-00028.parquet",
+          "bytes": 463769778
+        },
+        {
+          "path": "v1.2.0/train-00010-of-00028.parquet",
+          "bytes": 481740016
+        },
+        {
+          "path": "v1.2.0/train-00011-of-00028.parquet",
+          "bytes": 485721915
+        },
+        {
+          "path": "v1.2.0/train-00012-of-00028.parquet",
+          "bytes": 488740719
+        },
+        {
+          "path": "v1.2.0/train-00013-of-00028.parquet",
+          "bytes": 488661115
+        },
+        {
+          "path": "v1.2.0/train-00014-of-00028.parquet",
+          "bytes": 482729162
+        },
+        {
+          "path": "v1.2.0/train-00015-of-00028.parquet",
+          "bytes": 476649370
+        },
+        {
+          "path": "v1.2.0/train-00016-of-00028.parquet",
+          "bytes": 492352426
+        },
+        {
+          "path": "v1.2.0/train-00017-of-00028.parquet",
+          "bytes": 501347048
+        },
+        {
+          "path": "v1.2.0/train-00018-of-00028.parquet",
+          "bytes": 484662838
+        },
+        {
+          "path": "v1.2.0/train-00019-of-00028.parquet",
+          "bytes": 489585874
+        },
+        {
+          "path": "v1.2.0/train-00020-of-00028.parquet",
+          "bytes": 477134129
+        },
+        {
+          "path": "v1.2.0/train-00021-of-00028.parquet",
+          "bytes": 475093343
+        },
+        {
+          "path": "v1.2.0/train-00022-of-00028.parquet",
+          "bytes": 482768887
+        },
+        {
+          "path": "v1.2.0/train-00023-of-00028.parquet",
+          "bytes": 483848051
+        },
+        {
+          "path": "v1.2.0/train-00024-of-00028.parquet",
+          "bytes": 481332737
+        },
+        {
+          "path": "v1.2.0/train-00025-of-00028.parquet",
+          "bytes": 475567615
+        },
+        {
+          "path": "v1.2.0/train-00026-of-00028.parquet",
+          "bytes": 493762479
+        },
+        {
+          "path": "v1.2.0/train-00027-of-00028.parquet",
+          "bytes": 488203781
+        },
+        {
+          "path": "v1.2.0/validation-00000-of-00014.parquet",
+          "bytes": 482196322
+        },
+        {
+          "path": "v1.2.0/validation-00001-of-00014.parquet",
+          "bytes": 449499273
+        },
+        {
+          "path": "v1.2.0/validation-00002-of-00014.parquet",
+          "bytes": 468464568
+        },
+        {
+          "path": "v1.2.0/validation-00003-of-00014.parquet",
+          "bytes": 477352703
+        },
+        {
+          "path": "v1.2.0/validation-00004-of-00014.parquet",
+          "bytes": 478782000
+        },
+        {
+          "path": "v1.2.0/validation-00005-of-00014.parquet",
+          "bytes": 471815461
+        },
+        {
+          "path": "v1.2.0/validation-00006-of-00014.parquet",
+          "bytes": 479220353
+        },
+        {
+          "path": "v1.2.0/validation-00007-of-00014.parquet",
+          "bytes": 478828188
+        },
+        {
+          "path": "v1.2.0/validation-00008-of-00014.parquet",
+          "bytes": 481900041
+        },
+        {
+          "path": "v1.2.0/validation-00009-of-00014.parquet",
+          "bytes": 469030565
+        },
+        {
+          "path": "v1.2.0/validation-00010-of-00014.parquet",
+          "bytes": 468436862
+        },
+        {
+          "path": "v1.2.0/validation-00011-of-00014.parquet",
+          "bytes": 476152671
+        },
+        {
+          "path": "v1.2.0/validation-00012-of-00014.parquet",
+          "bytes": 477384551
+        },
+        {
+          "path": "v1.2.0/validation-00013-of-00014.parquet",
+          "bytes": 477412494
+        }
+      ],
+      "directories": [],
+      "listed_file_total_bytes": 20131797179
+    },
+    {
+      "key": "winoground_files",
+      "metadata_url": "https://huggingface.co/api/datasets/facebook/winoground/tree/main",
+      "method": "bounded metadata GET",
+      "files": [
+        {
+          "path": ".gitattributes",
+          "bytes": 1567
+        },
+        {
+          "path": "README.md",
+          "bytes": 4698
+        },
+        {
+          "path": "license_agreement.txt",
+          "bytes": 13959
+        }
+      ],
+      "directories": [
+        "data",
+        "statistics"
+      ],
+      "listed_file_total_bytes": 20224
+    },
+    {
+      "key": "nextqa_annotation_MC",
+      "metadata_url": "https://huggingface.co/api/datasets/lmms-eval/NExTQA/tree/main/MC",
+      "method": "bounded metadata GET",
+      "files": [
+        {
+          "path": "MC/test-00000-of-00001.parquet",
+          "bytes": 898657
+        }
+      ],
+      "directories": [],
+      "listed_file_total_bytes": 898657
+    },
+    {
+      "key": "nextqa_annotation_OE",
+      "metadata_url": "https://huggingface.co/api/datasets/lmms-eval/NExTQA/tree/main/OE",
+      "method": "bounded metadata GET",
+      "files": [
+        {
+          "path": "OE/test-00000-of-00001.parquet",
+          "bytes": 572156
+        },
+        {
+          "path": "OE/train-00000-of-00001.parquet",
+          "bytes": 2221622
+        },
+        {
+          "path": "OE/validation-00000-of-00001.parquet",
+          "bytes": 288969
+        }
+      ],
+      "directories": [],
+      "listed_file_total_bytes": 3082747
+    },
+    {
+      "key": "activitynet_entities_annotations",
+      "metadata_url": "https://api.github.com/repos/facebookresearch/ActivityNet-Entities/contents/data",
+      "method": "bounded metadata GET",
+      "files": [
+        {
+          "path": "data/anet_entities_cleaned_class_thresh50_hidden_test_skeleton.json",
+          "bytes": 879808
+        },
+        {
+          "path": "data/anet_entities_cleaned_class_thresh50_test_skeleton.json",
+          "bytes": 2719321
+        },
+        {
+          "path": "data/anet_entities_cleaned_class_thresh50_trainval.json",
+          "bytes": 17128974
+        },
+        {
+          "path": "data/anet_entities_skeleton.txt",
+          "bytes": 3025
+        },
+        {
+          "path": "data/anet_entities_trainval.json",
+          "bytes": 17914364
+        },
+        {
+          "path": "data/split_ids_anet_entities.json",
+          "bytes": 306995
+        }
+      ],
+      "directories": [],
+      "listed_file_total_bytes": 38952487
+    },
+    {
+      "key": "winoground_data",
+      "metadata_url": "https://huggingface.co/api/datasets/facebook/winoground/tree/main/data",
+      "method": "bounded metadata GET",
+      "files": [
+        {
+          "path": "data/examples.jsonl",
+          "bytes": 115079
+        },
+        {
+          "path": "data/images.zip",
+          "bytes": 363798905
+        },
+        {
+          "path": "data/test-00000-of-00001.parquet",
+          "bytes": 367365762
+        }
+      ],
+      "listed_file_total_bytes": 731279746
+    }
+  ]
+}

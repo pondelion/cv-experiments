@@ -1,0 +1,1 @@
+"""Shared captioning engine components."""

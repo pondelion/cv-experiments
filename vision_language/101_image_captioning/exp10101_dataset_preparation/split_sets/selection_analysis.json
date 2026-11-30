@@ -1,0 +1,54 @@
+{
+  "split_set": "coco_caption_karpathy_20k_v1",
+  "validation_images": 1000,
+  "validation_image_ids_sha256": "31e0d1abaf69d5c91281d3cea8d6ad9d8ad180186e946a97ff43be5c2ba60197",
+  "tokenizer": "captioning.tokenizer.words, min_count=5, max_size=10000",
+  "test_used_for_design": false,
+  "candidates": [
+    {
+      "train_images": 2000,
+      "caption_pairs": 10005,
+      "vocabulary_size_including_special": 1439,
+      "val_token_coverage": 0.9423641313956367,
+      "val_type_coverage": 0.3899911163754812,
+      "mean_caption_length": 11.32863568215892,
+      "caption_truncation_fraction_at_40_tokens": 0.0001999000499750125
+    },
+    {
+      "train_images": 5000,
+      "caption_pairs": 25013,
+      "vocabulary_size_including_special": 2390,
+      "val_token_coverage": 0.9657543934090025,
+      "val_type_coverage": 0.5649985193959135,
+      "mean_caption_length": 11.310198696677727,
+      "caption_truncation_fraction_at_40_tokens": 0.0002798544756726502
+    },
+    {
+      "train_images": 10000,
+      "caption_pairs": 50026,
+      "vocabulary_size_including_special": 3414,
+      "val_token_coverage": 0.9775467628443124,
+      "val_type_coverage": 0.6896653834764584,
+      "mean_caption_length": 11.310158717466917,
+      "caption_truncation_fraction_at_40_tokens": 0.0003598128972934074
+    },
+    {
+      "train_images": 20000,
+      "caption_pairs": 100054,
+      "vocabulary_size_including_special": 4769,
+      "val_token_coverage": 0.9851136805629221,
+      "val_type_coverage": 0.7832395617411904,
+      "mean_caption_length": 11.314280288644133,
+      "caption_truncation_fraction_at_40_tokens": 0.0003897895136626222
+    },
+    {
+      "train_images": 113287,
+      "caption_pairs": 566747,
+      "vocabulary_size_including_special": 10000,
+      "val_token_coverage": 0.994978961139988,
+      "val_type_coverage": 0.9209357417826474,
+      "mean_caption_length": 11.312804478894462,
+      "caption_truncation_fraction_at_40_tokens": 0.00038288689662230237
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+"""Shared captioning data components."""

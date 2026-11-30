@@ -46,7 +46,7 @@ exp の番号は、上 3 桁がグループ、下 2 桁が通し番号。
 | 001xx | モデルの構成(スクラッチ実装) |
 | 002xx | 合成データ |
 | 003xx | 推論の最適化 |
-| 004xx | オープンボキャブラリー |
+| 004xx | オープンボキャブラリー・visual grounding(言葉で指した物体のマスク) |
 | 005xx | 動画(物体を分けて追跡する) |
 
 ### 進める順番
@@ -141,13 +141,23 @@ exp00201 は学習をせず、正解のマスクの作り方だけを試す。ex
 | exp00303 | 蒸留・枝刈り: 大きいモデル → 小さいモデル、SAM 3 → 小さいモデル |
 | exp00304 | ブラウザ: ONNX Runtime Web(WebGPU・WASM) |
 
-### フェーズ E: オープンボキャブラリー(004xx)
+### フェーズ E: オープンボキャブラリー・visual grounding(004xx)
 
-| exp | 変えるもの |
+クラスの名前(単語)で物体を指すオープンボキャブラリーと、文で物体を指す visual grounding(言葉 → 画像の中の領域。マスクを出すもの)を扱う。
+visual grounding のうちマスクを出すタスク(RIS / RES・GRES・reasoning segmentation など)はここで扱う
+(枠だけ・説明の生成などは [vision_language/](../../vision_language/README.md) の分担)。
+
+| exp | 何をするか |
 |---|---|
 | exp00401 | 語彙を広げた合成データ(LVIS の語彙など)+ クラスをテキストの埋め込みとの近さで決めるヘッド。学習に使うクラスと使わないクラスに分けて評価(LVIS・SegInW) |
 | exp00402 | SAM 3 からの蒸留で、小さく速いオープンボキャブラリーのモデルを作る |
 | exp00403 | 2 段の方式: クラスを問わずにマスクの候補を出すモデル + 候補ごとにクラスを選ぶ画像の判定モデル(decision model)。SAM 3 と精度・速度を比べる |
+| exp00404 | referring image segmentation(RIS / RES): 文(「左の赤い服の人」など)で指した 1 つの物体のマスクを出す。データは RefCOCO・RefCOCO+・RefCOCOg、指標は mIoU・oIoU。方式の調査・候補の選び方はこの exp で行う |
+| exp00405 | generalized RES(GRES): 文が指す物体が複数・0 個のこともある場合(gRefCOCO)。exp00404 の方式を広げる |
+| exp00406 | reasoning segmentation: 推論が要る文(「雨を防ぐのに使えるもの」など)で指した物体のマスク(ReasonSeg。LISA 系の、言語モデルとセグメンテーションモデルの組み合わせ) |
+
+動画で文が指す物体のマスクを追う referring video object segmentation(RVOS。Ref-YouTube-VOS・MeViS)は、動画のフェーズ(005xx)の
+方式・評価と合わせて扱う(番号は動画のフェーズで決める)。
 
 ### フェーズ F: 動画(005xx)
 
@@ -170,6 +180,7 @@ exp00201 は学習をせず、正解のマスクの作り方だけを試す。ex
 | exp00504 | 精度重視(大きい backbone)と軽い構成 |
 | exp00505 | 合成データ(切り貼りした物体に動きを付ける・動画生成モデル + 自動ラベル など) |
 | exp00506 | 速度: フレームあたりの遅延、記憶の量と精度の兼ね合い、書き出し・量子化 |
+| [exp00507](exp00507_video_ssl_pretraining/README.md) | 動画の自己教師ありの事前学習: backbone をラベルのない動画で事前学習してから、VIPSeg で学習する(画像は exp00106) |
 
 
 ## 結果のまとめ

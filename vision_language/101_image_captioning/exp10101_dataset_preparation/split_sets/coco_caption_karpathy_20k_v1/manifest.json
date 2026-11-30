@@ -1,0 +1,106 @@
+{
+  "name": "coco_caption_karpathy_20k_v1",
+  "version": 1,
+  "task": "image_captioning",
+  "seed": 42,
+  "selection": "sha256(captioning:{seed}:{split}:{image_id}), ascending",
+  "caption_policy": "all original captions for each selected image",
+  "class_filter": null,
+  "parent_source": {
+    "repository": "peteanderson80/Up-Down-Captioner",
+    "commit": "0b4e8e5e34953bac5f32368503a68be8a84b6866",
+    "files": [
+      {
+        "file": "karpathy_train_images.txt",
+        "url": "https://raw.githubusercontent.com/peteanderson80/Up-Down-Captioner/0b4e8e5e34953bac5f32368503a68be8a84b6866/data/coco_splits/karpathy_train_images.txt",
+        "bytes": 5407410,
+        "sha256": "4c21dd553b8a61d2629554e83e757dcd0b7dcce0b043db8af24a395057e2ce24"
+      },
+      {
+        "file": "karpathy_val_images.txt",
+        "url": "https://raw.githubusercontent.com/peteanderson80/Up-Down-Captioner/0b4e8e5e34953bac5f32368503a68be8a84b6866/data/coco_splits/karpathy_val_images.txt",
+        "bytes": 224080,
+        "sha256": "58b83081c3a5a50c31c3c91d3f33205882d4af0c71ccb559adae762aee5d0c8c"
+      },
+      {
+        "file": "karpathy_test_images.txt",
+        "url": "https://raw.githubusercontent.com/peteanderson80/Up-Down-Captioner/0b4e8e5e34953bac5f32368503a68be8a84b6866/data/coco_splits/karpathy_test_images.txt",
+        "bytes": 224028,
+        "sha256": "3d6bd64380cb6565697a81f6b2f7f0a8f7d8f6549fd6ba12556cf19bee6a847a"
+      }
+    ]
+  },
+  "training_protocol": {
+    "effective_batch_size": 32,
+    "selection_metric": "val CIDEr-D",
+    "final_evaluation": "test only, selected checkpoint",
+    "validation_every_epochs": 1,
+    "lr_scheduler": {
+      "name": "ReduceLROnPlateau",
+      "mode": "max",
+      "factor": 0.5,
+      "patience_epochs": 5,
+      "threshold_raw": 0.005,
+      "min_lr": 1e-06
+    },
+    "max_epochs": 100,
+    "early_stopping": {
+      "metric": "CIDEr_D",
+      "min_delta_raw": 0.005,
+      "patience_epochs": 20
+    }
+  },
+  "splits": {
+    "train": {
+      "reference": "datasets/coco_caption_karpathy/annotations/captions_train.json",
+      "reference_sha256": "213c42b1d2a745c2b7c519e04bb5e78d42e9cb470b3742ee1500a3263e5d81f8",
+      "source_images": 113287,
+      "image_ids_file": "train_image_ids.json",
+      "images": 20000,
+      "captions": 100054,
+      "captions_per_image": {
+        "5": 19946,
+        "6": 54
+      },
+      "role": "training only",
+      "image_ids_sha256": "367330450b85586088b7068be541e83309d6082466f2c6e8a206a6bee13db6d6"
+    },
+    "val": {
+      "reference": "datasets/coco_caption_karpathy/annotations/captions_val.json",
+      "reference_sha256": "f258ade2518f5009d24c2dca86fa1e1b151f5ff3719ce7b5f67b260c3898c4e4",
+      "source_images": 5000,
+      "image_ids_file": "val_image_ids.json",
+      "images": 1000,
+      "captions": 5004,
+      "captions_per_image": {
+        "5": 996,
+        "6": 4
+      },
+      "role": "checkpoint/config selection",
+      "image_ids_sha256": "31e0d1abaf69d5c91281d3cea8d6ad9d8ad180186e946a97ff43be5c2ba60197"
+    },
+    "test": {
+      "reference": "datasets/coco_caption_karpathy/annotations/captions_test.json",
+      "reference_sha256": "8996ba7896aabac78de55ffb8d08ebfd6a8508e042727cdb62207239ac13530e",
+      "source_images": 5000,
+      "image_ids_file": "test_image_ids.json",
+      "images": 5000,
+      "captions": 25010,
+      "captions_per_image": {
+        "5": 4990,
+        "6": 10
+      },
+      "role": "final comparison only",
+      "image_ids_sha256": "eece8acf56ea42d1967a01a2a000092b69d99255c7183a874a2c50c0eaf06c6f"
+    }
+  },
+  "preview_image_ids": [
+    520482,
+    68864,
+    308894,
+    142346,
+    321195,
+    249131
+  ],
+  "preview_selection": "six test image IDs by ascending sha256(preview:42:{image_id}); independent of predictions"
+}

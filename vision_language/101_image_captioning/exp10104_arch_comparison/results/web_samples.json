@@ -1,0 +1,65 @@
+{
+  "selection": "COCO・Flickr30kの公開後に撮影されたCC0写真。全ベンチマークでの未収録は未確認。",
+  "samples": [
+    {
+      "id": "cat_2025",
+      "title": "Web画像1",
+      "author": "Davixonavis",
+      "captured_at": "2025-08-21",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Domesticated_indoor_cat_outside.jpg",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/25/Domesticated_indoor_cat_outside.jpg/500px-Domesticated_indoor_cat_outside.jpg",
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "image": "results/web_samples/cat_2025.jpg",
+      "sha256": "34d1ab4594ae7d35ad47a51979a17cbcb80b14f6570d994ce821600ce55b144c",
+      "bytes": 99784,
+      "predictions": [
+        {
+          "candidate": "A",
+          "run": "a_384_backbone_trainable",
+          "caption": "a cat standing on the floor in a house.",
+          "checkpoint": "vision_language/101_image_captioning/exp10104_arch_comparison/runs/a_384_backbone_trainable/best.pt",
+          "checkpoint_sha256": "6f073ef38174e451626ed99f70687f882ef391f1d5e1c1a3c73d17c1a409eb3b",
+          "selected_epoch": 5,
+          "generation": {
+            "strategy": "greedy",
+            "device": "cpu",
+            "dtype": "float32",
+            "input_size": 384
+          },
+          "seconds": 0.8492142830509692
+        }
+      ]
+    },
+    {
+      "id": "bicycle_2024",
+      "title": "Web画像2",
+      "author": "Altitonantis",
+      "captured_at": "2024-11-16",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Lonely_man_on_a_bicycle.jpg",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fb/Lonely_man_on_a_bicycle.jpg/500px-Lonely_man_on_a_bicycle.jpg",
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "image": "results/web_samples/bicycle_2024.jpg",
+      "sha256": "4b358c15d9153a425aa01f0f66a31c8704eee248ba0985a100e94959c557ea0b",
+      "bytes": 82535,
+      "predictions": [
+        {
+          "candidate": "A",
+          "run": "a_384_backbone_trainable",
+          "caption": "a man riding a bike down a street.",
+          "checkpoint": "vision_language/101_image_captioning/exp10104_arch_comparison/runs/a_384_backbone_trainable/best.pt",
+          "checkpoint_sha256": "6f073ef38174e451626ed99f70687f882ef391f1d5e1c1a3c73d17c1a409eb3b",
+          "selected_epoch": 5,
+          "generation": {
+            "strategy": "greedy",
+            "device": "cpu",
+            "dtype": "float32",
+            "input_size": 384
+          },
+          "seconds": 0.7585601250175387
+        }
+      ]
+    }
+  ]
+}

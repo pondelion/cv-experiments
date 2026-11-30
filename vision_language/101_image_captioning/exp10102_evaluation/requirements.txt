@@ -1,0 +1,3 @@
+pycocoevalcap==1.2
+nltk==3.9.2
+patternfork-nosql==3.6

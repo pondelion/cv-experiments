@@ -163,7 +163,7 @@ ID を付ける。クラスはデータセットのクラスをそのまま使�
 
 ## 結果
 
-### VIPSeg の 8 クラス: VidEoMT・MinVIS・DVIS・SAM 3 型・Mask2Former × VidEoMT 型
+### VIPSeg の 8 クラス: VidEoMT・MinVIS・DVIS・SAM 3 型・DEVA 型・自作画像セグメンテーションモデルの動画版
 
 - データ: VidEoMT は `vipseg_vis_cls8_train`(2,097 本の動画)、MinVIS はその全部のフレーム(48,234 枚)を 1 枚ずつの画像にした
   `vipseg_frames_cls8_train`。どれも 1 エポック ≒ 1 万 500 フレーム(MinVIS は毎エポック全部のフレームからランダムに重複なしで 10,608 枚)、
@@ -190,8 +190,11 @@ ID を付ける。クラスはデータセットのクラスをそのまま使�
 | MinVIS ConvNeXt-B | 24.5(25)※2 | 23.7 | 36.1 / 22.4 | 7.7 / 50.4 / 58.0 | 20.0 / 27.4 | 31.2 | 33.4 |
 | MinVIS ViT-B/16 | 28.7(25)※2 | 23.7 | 37.0 / 24.3 | 7.8 / 53.3 / 63.6 | 20.9 / 28.0 | 32.0 | 33.3 |
 | DVIS ConvNeXt-B(MinVIS ConvNeXt-B の Mask2Former を固定) | 25.3(45) | 23.0 | 35.3 / 26.0 | 6.9 / 45.1 / 57.7 | 20.6 / 26.7 | 29.5 | 31.5 |
-| SAM 3 型 ViT-B/16(MinVIS ViT-B/16 の Mask2Former を固定)※4 | 31.6(80) | 23.0 | 39.2 / 22.1 | 8.2 / 47.1 / 60.4 | 21.7 / 29.1 | 28.3 | 31.6 |
-| Mask2Former × VidEoMT 型 ViT-B/16(MinVIS ViT-B/16 の Mask2Former から全体を学習)※4 | 29.0(65) | **24.5** | 37.2 / 27.2 | 7.3 / 52.9 / 56.0 | 21.7 / 29.5 | 31.4 | 34.1 |
+| SAM 3 型 ViT-B/16(MinVIS ViT-B/16 の Mask2Former を固定)※6 | 31.6(80) | 23.0 | 39.2 / 22.1 | 8.2 / 47.1 / 60.4 | 21.7 / 29.1 | 28.3 | 31.6 |
+| Mask2Former × VidEoMT 型 ViT-B/16(MinVIS ViT-B/16 の Mask2Former から全体を学習)※4・※6 | 29.0(65) | 24.5 | 37.2 / 27.2 | 7.3 / 52.9 / 56.0 | 21.7 / 29.5 | 31.4 | 34.1 |
+| GTR 系 × VidEoMT 型 ConvNeXt-B(画像の GTR 系から全体を学習。segmenter 以外は Mask2Former × VidEoMT 型と同じ条件)※4・※6 | 25.4(10) | 20.7 | 32.7 / 21.6 | 9.3 / 42.0 / 47.1 | 19.2 / 25.4 | 25.5 | 28.8 |
+| CTVIS ViT-B/16(Mask2Former + reid の head を動画の区間で学習) | 26.2(55) | 22.7 | 34.8 / 24.1 | 7.1 / 46.6 / 62.3 | 19.7 / 26.8 | 31.0 | 32.0 |
+| DEVA 型 ViT-B/16(MinVIS ViT-B/16 の Mask2Former を固定)※6 | 30.5(75) | **25.6** | 40.2 / 24.6 | 8.8 / 50.2 / 68.7 | 21.4 / 30.5 | 30.2 | —※5 |
 | 画像のモデル単体 GTR 系(ConvNeXt-B) + ByteTrack | 28.7(30)※3 | **26.0** | 39.7 / 26.9 | 11.2 / 51.3 / 52.7 | 21.8 / 31.6 | 35.7 | **38.7** |
 
 | モデル | person | bicycle | car | cat | dog | bottle_or_cup | chair_or_seat | screen_or_television |
@@ -205,6 +208,9 @@ ID を付ける。クラスはデータセットのクラスをそのまま使�
 | DVIS ConvNeXt-B(MinVIS ConvNeXt-B の Mask2Former を固定) | 24.4 | 22.0 | 10.5 | 51.7 | 52.4 | 2.5 | 3.9 | 16.6 |
 | SAM 3 型 ViT-B/16(MinVIS ViT-B/16 の Mask2Former を固定) | 26.8 | 19.7 | 13.3 | 44.5 | 46.2 | 5.2 | 4.9 | 23.5 |
 | Mask2Former × VidEoMT 型 ViT-B/16(MinVIS ViT-B/16 の Mask2Former から全体を学習) | 29.2 | 26.7 | 13.6 | 49.7 | 47.2 | 4.1 | 5.2 | 20.0 |
+| GTR 系 × VidEoMT 型 ConvNeXt-B(画像の GTR 系から全体を学習) | 27.2 | 11.9 | 16.7 | 30.3 | 44.8 | 5.9 | 5.1 | 24.0 |
+| CTVIS ViT-B/16(Mask2Former + reid の head を動画の区間で学習) | 24.0 | 22.2 | 9.9 | 55.2 | 47.1 | 3.9 | 3.5 | 16.0 |
+| DEVA 型 ViT-B/16(MinVIS ViT-B/16 の Mask2Former を固定) | 29.6 | 17.6 | 12.1 | 55.5 | 46.7 | 6.0 | 6.7 | 30.4 |
 | 画像のモデル単体 GTR 系(ConvNeXt-B) + ByteTrack | 27.3 | 27.3 | 23.1 | 34.3 | 53.7 | 4.6 | 7.5 | 30.5 |
 
 (val の動画の AP のクラスごと。動画の AP は、動画を通した物体ごとの時空間のマスクの AP。画像 AP は、各フレームを 1 枚の画像と
@@ -239,6 +245,15 @@ dev の画像 AP の推移(MinVIS と画像のモデル単体は 1 枚ずつ予�
   画像 AP(動画の予測)は 28.3 で 3.7 低い。dev の最良は 31.6(80 エポック)とこの表で最も高いが、val は高くない(dev と val の差が 8.6)。
   画像 AP(1 枚ずつ予測)は 31.6 で、固定した Mask2Former そのもの(MinVIS ViT-B/16 の 33.3)より 1.7 低い(1 フレーム目の出力は追跡の
   部分のマスクの decoder を通したもの)
+- CTVIS(Mask2Former + reid の head を、backbone だけ学習済みの重みから動画の区間で学習。lr 1e-4・backbone × 0.1・weight decay 0.05・
+  clip 0.01、クエリ 100、100 エポック)の val の動画の AP は 22.7 で、同じ ViT-B/16 の MinVIS(23.7)より 1.0 低い。画像 AP(1 枚ずつ予測。
+  学習した Mask2Former を各画像に通した値)は 32.0 で、MinVIS ViT-B/16(33.3)より 1.3 低い
+- DEVA 型(MinVIS ViT-B/16 の Mask2Former を固定し、伝搬の部を静止画 → 動画の 2 段階で学習)の val の動画の AP は 25.6 で、動画のモデルの
+  中で最も高い(Mask2Former × VidEoMT 型より 1.1、同じ Mask2Former の MinVIS ViT-B/16 より 1.9 高い)。1 段階目(静止画)の最良の重みは
+  dev の J&F で選んだ(ほかの方式と違う選び方)
+- GTR 系 × VidEoMT 型(segmenter 以外は Mask2Former × VidEoMT 型と同じ条件)の val の動画の AP は 20.7 で、Mask2Former × VidEoMT 型より
+  3.8 低い。dev は 10 エポックで最良の 25.4 になった後に下がり、50 エポックで止めた。画像 AP(1 枚ずつ予測)は 28.8 で、初期値の画像の
+  GTR 系(画像の評価のセットで 38.7)から下がっている。同じ条件でも、GTR 系の segmenter は動画の学習で崩れる
 - MinVIS は 25 エポックで dev が最良になり、その後は上がらない。VidEoMT は 60 エポック以降も dev が 18.3〜23.7 で上下する
 - VidEoMT の A と B の差は 0.1 で、COCO の画像で学習した ViT から始める効果は見えない
 - どのモデルも car・bottle_or_cup・chair_or_seat が低い。推論の時間は、ほかの学習と GPU を分け合って測ったので比べない
@@ -262,9 +277,17 @@ dev の画像 AP の推移(MinVIS と画像のモデル単体は 1 枚ずつ予�
 動画の AP と、画像のモデルの重みを選んだエポック(dev の画像 AP(1 枚ずつ予測)が最良の 30 エポック。dev のフレームのセット
 `vipseg_frames_cls8_dev`)。画像のモデルの入力は 640(VidEoMT・MinVIS は 512)。`gtr_cnxtb_dinov3_bighead640s4_frames_cls8_ep100_const`。
 
-※4 途中で止めた学習(SAM 3 型は 80 エポック、Mask2Former × VidEoMT 型は 90 エポック)。val の値は、止めた後に dev の動画の AP が最良の
-重みで測った(`finalize_video_stopped.py`。学習の最後の評価と同じ処理)。画像 AP(1 枚ずつ予測)は、val のフレームの各画像を 1 フレームの
-動画として入れて測った(SAM 3 型は 1 フレームの動画として追跡の処理に通した出力)。
+※4 **VidEoMT の 2 回目の修正(付録「VidEoMT の実装の誤りと修正」)の後のコードで学習した結果**。2 回目の修正の前は、学習済みの segmenter
+から始める VidEoMT 型(自作画像セグメンテーションモデルの動画版)で、学習の初めに segmenter の画像セグメンテーションが崩れ、AP が極端に
+低かった(GTR 系 × VidEoMT 型の dev の動画の AP は 5・10 エポックで 1.0〜4.6、画像 AP も 1.0〜5.4 まで下がった)。2 回目の修正
+(clip 0.01・学習率 1e-4・公式の拡張など)の後は、Mask2Former × VidEoMT 型は崩れず(画像 AP(1 枚ずつ予測)は初期値の 33.3 から 34.1)、
+GTR 系 × VidEoMT 型も 10 エポックで dev 25.4 まで上がった(その後は下がる)。
+
+※6 途中で止めた学習(SAM 3 型・DEVA 型は 80 エポック、Mask2Former × VidEoMT 型は 90 エポック、GTR 系 × VidEoMT 型は 50 エポック)。
+val の値は dev の動画の AP が最良の重みで測った(`finalize_video_stopped.py`。学習の最後の評価と同じ処理)。画像 AP(1 枚ずつ予測)は、
+val のフレームの各画像を 1 フレームの動画として入れて測った(SAM 3 型は追跡の処理に通した出力)。
+
+※5 DEVA 型は、画像のモデルの検出を 3 フレームの投票で取り込むので、1 フレームの動画では予測が出ず、画像 AP(1 枚ずつ予測)は測れない。
 
 見本: `results/samples/{学習の名前}/vipseg_vis_cls8_val/`(val から 8 クラスそれぞれについて 1 本ずつ、正解と予測を並べた mp4 と JPEG)
 

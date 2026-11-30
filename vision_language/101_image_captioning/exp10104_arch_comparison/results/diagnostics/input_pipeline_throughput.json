@@ -1,0 +1,30 @@
+{
+  "condition": "A, trainable CLIP ViT-B/16, 384x384, effective batch 32, BF16",
+  "measurement": {
+    "warmup_updates": 10,
+    "timed_updates": 60,
+    "same_caption_order": true,
+    "allocator_limit_gib": 15
+  },
+  "before": {
+    "seconds_per_update": 0.22648238638260712,
+    "caption_pairs_per_second": 141.29134062523048,
+    "peak_reserved_gib": 7.9609375
+  },
+  "after": {
+    "seconds_per_update": 0.09586543271628518,
+    "caption_pairs_per_second": 333.8012367263219,
+    "peak_reserved_gib": 8.236328125
+  },
+  "validation": {
+    "images": 1000,
+    "seconds": 6.592449001967907,
+    "checkpoint_epoch": 1
+  },
+  "validation_policy": {
+    "every_epochs": 1,
+    "estimated_training_seconds_per_epoch": 299.77120810382377,
+    "estimated_validation_time_fraction": 0.021518378074757875,
+    "test": "selected checkpoint after convergence only"
+  }
+}

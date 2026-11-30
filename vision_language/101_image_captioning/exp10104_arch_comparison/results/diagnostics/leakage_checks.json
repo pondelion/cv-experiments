@@ -1,0 +1,47 @@
+{
+  "split_set": "coco_caption_karpathy_20k_v1",
+  "split_counts": {
+    "train": {
+      "images": 20000,
+      "captions": 100054
+    },
+    "val": {
+      "images": 1000,
+      "captions": 5004
+    },
+    "test": {
+      "images": 5000,
+      "captions": 25010
+    }
+  },
+  "pairwise_image_id_overlaps": {
+    "train_val": 0,
+    "train_test": 0,
+    "val_test": 0
+  },
+  "pairwise_resolved_image_path_overlaps": {
+    "train_val": 0,
+    "train_test": 0,
+    "val_test": 0
+  },
+  "run_ids_match_fixed_manifest": true,
+  "vocabulary_rebuilt_from_selected_train_only_matches_run": true,
+  "reference_token_poisoning_test": "identical predictions; teacher-forcing method forbidden during inference",
+  "independent_official_test_scores": {
+    "BLEU_4": 0.3138212062305143,
+    "CIDEr_D": 1.0256344117041234
+  },
+  "caption_pairs_per_epoch": 100054,
+  "optimizer_updates_per_epoch": 3127,
+  "supervised_target_tokens_per_epoch": 1231818,
+  "image_content_hash_duplicates": "not audited",
+  "pretrained_clip_image_overlap": "unknown; original pretraining dataset is not public",
+  "epoch_zero_validation": "not measured",
+  "epoch_one_checkpoint": "not retained; epoch-one scores are from the recorded training evaluation",
+  "mismatched_image_caption_alignment": {
+    "method": "cyclic shift of generated captions across sorted test image IDs; no correct image ID preserved",
+    "images": 5000,
+    "BLEU_4": 0.0336149936673778,
+    "CIDEr_D": 0.03810355605265553
+  }
+}

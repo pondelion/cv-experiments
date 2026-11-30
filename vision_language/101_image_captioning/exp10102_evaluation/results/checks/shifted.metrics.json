@@ -1,0 +1,995 @@
+{
+  "schema_version": 1,
+  "reference": {
+    "file": "captions_val.json",
+    "sha256": "f258ade2518f5009d24c2dca86fa1e1b151f5ff3719ce7b5f67b260c3898c4e4"
+  },
+  "prediction": {
+    "file": "shifted.predictions.json",
+    "sha256": "5be2a5032cc9ddb5612b257c4351e3e57f4c3d22761a1eddc0bfad3c77b0e50c"
+  },
+  "coverage": {
+    "reference_images": 5000,
+    "evaluated_images": 8,
+    "reference_captions": 41,
+    "empty_predictions": 0,
+    "subset": true,
+    "image_ids": [
+      11169,
+      37670,
+      118124,
+      204311,
+      236370,
+      320715,
+      435358,
+      513149
+    ]
+  },
+  "scores": {
+    "BLEU_1": 0.3690476190432256,
+    "BLEU_2": 0.15581864015882496,
+    "BLEU_3": 7.094306849291308e-07,
+    "BLEU_4": 1.5618692124325067e-09,
+    "METEOR": 0.1029923188870872,
+    "ROUGE_L": 0.30234022739901056,
+    "CIDEr_D": 0.04105598257817974,
+    "SPICE": 0.033501683501683505,
+    "CHAIR_i": 0.6666666666666666,
+    "CHAIR_s": 0.75
+  },
+  "scores_x100": {
+    "BLEU_1": 36.904761904322555,
+    "BLEU_2": 15.581864015882497,
+    "BLEU_3": 7.094306849291308e-05,
+    "BLEU_4": 1.5618692124325066e-07,
+    "METEOR": 10.29923188870872,
+    "ROUGE_L": 30.234022739901057,
+    "CIDEr_D": 4.105598257817974,
+    "SPICE": 3.3501683501683504,
+    "CHAIR_i": 66.66666666666666,
+    "CHAIR_s": 75.0
+  },
+  "higher_is_better": {
+    "BLEU_1": true,
+    "BLEU_2": true,
+    "BLEU_3": true,
+    "BLEU_4": true,
+    "METEOR": true,
+    "ROUGE_L": true,
+    "CIDEr_D": true,
+    "SPICE": true,
+    "CHAIR_i": false,
+    "CHAIR_s": false
+  },
+  "protocol": {
+    "language": "en",
+    "metrics": [
+      "bleu",
+      "meteor",
+      "rouge",
+      "cider",
+      "spice",
+      "chair"
+    ],
+    "cider_document_frequency": "evaluated image IDs only (official scorer behavior)",
+    "cider_df_images": 8,
+    "cider_df_reference_sha256": "f258ade2518f5009d24c2dca86fa1e1b151f5ff3719ce7b5f67b260c3898c4e4",
+    "scale": "scores are backend raw values; scores_x100 multiplies each by 100",
+    "java_heap_mb": 1536,
+    "java_threads": 1,
+    "timeout_seconds": 180
+  },
+  "implementation": {
+    "pycocoevalcap": "1.2",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17\nOpenJDK Runtime Environment (build 21.0.13.1+2-1-24.04.1-Ubuntu)\nOpenJDK 64-Bit Server VM (build 21.0.13.1+2-1-24.04.1-Ubuntu, mixed mode, sharing)",
+    "backend_sha256": {
+      "tokenizer/ptbtokenizer.py": "ded90551127b8a4bf683873432ccafa83330a9997f6d0b695cb71a618808b8c1",
+      "tokenizer/stanford-corenlp-3.4.1.jar": "2fcb91bb7a111f93d71e264f4ee0e3afd19ba0dde6d21b38605088df9e940399",
+      "bleu/bleu_scorer.py": "413ccfef71b88c5f11d25d05fdcf08625a1559338ffbb7c2787e800116eaecdd",
+      "rouge/rouge.py": "24f1fd7a3b87e7d9c4fd5aada88c79f54a58d5d8d36c9382aaf7a72a91edfc74",
+      "cider/cider_scorer.py": "299037838373391c3335e066c867ba2d6dd8617d2c8fb2c4193f32620a774adc",
+      "meteor/meteor-1.5.jar": "1e57b4c72c0830ebe68558f1c799a624e96cbc1b6045c9f6330e26dcff6eafc2",
+      "spice/spice-1.0.jar": "6c6a73ae6dd108667047c1818707590413934dcb9f1a62cef6469059b41b3d59",
+      "spice/lib/stanford-corenlp-3.6.0.jar": "d341d5863276f55782c5ef73212222d6b3b48e02ae1951ab6de7618d28b12742",
+      "spice/lib/stanford-corenlp-3.6.0-models.jar": "d285157bd7887ee3018094b5dbae092e49088b023361ccdb550ee1daf9b2c9bd"
+    },
+    "tokenizer": "Stanford PTBTokenizer 3.4.1 + COCO punctuation removal",
+    "cider_implementation": "CIDEr-D (backend class name: Cider), n=4, sigma=6.0",
+    "spice_parser_cache": false,
+    "java_compat_sha256": {
+      "asm-7.3.1.jar": "2f67e11ceec819ebd88ddee5300aba699b1cbab2e20c22e97cf027d3be93959b",
+      "asm-analysis-7.3.1.jar": "46b8a8efd4b94facb5ab4b35afe30ee0546ae7a43d2c64e6def56c2f168fefa5",
+      "asm-commons-7.3.1.jar": "87cd8bb3c6bf6bcbb33fca48060c5065f66ebf6a3d7de9bf18bff51bcf156ebc",
+      "asm-tree-7.3.1.jar": "f91a4a8aa868c5c4665bb4fd134019a91f9f8b9216527fba295e3c8b5422b78b",
+      "asm-util-7.3.1.jar": "182128592742ed4883ac82bf205f137b6bfbe1234c68e6feb13759e75a85b729",
+      "nashorn-core-15.4.jar": "6f816e84dfd63a81d4eaa7829c08337bbaff3ec683ff3bf6bbd90d017a00dc6f"
+    },
+    "chair": {
+      "synonyms_sha256": "b685537b36fe21b791c87151b96a991ceb582edff19f3da204dcc7a7905502f2",
+      "source_commit": "6e4d33c4bedf6dfcd24c61bf527f40714717be47",
+      "patternfork-nosql": "3.6",
+      "pattern_inflect_sha256": "5c140129923617229220803d95a812db3734e99315fb9fc7d39136918ef2bb29",
+      "nltk": "3.9.2",
+      "word_tokenizer": "nltk.word_tokenize, English punkt_tab",
+      "rules": "LisaAnne/Hallucination utils/chair.py",
+      "instance_sources": [
+        {
+          "name": "instances_val2017.json",
+          "sha256": "e8c7f7908f1d7278341fae127d0da654f102f11bd7b21d8aeefa635b8c810b6f"
+        },
+        {
+          "name": "instances_train2017.json",
+          "sha256": "610fce4944abdeb15354cc765333805529359d12d88f2f711393ca586901d01d"
+        }
+      ],
+      "ground_truth_cache_key": "e8c0982ab1d26c6aea13e76ec140e94e5670cb3dd2510ebbbee3de5028d2d9e8",
+      "counts": {
+        "object_mentions": 12,
+        "hallucinated_mentions": 8,
+        "sentences_with_hallucination": 6
+      }
+    }
+  },
+  "timings": {
+    "tokenizer_seconds": 0.19103224389255047,
+    "bleu_seconds": 0.028023844119161367,
+    "meteor_seconds": 4.666347036836669,
+    "rouge_seconds": 0.0005199408624321222,
+    "cider_seconds": 0.002295067999511957,
+    "spice_seconds": 7.703998951008543,
+    "chair_seconds": 0.21549349394626915,
+    "total_seconds": 13.066232010954991
+  },
+  "per_image": [
+    {
+      "image_id": 11169,
+      "caption": "People sit around a table littered with plates of food.",
+      "scores": {
+        "BLEU_1": 0.29999999994000015,
+        "BLEU_2": 5.773502690709485e-09,
+        "BLEU_3": 1.60914897400152e-11,
+        "BLEU_4": 8.783602617783837e-13,
+        "METEOR": 0.0696510398308072,
+        "ROUGE_L": 0.2,
+        "CIDEr_D": 0.008277957306379206,
+        "SPICE": 0.0,
+        "CHAIR_i": 1.0,
+        "CHAIR_s": 1
+      },
+      "spice_categories": {
+        "All": {
+          "pr": 0,
+          "re": 0,
+          "f": 0,
+          "fn": 17,
+          "numImages": 1,
+          "fp": 7,
+          "tp": 0
+        },
+        "Relation": {
+          "pr": 0,
+          "re": 0,
+          "f": 0,
+          "fn": 8,
+          "numImages": 1,
+          "fp": 3,
+          "tp": 0
+        },
+        "Cardinality": {
+          "pr": null,
+          "re": null,
+          "f": null,
+          "fn": 0,
+          "numImages": 1,
+          "fp": 0,
+          "tp": 0
+        },
+        "Attribute": {
+          "pr": 0,
+          "re": 0,
+          "f": 0,
+          "fn": 2,
+          "numImages": 1,
+          "fp": 0,
+          "tp": 0
+        },
+        "Size": {
+          "pr": 0,
+          "re": 0,
+          "f": 0,
+          "fn": 1,
+          "numImages": 1,
+          "fp": 0,
+          "tp": 0
+        },
+        "Color": {
+          "pr": null,
+          "re": null,
+          "f": null,
+          "fn": 0,
+          "numImages": 1,
+          "fp": 0,
+          "tp": 0
+        },
+        "Object": {
+          "pr": 0,
+          "re": 0,
+          "f": 0,
+          "fn": 7,
+          "numImages": 1,
+          "fp": 4,
+          "tp": 0
+        }
+      },
+      "chair": {
+        "CHAIR_i": 1.0,
+        "CHAIR_s": 1,
+        "ground_truth_objects": [
+          "cow",
+          "dog"
+        ],
+        "object_mentions": [
+          {
+            "surface": "person",
+            "object": "person",
+            "token_index": 0
+          },
+          {
+            "surface": "table",
+            "object": "dining table",
+            "token_index": 4
+          }
+        ],
+        "hallucinated_mentions": [
+          {
+            "surface": "person",
+            "object": "person",
+            "token_index": 0
+          },
+          {
+            "surface": "table",
+            "object": "dining table",
+            "token_index": 4
+          }
+        ]
+      }
+    },
+    {
+      "image_id": 37670,
+      "caption": "A man with glasses and a tie clip sits in his car.",
+      "scores": {
+        "BLEU_1": 0.33333333330555565,
+        "BLEU_2": 0.17407765594053212,
+        "BLEU_3": 1.447089370106451e-06,
+        "BLEU_4": 4.283619507134575e-09,
+        "METEOR": 0.16974875396035113,
+        "ROUGE_L": 0.3112244897959184,
+        "CIDEr_D": 0.0457075462090053,
+        "SPICE": 0.13333333333333333,
+        "CHAIR_i": 0.6666666666666666,
+        "CHAIR_s": 1
+      },
+      "spice_categories": {
+        "All": {
+          "pr": 0.2222222222222222,
+          "re": 0.09523809523809523,
+          "f": 0.13333333333333333,
+          "fn": 19,
+          "numImages": 1,
+          "fp": 7,
+          "tp": 2
+        },
+        "Relation": {
+          "pr": 0,
+          "re": 0,
+          "f": 0,
+          "fn": 3,
+          "numImages": 1,
+          "fp": 4,
+          "tp": 0
+        },
+        "Cardinality": {
+          "pr": 0,
+          "re": 0,
+          "f": 0,
+          "fn": 1,
+          "numImages": 1,
+          "fp": 0,
+          "tp": 0
+        },
+        "Attribute": {
+          "pr": 0,
+          "re": 0,
+          "f": 0,
+          "fn": 10,
+          "numImages": 1,
+          "fp": 1,
+          "tp": 0
+        },
+        "Size": {
+          "pr": 0,
+          "re": 0,
+          "f": 0,
+          "fn": 1,
+          "numImages": 1,
+          "fp": 0,
+          "tp": 0
+        },
+        "Color": {
+          "pr": null,
+          "re": null,
+          "f": null,
+          "fn": 0,
+          "numImages": 1,
+          "fp": 0,
+          "tp": 0
+        },
+        "Object": {
+          "pr": 0.5,
+          "re": 0.25,
+          "f": 0.3333333333333333,
+          "fn": 6,
+          "numImages": 1,
+          "fp": 2,
+          "tp": 2
+        }
+      },
+      "chair": {
+        "CHAIR_i": 0.6666666666666666,
+        "CHAIR_s": 1,
+        "ground_truth_objects": [
+          "person",
+          "remote",
+          "toilet"
+        ],
+        "object_mentions": [
+          {
+            "surface": "man",
+            "object": "person",
+            "token_index": 1
+          },
+          {
+            "surface": "tie",
+            "object": "tie",
+            "token_index": 6
+          },
+          {
+            "surface": "car",
+            "object": "car",
+            "token_index": 11
+          }
+        ],
+        "hallucinated_mentions": [
+          {
+            "surface": "tie",
+            "object": "tie",
+            "token_index": 6
+          },
+          {
+            "surface": "car",
+            "object": "car",
+            "token_index": 11
+          }
+        ]
+      }
+    },
+    {
+      "image_id": 118124,
+      "caption": "a man is skiing in a snowy hill ",
+      "scores": {
+        "BLEU_1": 0.4999999998750002,
+        "BLEU_2": 0.37796447291136165,
+        "BLEU_3": 2.876847912547651e-06,
+        "BLEU_4": 8.307018472056666e-09,
+        "METEOR": 0.1433456593492019,
+        "ROUGE_L": 0.4178082191780822,
+        "CIDEr_D": 0.13714840587995253,
+        "SPICE": 0.07407407407407408,
+        "CHAIR_i": 0.0,
+        "CHAIR_s": 0
+      },
+      "spice_categories": {
+        "All": {
+          "pr": 0.25,
+          "re": 0.043478260869565216,
+          "f": 0.07407407407407408,
+          "fn": 22,
+          "numImages": 1,
+          "fp": 3,
+          "tp": 1
+        },
+        "Relation": {
+          "pr": 0,
+          "re": 0,
+          "f": 0,
+          "fn": 7,
+          "numImages": 1,
+          "fp": 1,
+          "tp": 0
+        },
+        "Cardinality": {
+          "pr": null,
+          "re": null,
+          "f": null,
+          "fn": 0,
+          "numImages": 1,
+          "fp": 0,
+          "tp": 0
+        },
+        "Attribute": {
+          "pr": 0,
+          "re": 0,
+          "f": 0,
+          "fn": 8,
+          "numImages": 1,
+          "fp": 1,
+          "tp": 0
+        },
+        "Size": {
+          "pr": null,
+          "re": null,
+          "f": null,
+          "fn": 0,
+          "numImages": 1,
+          "fp": 0,
+          "tp": 0
+        },
+        "Color": {
+          "pr": 0,
+          "re": 0,
+          "f": 0,
+          "fn": 2,
+          "numImages": 1,
+          "fp": 0,
+          "tp": 0
+        },
+        "Object": {
+          "pr": 0.5,
+          "re": 0.125,
+          "f": 0.2,
+          "fn": 7,
+          "numImages": 1,
+          "fp": 1,
+          "tp": 1
+        }
+      },
+      "chair": {
+        "CHAIR_i": 0.0,
+        "CHAIR_s": 0,
+        "ground_truth_objects": [
+          "car",
+          "person",
+          "tie"
+        ],
+        "object_mentions": [
+          {
+            "surface": "man",
+            "object": "person",
+            "token_index": 1
+          }
+        ],
+        "hallucinated_mentions": []
+      }
+    },
+    {
+      "image_id": 204311,
+      "caption": "A couple of signs mounted to the sides of a building.",
+      "scores": {
+        "BLEU_1": 0.36363636357024803,
+        "BLEU_2": 0.19069251781358043,
+        "BLEU_3": 1.5927279407538764e-06,
+        "BLEU_4": 4.740604258941092e-09,
+        "METEOR": 0.08606401850581813,
+        "ROUGE_L": 0.28818897637795277,
+        "CIDEr_D": 0.03351438388888155,
+        "SPICE": 0.0,
+        "CHAIR_i": null,
+        "CHAIR_s": 0
+      },
+      "spice_categories": {
+        "All": {
+          "pr": 0,
+          "re": 0,
+          "f": 0,
+          "fn": 31,
+          "numImages": 1,
+          "fp": 7,
+          "tp": 0
+        },
+        "Relation": {
+          "pr": 0,
+          "re": 0,
+          "f": 0,
+          "fn": 14,
+          "numImages": 1,
+          "fp": 2,
+          "tp": 0
+        },
+        "Cardinality": {
+          "pr": null,
+          "re": null,
+          "f": null,
+          "fn": 0,
+          "numImages": 1,
+          "fp": 0,
+          "tp": 0
+        },
+        "Attribute": {
+          "pr": 0,
+          "re": 0,
+          "f": 0,
+          "fn": 6,
+          "numImages": 1,
+          "fp": 1,
+          "tp": 0
+        },
+        "Size": {
+          "pr": null,
+          "re": null,
+          "f": null,
+          "fn": 0,
+          "numImages": 1,
+          "fp": 0,
+          "tp": 0
+        },
+        "Color": {
+          "pr": 0,
+          "re": 0,
+          "f": 0,
+          "fn": 2,
+          "numImages": 1,
+          "fp": 0,
+          "tp": 0
+        },
+        "Object": {
+          "pr": 0,
+          "re": 0,
+          "f": 0,
+          "fn": 11,
+          "numImages": 1,
+          "fp": 4,
+          "tp": 0
+        }
+      },
+      "chair": {
+        "CHAIR_i": null,
+        "CHAIR_s": 0,
+        "ground_truth_objects": [
+          "bottle",
+          "bowl",
+          "carrot",
+          "cup",
+          "dining table",
+          "fork",
+          "knife",
+          "person"
+        ],
+        "object_mentions": [],
+        "hallucinated_mentions": []
+      }
+    },
+    {
+      "image_id": 236370,
+      "caption": "A young man hits a tennis ball while wearing a helmet.",
+      "scores": {
+        "BLEU_1": 0.27272727270247943,
+        "BLEU_2": 5.222329678172441e-09,
+        "BLEU_3": 1.4470893700930525e-11,
+        "BLEU_4": 7.84510965356927e-13,
+        "METEOR": 0.061439999999999995,
+        "ROUGE_L": 0.25884016973125884,
+        "CIDEr_D": 0.0,
+        "SPICE": 0.0,
+        "CHAIR_i": 0.5,
+        "CHAIR_s": 1
+      },
+      "spice_categories": {
+        "All": {
+          "pr": 0,
+          "re": 0,
+          "f": 0,
+          "fn": 20,
+          "numImages": 1,
+          "fp": 6,
+          "tp": 0
+        },
+        "Relation": {
+          "pr": 0,
+          "re": 0,
+          "f": 0,
+          "fn": 6,
+          "numImages": 1,
+          "fp": 1,
+          "tp": 0
+        },
+        "Cardinality": {
+          "pr": null,
+          "re": null,
+          "f": null,
+          "fn": 0,
+          "numImages": 1,
+          "fp": 0,
+          "tp": 0
+        },
+        "Attribute": {
+          "pr": 0,
+          "re": 0,
+          "f": 0,
+          "fn": 3,
+          "numImages": 1,
+          "fp": 2,
+          "tp": 0
+        },
+        "Size": {
+          "pr": null,
+          "re": null,
+          "f": null,
+          "fn": 0,
+          "numImages": 1,
+          "fp": 0,
+          "tp": 0
+        },
+        "Color": {
+          "pr": null,
+          "re": null,
+          "f": null,
+          "fn": 0,
+          "numImages": 1,
+          "fp": 0,
+          "tp": 0
+        },
+        "Object": {
+          "pr": 0,
+          "re": 0,
+          "f": 0,
+          "fn": 11,
+          "numImages": 1,
+          "fp": 3,
+          "tp": 0
+        }
+      },
+      "chair": {
+        "CHAIR_i": 0.5,
+        "CHAIR_s": 1,
+        "ground_truth_objects": [
+          "book",
+          "chair",
+          "person",
+          "tie"
+        ],
+        "object_mentions": [
+          {
+            "surface": "man",
+            "object": "person",
+            "token_index": 2
+          },
+          {
+            "surface": "ball",
+            "object": "sports ball",
+            "token_index": 6
+          }
+        ],
+        "hallucinated_mentions": [
+          {
+            "surface": "ball",
+            "object": "sports ball",
+            "token_index": 6
+          }
+        ]
+      }
+    },
+    {
+      "image_id": 320715,
+      "caption": "A man holding holding a giant remote control.",
+      "scores": {
+        "BLEU_1": 0.3749999999062502,
+        "BLEU_2": 7.319250545218839e-09,
+        "BLEU_3": 2.0745663328558084e-11,
+        "BLEU_4": 1.1559871144628244e-12,
+        "METEOR": 0.07823013648947746,
+        "ROUGE_L": 0.3070469798657718,
+        "CIDEr_D": 0.009502958131571178,
+        "SPICE": 0.0,
+        "CHAIR_i": 0.5,
+        "CHAIR_s": 1
+      },
+      "spice_categories": {
+        "All": {
+          "pr": 0,
+          "re": 0,
+          "f": 0,
+          "fn": 16,
+          "numImages": 1,
+          "fp": 4,
+          "tp": 0
+        },
+        "Relation": {
+          "pr": 0,
+          "re": 0,
+          "f": 0,
+          "fn": 2,
+          "numImages": 1,
+          "fp": 0,
+          "tp": 0
+        },
+        "Cardinality": {
+          "pr": null,
+          "re": null,
+          "f": null,
+          "fn": 0,
+          "numImages": 1,
+          "fp": 0,
+          "tp": 0
+        },
+        "Attribute": {
+          "pr": 0,
+          "re": 0,
+          "f": 0,
+          "fn": 5,
+          "numImages": 1,
+          "fp": 3,
+          "tp": 0
+        },
+        "Size": {
+          "pr": null,
+          "re": null,
+          "f": null,
+          "fn": 0,
+          "numImages": 1,
+          "fp": 1,
+          "tp": 0
+        },
+        "Color": {
+          "pr": null,
+          "re": null,
+          "f": null,
+          "fn": 0,
+          "numImages": 1,
+          "fp": 0,
+          "tp": 0
+        },
+        "Object": {
+          "pr": 0,
+          "re": 0,
+          "f": 0,
+          "fn": 9,
+          "numImages": 1,
+          "fp": 1,
+          "tp": 0
+        }
+      },
+      "chair": {
+        "CHAIR_i": 0.5,
+        "CHAIR_s": 1,
+        "ground_truth_objects": [
+          "baseball bat",
+          "person",
+          "sports ball"
+        ],
+        "object_mentions": [
+          {
+            "surface": "man",
+            "object": "person",
+            "token_index": 1
+          },
+          {
+            "surface": "remote",
+            "object": "remote",
+            "token_index": 6
+          }
+        ],
+        "hallucinated_mentions": [
+          {
+            "surface": "remote",
+            "object": "remote",
+            "token_index": 6
+          }
+        ]
+      }
+    },
+    {
+      "image_id": 435358,
+      "caption": "A large cow walks over a fox in the grass.",
+      "scores": {
+        "BLEU_1": 0.29999999994000015,
+        "BLEU_2": 5.773502690709485e-09,
+        "BLEU_3": 1.60914897400152e-11,
+        "BLEU_4": 8.783602617783837e-13,
+        "METEOR": 0.07228915662650602,
+        "ROUGE_L": 0.22676579925650556,
+        "CIDEr_D": 0.0052908438832832165,
+        "SPICE": 0.0,
+        "CHAIR_i": 1.0,
+        "CHAIR_s": 1
+      },
+      "spice_categories": {
+        "All": {
+          "pr": 0,
+          "re": 0,
+          "f": 0,
+          "fn": 18,
+          "numImages": 1,
+          "fp": 6,
+          "tp": 0
+        },
+        "Relation": {
+          "pr": 0,
+          "re": 0,
+          "f": 0,
+          "fn": 4,
+          "numImages": 1,
+          "fp": 2,
+          "tp": 0
+        },
+        "Cardinality": {
+          "pr": null,
+          "re": null,
+          "f": null,
+          "fn": 0,
+          "numImages": 1,
+          "fp": 0,
+          "tp": 0
+        },
+        "Attribute": {
+          "pr": 0,
+          "re": 0,
+          "f": 0,
+          "fn": 6,
+          "numImages": 1,
+          "fp": 1,
+          "tp": 0
+        },
+        "Size": {
+          "pr": null,
+          "re": null,
+          "f": null,
+          "fn": 0,
+          "numImages": 1,
+          "fp": 1,
+          "tp": 0
+        },
+        "Color": {
+          "pr": null,
+          "re": null,
+          "f": null,
+          "fn": 0,
+          "numImages": 1,
+          "fp": 0,
+          "tp": 0
+        },
+        "Object": {
+          "pr": 0,
+          "re": 0,
+          "f": 0,
+          "fn": 8,
+          "numImages": 1,
+          "fp": 3,
+          "tp": 0
+        }
+      },
+      "chair": {
+        "CHAIR_i": 1.0,
+        "CHAIR_s": 1,
+        "ground_truth_objects": [
+          "person",
+          "skis",
+          "snowboard"
+        ],
+        "object_mentions": [
+          {
+            "surface": "cow",
+            "object": "cow",
+            "token_index": 2
+          }
+        ],
+        "hallucinated_mentions": [
+          {
+            "surface": "cow",
+            "object": "cow",
+            "token_index": 2
+          }
+        ]
+      }
+    },
+    {
+      "image_id": 513149,
+      "caption": "A crowd of people sitting in a room on to of a wooden floor.",
+      "scores": {
+        "BLEU_1": 0.4999999999642858,
+        "BLEU_2": 0.1961161351236371,
+        "BLEU_3": 1.4743993654284733e-06,
+        "BLEU_4": 4.131551590773095e-09,
+        "METEOR": 0.15548522735809744,
+        "ROUGE_L": 0.40884718498659517,
+        "CIDEr_D": 0.08900576532636492,
+        "SPICE": 0.06060606060606061,
+        "CHAIR_i": 1.0,
+        "CHAIR_s": 1
+      },
+      "spice_categories": {
+        "All": {
+          "pr": 0.125,
+          "re": 0.04,
+          "f": 0.06060606060606061,
+          "fn": 24,
+          "numImages": 1,
+          "fp": 7,
+          "tp": 1
+        },
+        "Relation": {
+          "pr": 0,
+          "re": 0,
+          "f": 0,
+          "fn": 10,
+          "numImages": 1,
+          "fp": 3,
+          "tp": 0
+        },
+        "Cardinality": {
+          "pr": null,
+          "re": null,
+          "f": null,
+          "fn": 0,
+          "numImages": 1,
+          "fp": 0,
+          "tp": 0
+        },
+        "Attribute": {
+          "pr": 0,
+          "re": 0,
+          "f": 0,
+          "fn": 4,
+          "numImages": 1,
+          "fp": 1,
+          "tp": 0
+        },
+        "Size": {
+          "pr": null,
+          "re": null,
+          "f": null,
+          "fn": 0,
+          "numImages": 1,
+          "fp": 0,
+          "tp": 0
+        },
+        "Color": {
+          "pr": null,
+          "re": null,
+          "f": null,
+          "fn": 0,
+          "numImages": 1,
+          "fp": 0,
+          "tp": 0
+        },
+        "Object": {
+          "pr": 0.25,
+          "re": 0.09090909090909091,
+          "f": 0.13333333333333333,
+          "fn": 10,
+          "numImages": 1,
+          "fp": 3,
+          "tp": 1
+        }
+      },
+      "chair": {
+        "CHAIR_i": 1.0,
+        "CHAIR_s": 1,
+        "ground_truth_objects": [],
+        "object_mentions": [
+          {
+            "surface": "person",
+            "object": "person",
+            "token_index": 3
+          }
+        ],
+        "hallucinated_mentions": [
+          {
+            "surface": "person",
+            "object": "person",
+            "token_index": 3
+          }
+        ]
+      }
+    }
+  ]
+}

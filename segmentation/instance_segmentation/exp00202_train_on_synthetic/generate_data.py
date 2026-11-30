@@ -289,10 +289,15 @@ def stage_scenes(n: int, out_dir: Path) -> None:
             if (context, di) not in emb:  # この先 SCENE_CHUNK 場面の分の文面を、まとめて特徴に変える
                 t = time.perf_counter()
                 need = sorted({(c, d) for c, d, _ in plans[k: k + SCENE_CHUNK]})
+                # 文章を読む部分と画像を作る部分を同時に GPU に載せない(ほかの学習と GPU を分け合うときの上限に収める。計算は同じ)
+                pipe.transformer.to("cpu")
+                torch.cuda.empty_cache()
                 pipe.text_encoder.to("cuda")
                 emb = {key: e.cpu() for key, e in zip(need, encode_prompts(
                     pipe, [background_prompt(desc[c][d], NAMES) for c, d in need]))}
                 offload_text_encoder(pipe)
+                torch.cuda.empty_cache()
+                pipe.transformer.to("cuda")
                 times["encode"] += time.perf_counter() - t
             e = emb[(context, di)].cuda()
             t = time.perf_counter()
@@ -341,7 +346,11 @@ def main() -> None:
     parser.add_argument("--n-desc", type=int, default=N_DESC, help="クラスごとの物体の数(DESC_CHUNK の倍数)")
     parser.add_argument("--name", default=OUT.name, help="datasets/synthetic/ の下の保存先の名前(動作確認では別の名前にする)")
     parser.add_argument("--scenes-dir", default="scenes", help="場面の保存先のフォルダ名(試しに少し作るときは別の名前にする)")
+    parser.add_argument("--max-vram-gb", type=float, default=None,
+                        help="GPU のメモリの上限(ほかの学習と GPU を分け合うとき。None なら制限しない)")
     args = parser.parse_args()
+    if args.max_vram_gb:
+        torch.cuda.set_per_process_memory_fraction(args.max_vram_gb * 2**30 / torch.cuda.get_device_properties(0).total_memory)
     OUT, N_DESC = OUT.parent / args.name, args.n_desc
     # 段ごとに使うモデルを GPU から下ろす(並べて動かす学習の GPU のメモリを空けるため)
     if args.stage in ("descriptions", "all"):

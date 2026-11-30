@@ -1,0 +1,55 @@
+{
+  "purpose": "implementation validation and throughput only, not accuracy results",
+  "candidate": "A",
+  "input_size": 384,
+  "backbone": {
+    "model": "vit_base_patch16_clip_224.openai",
+    "repository": "timm/vit_base_patch16_clip_224.openai",
+    "revision": "977e3dd0ec55ab8da155f2fbeb6b5f54948b6e3d",
+    "url": "https://huggingface.co/timm/vit_base_patch16_clip_224.openai/resolve/977e3dd0ec55ab8da155f2fbeb6b5f54948b6e3d/pytorch_model.bin",
+    "file": "pytorch_model.bin",
+    "bytes": 598594981,
+    "sha256": "53b401837e5baa82115d3b6db60c6fff43cfd1a6412e48ed0193d54a69d2f993",
+    "activation": "GELU (timm model default, not QuickGELU)"
+  },
+  "vocabulary_size": 4769,
+  "includes_image_decode_and_transform": true,
+  "resources": {
+    "device": "cuda:0",
+    "max_vram_gib": 15,
+    "reserve_free_gib": 2,
+    "cpu_threads": 2,
+    "allocator_limit_bytes": 16106127360,
+    "allocator_fraction": 0.47107081588253896,
+    "total_vram_bytes": 34190458880,
+    "free_vram_bytes_at_start": 32429309952,
+    "allocator_limit_probe": "torch.OutOfMemoryError (expected)"
+  },
+  "measurements": [
+    {
+      "image_size": 384,
+      "train_backbone": false,
+      "batch_size": 32,
+      "measured_steps": 5,
+      "seconds_per_update": 0.06398732387460768,
+      "caption_pairs_per_second": 500.0990518482783,
+      "peak_allocated_bytes": 799088640,
+      "peak_reserved_bytes": 903872512,
+      "backbone_gradient_norm": null,
+      "feature_cache": false
+    },
+    {
+      "image_size": 384,
+      "train_backbone": true,
+      "batch_size": 32,
+      "measured_steps": 5,
+      "seconds_per_update": 0.16267972919158638,
+      "caption_pairs_per_second": 196.70551554898339,
+      "peak_allocated_bytes": 8002685952,
+      "peak_reserved_bytes": 8539602944,
+      "backbone_gradient_norm": 0.2910912036895752,
+      "feature_cache": false
+    }
+  ],
+  "excludes": "epoch validation, final test evaluation and checkpoint IO"
+}

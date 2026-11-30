@@ -270,8 +270,8 @@ def build_video_optimizer(model: torch.nn.Module, cfg: VideoTrainConfig) -> torc
         return opt
     if cfg.arch in ("ctvis", "cavis_seg"):  # 画像の Mask2Former と同じ分け方(backbone は lr × backbone_lr_mult、正規化・埋め込みは wd 0)
         from types import SimpleNamespace
-        return build_optimizer(SimpleNamespace(optimizer="adamw", arch="mask2former", lr=cfg.lr, weight_decay=cfg.weight_decay,
-                                               backbone_lr_mult=cfg.backbone_lr_mult), model.segmenter)
+        return build_optimizer(model.segmenter, SimpleNamespace(optimizer="adamw", arch="mask2former", lr=cfg.lr,
+                                                                weight_decay=cfg.weight_decay, backbone_lr_mult=cfg.backbone_lr_mult))
     if not hasattr(model, "vit"):
         params = [p for p in model.parameters() if p.requires_grad]
         return torch.optim.AdamW([{"params": params, "lr": cfg.lr, "weight_decay": cfg.weight_decay, "backbone": False}],
