@@ -114,6 +114,7 @@ class TrainConfig:
     gtr_encoder: str = "c2f"  # gtr_seg の encoder("c2f": 公式の GTR と同じ / "hybrid": RT-DETR の hybrid encoder。ECInsSeg と同じ)
     # モデルを作るときに足す引数(gtr_seg・yolo_seg・rfdetr_seg。例: {"dim": 128, "mask_stride": 8}。exp00104 の軽い構成)。空なら今までと同じ
     model_kwargs: dict = field(default_factory=dict)
+    init_backbone: str | None = None  # 自己教師ありの事前学習などで作った ViT の重み(timm の state_dict)を backbone に読む(exp00106)
     gtr_mask_loss: str = "points"  # gtr_seg のマスクの損失("points": 公式の GTR と同じ / "box_crop": D-FINE-seg と同じ)
     ifan: bool = False  # eomt: iFAN(マスクの質の head と、質の BCE・APMR・CLSD の損失、質を使う推論の点数)を足す
     grad_accum: int = 1  # gradient accumulation steps(micro-batch size = batch_size / grad_accum。optimizer step 1 回あたりは batch_size 枚)
@@ -803,6 +804,10 @@ def train(cfg: TrainConfig) -> dict:
 
     num_classes = len(load_set(cfg.eval_sets[0])["categories"])
     model = build_model(cfg, num_classes)
+    if cfg.init_backbone:  # 事前学習した ViT の重みを backbone(ViT の adapter の中の timm の ViT)に読む。名前が全部合うことを確かめる
+        r = model.backbone.vit.load_state_dict(torch.load(cfg.init_backbone, map_location="cpu"), strict=False)
+        assert not r.missing_keys and not r.unexpected_keys, (r.missing_keys[:5], r.unexpected_keys[:5])
+        print(f"backbone の重み: {cfg.init_backbone}", flush=True)
     forward = torch.compile(model) if cfg.compile else model  # 重みは model と共有
     criterion = build_criterion(cfg, num_classes)
     optimizer = build_optimizer(model, cfg)

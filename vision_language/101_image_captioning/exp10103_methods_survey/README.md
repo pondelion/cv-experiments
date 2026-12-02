@@ -20,11 +20,11 @@ COCO Captions・Karpathy split を使う英語の短文 Image captioning につ�
 | 1 | ①・A | ViT + 自作 Transformer decoder | decoder・画像 cross-attention・学習・生成を自作 | 特定論文の再現ではない共通基準 |
 | 2 | ①・B | MM-SeR の軽量 captioner を参考にした小型 LM + projector | MLP projector・visual prefix・loss mask を自作し、標準 OPT-125M と接続 | A に対する接続構造と言語事前学習を含む差 |
 | 3 | ①・C | MM-SeR 系 multimodal self-refinement | B に SeR-Connector・複数層の画像特徴・修正学習を追加 | B に対する画像を再参照する修正の効果 |
-| 4 | ①・D0 | SmallCap 系 retrieval-augmented captioner | train-only retrieval・prompt 構築・縮小 cross-attention を自作。CLIP・GPT-2 は標準モデルを利用 | 検索なし条件との比較、D の共通基準 |
-| 5 | ①・D | ViPCap 系 visual prompt | D0 に分布パラメータを予測する MLP・Gaussian sampling・patch との照合・fusion を自作して追加 | 同じ検索結果・encoder・LM に対する ViP module の効果 |
-| 6 | ①・E | BLIP-2 を参考にした小型 query-based connector | learnable query・self/cross-attention・LM への projection を自作 | B の全 patch prefix に対する query による画像 token 圧縮・接続の差 |
-| 7 | ①・F | CoCa を参考にした captioning + contrastive learning | text-only / multimodal decoder・画像/text pooling・対照損失を自作 | 同一構造の caption loss のみと、caption + contrastive loss の比較 |
-| 8 | ①・G | RFI 系 visual token refinement | A の画像 encoder 内に token Reduction・Fusion・Insertion を自作して追加 | A に対する視覚 token 圧縮の精度・速度の差。独立 captioner ではなく追加モジュール比較 |
+| 4 | ①・D0 | SmallCap 系 retrieval-augmented captioner | exp10104で実装済み・未学習。train-only retrieval・prompt 構築・縮小 cross-attention を自作。CLIP・GPT-2 は標準モデルを利用 | 検索なし条件との比較、D の共通基準 |
+| 5 | ①・D | ViPCap 系 visual prompt | 実装済み・未学習。D0 に分布パラメータを予測する MLP・Gaussian sampling・patch との照合・fusion を自作して追加 | 同じ検索結果・encoder・LM に対する ViP module の効果 |
+| 6 | ①・E | BLIP-2 を参考にした小型 query-based connector | 実装済み・未学習。learnable query・self/cross-attention・LM への projection を自作 | B の全 patch prefix に対する query による画像 token 圧縮・接続の差 |
+| 7 | ①・F | CoCa を参考にした captioning + contrastive learning | 実装済み・未学習。text-only / multimodal decoder・画像/text pooling・対照損失を自作 | 同一構造の caption loss のみと、caption + contrastive loss の比較 |
+| 8 | ①・G | RFI 系 visual token refinement | 実装済み・未学習。A の画像 encoder 内に token Reduction・Fusion・Insertion を自作して追加 | A に対する視覚 token 圧縮の精度・速度の差。独立 captioner ではなく追加モジュール比較 |
 | 9 | ②・R1 | Florence-2-base-ft | 公開 checkpoint で推論し、入力・出力変換と共通評価への接続を実装 | 追加学習なしの参照値。既存学習と重複判定を注記 |
 | 10 | ②・R2 | Qwen3.5-2B | 公開 checkpoint・processor で短文 caption を生成 | 汎用 VLM の追加学習なしの参照値 |
 | 11 | ③・R1-FT | Florence-2-base-ft + fine-tuning | R1 と同一 checkpoint から Karpathy train で追加学習 | R1 の追加学習前後の差 |
@@ -159,6 +159,8 @@ SmolVLM-500M-Instruct は R2 の代替候補。初期からすべての公開 VL
 
 B の LM は [facebook/opt-125m](https://huggingface.co/facebook/opt-125m) を初期候補とする。125M 程度なら接続部を調べやすく、MM-SeR の軽量 captioner との設計上の対応もある。OPT は最新の LM ではないが、新しい captioning 方式がどの程度小さい LM で成立するかを比較するために選ぶ。重みの利用条件は同モデルのライセンスに従う。
 
+Bのモデル・MLP接続部は実装済み。構成・原論文との差分・実行方法は[exp10104の付録](../exp10104_arch_comparison/README.md#付録)に記載する。学習による精度比較は未実施。
+
 A と B は decoder 構造も初期値も異なるため、その差を言語事前学習だけの効果と断定しない。事前学習の寄与を分離する場合は、B と同じ OPT 構成・tokenizer のランダム初期化を対照条件にする。この対照条件を追加する場合は、exp10104 の構成・学習条件の比較として記録する。
 
 ### C・D の実装条件
@@ -171,6 +173,8 @@ A と B は decoder 構造も初期値も異なるため、その差を言語事
 | D | Gaussian sampling・候補選択・fusion・縮小 cross-attention の定義と不足する設定を確認する | 不明値を独自に決めた場合は README に列挙し、公式実装と同一とはしない |
 
 C は「一度目の文をもう一度書かせる」だけではない。初期文を画像の複数層の特徴と結合する接続部が方式の中心となる。D も「caption を検索して prompt に入れる」だけではなく、検索文から作る特徴を画像 patch と対応させて融合する部分を検証する。
+
+Cの2段階モデル・SeR-Connector・train専用初期文ペアの入力検証は実装済み。原論文からの変更点、Bからの初期化と入力形式は[exp10104の付録](../exp10104_arch_comparison/README.md#付録)に記載する。学習・精度比較は未実施。
 
 ### 論文に基づく自作範囲と変更条件
 

@@ -128,65 +128,78 @@ class Vocabulary:
                          "tokenizer": "lowercase English regex words/numbers/punctuation v1"})
 
 
-class ClipTokenizer:
-    """Use all standard CLIP BPE IDs, appending only a dedicated padding token."""
+class PretrainedTokenizer:
+    """Adapt a standard pretrained tokenizer without fitting a COCO vocabulary."""
 
-    def __init__(self, name: str = "openai/clip-vit-base-patch16"):
-        """Load tokenizer assets through the default Hugging Face cache.
+    tokenizer_type = "hf"
+
+    def __init__(self, name: str):
+        """Load assets through the default cache and separate padding from EOS.
 
         Args:
-            name: Pretrained CLIP tokenizer repository.
-        """
-        from transformers import CLIPTokenizer
+            name: Pretrained tokenizer repository.
 
-        self.backend = CLIPTokenizer.from_pretrained(name)
+        Raises:
+            ValueError: The tokenizer has no BOS/EOS tokens.
+        """
+        from transformers import AutoTokenizer, CLIPTokenizer
+
+        constructor = CLIPTokenizer if self.tokenizer_type == "clip" else AutoTokenizer
+        self.backend = constructor.from_pretrained(name)
         base_size = len(self.backend)
-        # CLIP aliases EOS and PAD. Separate padding so EOS remains a loss target.
-        self.backend.add_special_tokens({"pad_token": "<|pad|>"})
+        if self.backend.bos_token_id is None or self.backend.eos_token_id is None:
+            raise ValueError("The caption tokenizer must define BOS and EOS")
+        # EOS must remain a loss target even for tokenizers that alias EOS/PAD.
+        if self.backend.pad_token_id in (None, self.backend.bos_token_id, self.backend.eos_token_id):
+            self.backend.add_special_tokens({"pad_token": "<|pad|>"})
         self.pad_token_id = self.backend.pad_token_id
-        self.special_token_ids = {
-            "pad_token_id": self.pad_token_id,
-            "bos_token_id": self.backend.bos_token_id,
-            "eos_token_id": self.backend.eos_token_id,
-        }
+        self.special_token_ids = {"pad_token_id": self.pad_token_id,
+                                  "bos_token_id": self.backend.bos_token_id,
+                                  "eos_token_id": self.backend.eos_token_id}
         self.tokens = self.backend.convert_ids_to_tokens(list(range(len(self.backend))))
-        self.configuration = {"type": "clip", "name": name,
+        self.configuration = {"type": self.tokenizer_type, "name": name,
                               "base_vocabulary_size": base_size,
                               "special_token_ids": self.special_token_ids}
 
     def encode(self, caption: str, max_length: int) -> list[int]:
-        """Encode with standard CLIP normalization, BPE and BOS/EOS insertion.
+        """Encode caption text with explicit BOS and a final EOS.
 
         Args:
             caption: Original caption.
-            max_length: Maximum token count including BOS and EOS.
+            max_length: Maximum token count including BOS/EOS.
 
         Returns:
-            Standard CLIP token IDs without frequency-based vocabulary filtering.
+            Caption IDs without frequency-based vocabulary filtering.
 
         Raises:
-            ValueError: The length cannot accommodate BOS and EOS.
+            ValueError: The length cannot accommodate BOS/EOS.
         """
         if max_length < 2:
             raise ValueError("max_length must include BOS and EOS")
-        return self.backend.encode(caption, truncation=True, max_length=max_length)
+        pieces = (self.backend.encode(caption, add_special_tokens=False,
+                                      truncation=True, max_length=max_length - 2)
+                  if max_length > 2 else [])
+        return [self.special_token_ids["bos_token_id"], *pieces,
+                self.special_token_ids["eos_token_id"]]
 
     def decode(self, ids: list[int]) -> str:
-        """Decode generated BPE tokens up to EOS using the standard decoder.
+        """Decode through EOS, allowing LM tokenizers to share BOS and EOS.
 
         Args:
-            ids: Generated token IDs, optionally including BOS and padding.
+            ids: Generated token IDs, optionally including BOS/padding.
 
         Returns:
             Caption text without special tokens.
         """
+        if ids and ids[0] == self.special_token_ids["bos_token_id"]:
+            ids = ids[1:]
         eos = self.special_token_ids["eos_token_id"]
         if eos in ids:
             ids = ids[:ids.index(eos)]
         return self.backend.decode(ids, skip_special_tokens=True).strip()
 
     def save(self, path: Path) -> None:
-        """Save portable vocabulary and tokenizer settings, without duplicating assets.
+        """Save portable vocabulary/settings without duplicating tokenizer assets.
 
         Args:
             path: Destination JSON.
@@ -194,7 +207,38 @@ class ClipTokenizer:
         save_json(path, {"tokens": self.tokens, "tokenizer": self.configuration})
 
 
-def tokenizer_from_metadata(metadata: dict) -> Vocabulary | ClipTokenizer:
+class ClipTokenizer(PretrainedTokenizer):
+    """Preserve the standard CLIP BPE encoding and append only dedicated PAD."""
+
+    tokenizer_type = "clip"
+
+    def __init__(self, name: str = "openai/clip-vit-base-patch16"):
+        """Load the standard CLIP tokenizer.
+
+        Args:
+            name: Pretrained CLIP tokenizer repository.
+        """
+        super().__init__(name)
+
+    def encode(self, caption: str, max_length: int) -> list[int]:
+        """Keep the standard CLIP normalization and special-token insertion.
+
+        Args:
+            caption: Original caption.
+            max_length: Maximum token count including BOS/EOS.
+
+        Returns:
+            Standard CLIP BPE token IDs.
+
+        Raises:
+            ValueError: The length cannot accommodate BOS/EOS.
+        """
+        if max_length < 2:
+            raise ValueError("max_length must include BOS and EOS")
+        return self.backend.encode(caption, truncation=True, max_length=max_length)
+
+
+def tokenizer_from_metadata(metadata: dict) -> Vocabulary | ClipTokenizer | PretrainedTokenizer:
     """Restore the tokenizer selected by a current or legacy checkpoint.
 
     Args:
@@ -209,9 +253,10 @@ def tokenizer_from_metadata(metadata: dict) -> Vocabulary | ClipTokenizer:
     specification = metadata.get("tokenizer")
     if specification is None:
         return Vocabulary(metadata["vocabulary"])
-    if specification["type"] != "clip":
+    if specification["type"] not in ("clip", "hf"):
         raise ValueError("Unsupported checkpoint tokenizer")
-    tokenizer = ClipTokenizer(specification["name"])
+    constructor = ClipTokenizer if specification["type"] == "clip" else PretrainedTokenizer
+    tokenizer = constructor(specification["name"])
     if tokenizer.configuration != specification or tokenizer.tokens != metadata["vocabulary"]:
         raise ValueError("Pretrained tokenizer differs from the saved checkpoint")
     return tokenizer

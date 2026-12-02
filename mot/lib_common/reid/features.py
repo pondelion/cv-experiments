@@ -12,6 +12,9 @@ import numpy as np
 import torch
 from PIL import Image
 
+from mot.lib_common.reid.data import load_instances, sample_instances
+from mot.lib_common.sets import load_sequences
+
 MEAN = np.array([0.485, 0.456, 0.406], dtype=np.float32)
 STD = np.array([0.229, 0.224, 0.225], dtype=np.float32)
 
@@ -62,6 +65,30 @@ class DINOv3Feature(torch.nn.Module):
             特徴 (B, C)(最後の LayerNorm の後の CLS のトークン)。
         """
         return self.vit.forward_features(x)[:, 0]
+
+
+def cached_features(model: torch.nn.Module, set_name: str, stride: int, path: Path) -> dict:
+    """セットの正解の切り出し(data.sample_instances の決まり)の特徴を計算して保存する(保存してあれば読む)。固定した特徴の上に
+    head だけを学習するとき(L0a)に、毎回 backbone を通さないため。
+
+    Args:
+        model: 特徴のモデル(crop_size の属性を持つ。保存してあれば使わないので None でよい)。
+        set_name: セットの名前。
+        stride: 切り出しのフレームの間隔。
+        path: 保存先の npz。
+
+    Returns:
+        {"feat": (N, C) の float32, "seq", "frame", "id", "cls": (N,)}。
+    """
+    if not path.exists():
+        paths = {q.name: q.image_paths() for q in load_sequences(set_name)}
+        ins = sorted(sample_instances(load_instances(set_name), stride), key=lambda i: (i.seq, i.frame))
+        feat = extract(model, [(paths[i.seq][i.frame], i.box) for i in ins], model.crop_size, batch=256)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        np.savez(path, feat=feat.astype(np.float16), seq=np.array([i.seq for i in ins]), frame=np.array([i.frame for i in ins]),
+                 id=np.array([i.track_id for i in ins]), cls=np.array([i.cls for i in ins]))
+    d = np.load(path)
+    return {k: (d[k].astype(np.float32) if k == "feat" else d[k]) for k in d.files}
 
 
 @torch.no_grad()

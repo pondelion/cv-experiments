@@ -30,6 +30,7 @@ import cv2
 from lib_common import DATASETS_DIR
 
 SETS_DIR = DATASETS_DIR / "mot_sets"  # TrackEval が読む形の正解の置き場(作り直せる)
+META_DIR = DATASETS_DIR / "sets" / "mot"  # セットのメタデータ(動画と使うフレームの範囲。{セットの名前}.json)。タスクごとの置き場の決まり
 MOT17_DIR = DATASETS_DIR / "mot17" / "MOT17" / "train"
 DANCETRACK_DIR = DATASETS_DIR / "dancetrack"
 KITTI_MOTS_DIR = DATASETS_DIR / "kitti_mots"
@@ -172,7 +173,7 @@ def kitti_mots_sets() -> dict[str, list[tuple[Sequence, Path]]]:
 def write_mot_set(name: str, seqs: list[tuple[Sequence, Path]]) -> Path:
     """枠の追跡のセットの正解を、TrackEval の MotChallenge2DBox が読む形で書き出す(フレームの番号は 1 から振り直す)。
 
-    書き出す形: {SETS_DIR}/{name}/{動画}/gt/gt.txt・seqinfo.ini、{SETS_DIR}/{name}/seqmap.txt、{SETS_DIR}/{name}/sequences.json。
+    書き出す形: {SETS_DIR}/{name}/{動画}/gt/gt.txt・seqinfo.ini、{SETS_DIR}/{name}/seqmap.txt、{META_DIR}/{name}.json(メタデータ)。
 
     Args:
         name: セットの名前。
@@ -196,14 +197,15 @@ def write_mot_set(name: str, seqs: list[tuple[Sequence, Path]]) -> Path:
             f"[Sequence]\nname={seq.name}\nimDir=img1\nframeRate={seq.fps:g}\nseqLength={seq.num_frames}\n"
             f"imWidth={seq.width}\nimHeight={seq.height}\nimExt=.jpg\n")
     (root / "seqmap.txt").write_text("name\n" + "\n".join(s.name for s, _ in seqs) + "\n")
-    (root / "sequences.json").write_text(json.dumps([asdict(s) for s, _ in seqs], indent=1))
+    META_DIR.mkdir(parents=True, exist_ok=True)
+    (META_DIR / f"{name}.json").write_text(json.dumps([asdict(s) for s, _ in seqs], indent=1))
     return root
 
 
 def write_kitti_mots_set(name: str, seqs: list[tuple[Sequence, Path]]) -> Path:
     """マスクの追跡のセットの正解を、TrackEval の KittiMOTS が読む形で書き出す(KITTI MOTS は動画全体なので、元の正解を写すだけ)。
 
-    書き出す形: {SETS_DIR}/{name}/label_02/{動画}.txt、{SETS_DIR}/{name}/evaluate_mots.seqmap.val、{SETS_DIR}/{name}/sequences.json。
+    書き出す形: {SETS_DIR}/{name}/label_02/{動画}.txt、{SETS_DIR}/{name}/evaluate_mots.seqmap.val、{META_DIR}/{name}.json(メタデータ)。
 
     Args:
         name: セットの名前。
@@ -218,7 +220,8 @@ def write_kitti_mots_set(name: str, seqs: list[tuple[Sequence, Path]]) -> Path:
         (root / "label_02" / f"{seq.name}.txt").write_text(gt_path.read_text())
     (root / "evaluate_mots.seqmap.val").write_text(
         "".join(f"{s.name} empty {0:06d} {s.num_frames:06d}\n" for s, _ in seqs))
-    (root / "sequences.json").write_text(json.dumps([asdict(s) for s, _ in seqs], indent=1))
+    META_DIR.mkdir(parents=True, exist_ok=True)
+    (META_DIR / f"{name}.json").write_text(json.dumps([asdict(s) for s, _ in seqs], indent=1))
     return root
 
 
@@ -231,7 +234,7 @@ def load_sequences(name: str) -> list[Sequence]:
     Returns:
         Sequence の並び。
     """
-    return [Sequence(**d) for d in json.loads((SETS_DIR / name / "sequences.json").read_text())]
+    return [Sequence(**d) for d in json.loads((META_DIR / f"{name}.json").read_text())]
 
 
 def build_all() -> None:

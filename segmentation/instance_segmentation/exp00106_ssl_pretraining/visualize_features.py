@@ -7,7 +7,9 @@
 占める最初の画像を 1 枚ずつ選ぶ(決まった規則。全部の重みで同じ画像)。入力は長い辺を 448 にし、16 の倍数に切り詰める。
 出力: results/ssl_vis/{pca,attn,sim}.jpg(行 = 画像、列 = 元の画像と重みごとの図)。図の中の文字は英語(字体に日本語がないため)。
 
-使い方(このフォルダで): ../../../.venv/bin/python visualize_features.py --weights "DINOv3=dinov3" "ImageNet=in1k" "Scratch=scratch"
+使い方(このフォルダで): ../../../.venv/bin/python visualize_features.py --weights "DINOv3 (LVD-1689M)=dinov3" \
+    "Supervised (ImageNet-1K)=in1k" "Scratch (no data)=scratch"
+    列の名前は「学習の手法 (学習に使ったデータ)」。追加で学習したものは "DINOv3 (LVD-1689M -> Synthetic)" のように順に書く。
     重みの書き方: dinov3 / in1k / scratch(timm の重み)か、事前学習の重みのファイル(runs/{名前}/teacher_backbone.pt。backbone の名前は
     同じ場所の config.json から読む)。
 形の記号: N = パッチの数、C = 特徴の次元、h・w = パッチの縦・横の数。
@@ -177,18 +179,18 @@ def main() -> None:
             rows[k].append(r[k])
     out = common.EXP_DIR / "results" / "ssl_vis"
     out.mkdir(parents=True, exist_ok=True)
-    cell = 224
-    names = ["image"] + [n for n, _ in cols]
+    cell, top = 224, 40  # 見出しは 2 行まで(" -> " で改行)
+    names = ["image"] + [n.replace(" -> ", "\n-> ") for n, _ in cols]
     for k, grid in rows.items():
-        canvas = Image.new("RGB", (cell * len(names), 24 + cell * len(grid)), "white")
+        canvas = Image.new("RGB", (cell * len(names), top + cell * len(grid)), "white")
         d = ImageDraw.Draw(canvas)
         for j, n in enumerate(names):
-            d.text((j * cell + 4, 4), n, fill=(0, 0, 0))
+            d.multiline_text((j * cell + 4, 4), n, fill=(0, 0, 0))
         for i, r in enumerate(grid):
             for j, im_ in enumerate(r):
                 t = im_.copy()
                 t.thumbnail((cell, cell))
-                canvas.paste(t, (j * cell, 24 + i * cell))
+                canvas.paste(t, (j * cell, top + i * cell))
         canvas.save(out / f"{k}.jpg", quality=90)
         print(out / f"{k}.jpg", flush=True)
     (out / "samples.json").write_text(json.dumps([{"image_id": im["id"], "file_name": im["file_name"], "box": b} for im, b in samples],

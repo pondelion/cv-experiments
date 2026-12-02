@@ -11,6 +11,7 @@ if str(REPO_ROOT) not in sys.path:
 
 EXP_DIR = Path(__file__).resolve().parents[1]
 RUNS_DIR = EXP_DIR / "runs"  # 重み・ログ(git の対象外)
+RESULTS_DIR = EXP_DIR / "results"
 SYNTH_IMAGES = [REPO_ROOT / "datasets/synthetic/voc20_v1" / d for d in ("objects", "scenes/paste", "scenes/inpaint")]
 KINETICS_TRAIN = REPO_ROOT / "datasets/kinetics400/train"  # VIPSeg と重なる動画は除いてある
 KINETICS_BROKEN = REPO_ROOT / "datasets/kinetics400/broken.txt"  # 開けない動画(datasets/kinetics400/find_broken.py)

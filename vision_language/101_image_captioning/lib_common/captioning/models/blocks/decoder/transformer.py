@@ -133,8 +133,29 @@ class TransformerCaptionDecoder(nn.Module):
         if (features.ndim != 3 or tokens.ndim != 2 or features.shape[0] != tokens.shape[0]
                 or tokens.shape[1] < 1 or tokens.shape[1] >= self.config.max_length):
             raise ValueError("Invalid image features or caption prefix shape")
-        # ViT features already encode spatial position; preserve the patch ordering.
-        memory = self.visual(features)
+        return self.decode_memory(self.encode_image(features), tokens)
+
+    def encode_image(self, features: torch.Tensor) -> torch.Tensor:
+        """Project visual tokens once for image-conditioned decoding.
+
+        Args:
+            features: Backbone patch features B,N,V.
+
+        Returns:
+            Decoder memory B,N,D.
+        """
+        return self.visual(features)
+
+    def decode_memory(self, memory: torch.Tensor, tokens: torch.Tensor) -> torch.Tensor:
+        """Decode caption prefixes using previously computed image memory.
+
+        Args:
+            memory: Projected image tokens B,N,D.
+            tokens: Right-padded causal caption prefixes B,T.
+
+        Returns:
+            Caption logits B,T,V.
+        """
         positions = torch.arange(tokens.shape[1], device=tokens.device)
         text = self.dropout(self.embedding(tokens) + self.position(positions)[None])
         for block in self.blocks:
@@ -155,9 +176,10 @@ class TransformerCaptionDecoder(nn.Module):
             raise RuntimeError("Call eval() before deterministic greedy generation")
         tokens = torch.full((features.shape[0], 1), self.bos_token_id,
                             device=features.device, dtype=torch.long)
+        memory = self.encode_image(features)
         finished = torch.zeros(features.shape[0], device=features.device, dtype=torch.bool)
         for _ in range(self.config.max_length - 1):
-            logits = self(features, tokens)[:, -1].clone()
+            logits = self.decode_memory(memory, tokens)[:, -1].clone()
             logits[:, [self.pad_token_id, self.bos_token_id]] = float("-inf")
             next_token = logits.argmax(-1).masked_fill(finished, self.pad_token_id)
             tokens = torch.cat((tokens, next_token[:, None]), dim=1)

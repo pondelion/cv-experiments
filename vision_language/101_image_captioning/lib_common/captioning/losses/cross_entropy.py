@@ -12,6 +12,8 @@ from .base import CaptionLoss
 class CaptionCrossEntropy(CaptionLoss):
     """Cross-entropy over aligned logits and targets, excluding ignored token IDs."""
 
+    padding_option = "ignore_index"
+
     def __init__(self, ignore_index: int = 0, label_smoothing: float = 0.0):
         """Configure masking and optional label smoothing.
 

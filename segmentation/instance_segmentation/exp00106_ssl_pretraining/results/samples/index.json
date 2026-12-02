@@ -1,0 +1,56 @@
+[
+ {
+  "group": "voc_val",
+  "condition": "SMOKETEST_cond9",
+  "id": "789",
+  "file": "SMOKETEST_cond9/voc_val/789.jpg",
+  "n_gt": 1,
+  "n_pred": 4,
+  "score_threshold": 0.05
+ },
+ {
+  "group": "voc_val",
+  "condition": "SMOKETEST_cond9",
+  "id": "862",
+  "file": "SMOKETEST_cond9/voc_val/862.jpg",
+  "n_gt": 1,
+  "n_pred": 5,
+  "score_threshold": 0.05
+ },
+ {
+  "group": "voc_val",
+  "condition": "SMOKETEST_cond9",
+  "id": "83",
+  "file": "SMOKETEST_cond9/voc_val/83.jpg",
+  "n_gt": 2,
+  "n_pred": 3,
+  "score_threshold": 0.05
+ },
+ {
+  "group": "voc_val",
+  "condition": "SMOKETEST_cond9",
+  "id": "531",
+  "file": "SMOKETEST_cond9/voc_val/531.jpg",
+  "n_gt": 2,
+  "n_pred": 5,
+  "score_threshold": 0.05
+ },
+ {
+  "group": "voc_val",
+  "condition": "SMOKETEST_cond9",
+  "id": "1048",
+  "file": "SMOKETEST_cond9/voc_val/1048.jpg",
+  "n_gt": 1,
+  "n_pred": 3,
+  "score_threshold": 0.05
+ },
+ {
+  "group": "voc_val",
+  "condition": "SMOKETEST_cond9",
+  "id": "996",
+  "file": "SMOKETEST_cond9/voc_val/996.jpg",
+  "n_gt": 1,
+  "n_pred": 7,
+  "score_threshold": 0.05
+ }
+]

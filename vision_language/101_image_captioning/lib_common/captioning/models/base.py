@@ -12,7 +12,17 @@ class CaptionModel(nn.Module, ABC):
 
     Implementations expose configuration, transform and transform_config so the
     common dataset and checkpoint code do not need architecture-specific branches.
+    Refinement models declare their initialization and draft-data requirements.
     """
+
+    default_sampling_steps = 100
+    default_loss = "cross_entropy"
+    default_lm_name = "facebook/opt-125m"
+    default_train_lm = True
+    default_train_backbone = True
+    default_tokenizer = "word"
+    requires_initial_captions = False
+    requires_initial_checkpoint = False
 
     configuration: dict
     transform: Any
@@ -56,6 +66,18 @@ class CaptionModel(nn.Module, ABC):
         """
         raise NotImplementedError
 
+    def generate_batch(self, images: Tensor, image_ids=None) -> Tensor:
+        """Generate captions while accepting shared inference metadata.
+
+        Args:
+            images: Normalized image batch.
+            image_ids: Optional query IDs used by retrieval-aware subclasses.
+
+        Returns:
+            Generated caption token sequences.
+        """
+        return self.generate(images)
+
     def optimizer_groups(self, learning_rate: float, backbone_lr: float) -> list[dict]:
         """Provide the model's trainable parameter groups.
 
@@ -82,6 +104,14 @@ class CaptionModel(nn.Module, ABC):
                                "trainable": sum(
                                    (p.numel() for p in self.parameters() if p.requires_grad),
                                )}}
+
+    def initialize_from_checkpoint(self, checkpoint: dict) -> None:
+        """Initialize weights without restoring optimizer or training progress.
+
+        Args:
+            checkpoint: Compatible model checkpoint used as a weight initialization.
+        """
+        self.load_weights(checkpoint)
 
     def checkpoint_state(self) -> dict:
         """Return model weights needed for exact reconstruction.

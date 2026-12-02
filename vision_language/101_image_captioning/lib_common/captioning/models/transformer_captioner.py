@@ -1,6 +1,7 @@
 """Complete timm backbone + custom autoregressive Transformer captioning model."""
 
 from dataclasses import asdict
+from collections.abc import Callable
 
 import torch
 from torch import nn
@@ -19,7 +20,8 @@ class TransformerCaptioner(CaptionModel):
     def __init__(self, decoder: dict, backbone_name: str = DEFAULT_BACKBONE,
                  image_size: int = 384, train_backbone: bool = True,
                  pretrained: bool = True, backbone_kwargs: dict | None = None,
-                 backbone: nn.Module | None = None, token_ids: dict | None = None):
+                 backbone: nn.Module | None = None, token_ids: dict | None = None,
+                 decoder_factory: Callable | None = None):
         """Assemble reusable blocks without exposing their wiring to the trainer.
 
         Args:
@@ -31,6 +33,7 @@ class TransformerCaptioner(CaptionModel):
             backbone_kwargs: Additional timm constructor arguments.
             backbone: Optional injected backbone block with feature_dim and transform attributes.
             token_ids: Optional PAD/BOS/EOS IDs for a pretrained tokenizer.
+            decoder_factory: Optional derived decoder constructor with the same interface.
         """
         super().__init__()
         self.backbone_source = {"model": backbone_name, "pretrained": pretrained}
@@ -38,7 +41,8 @@ class TransformerCaptioner(CaptionModel):
             backbone_name, image_size, train_backbone, pretrained, backbone_kwargs
         )
         decoder = {**decoder, "visual_dim": self.backbone.feature_dim}
-        self.decoder = TransformerCaptionDecoder(DecoderConfig(**decoder), **(token_ids or {}))
+        factory = decoder_factory or TransformerCaptionDecoder
+        self.decoder = factory(DecoderConfig(**decoder), **(token_ids or {}))
         self.transform = self.backbone.transform
         self.transform_config = self.backbone.transform_config
         self.configuration = {"decoder": asdict(

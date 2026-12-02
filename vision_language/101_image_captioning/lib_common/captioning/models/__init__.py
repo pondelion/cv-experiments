@@ -1,10 +1,28 @@
 """Construction of complete image captioning models, not individual decoder blocks."""
 
 from .base import CaptionModel
+from .masked_diffusion_captioner import MaskedDiffusionCaptioner
+from .diffusion_captioner import DiffusionCaptioner
+from .refined_captioner import RefinedCaptioner
+from .coca_captioner import CoCaCaptioner
+from .query_captioner import QueryCaptioner
+from .visual_prompt_captioner import VisualPromptCaptioner
+from .retrieval_captioner import RetrievalCaptioner
 from .transformer_captioner import TransformerCaptioner
+from .visual_prefix_captioner import VisualPrefixCaptioner
+from .self_refining_captioner import SelfRefiningCaptioner
 
 
-MODEL_BUILDERS = {"A": TransformerCaptioner, "transformer_captioner": TransformerCaptioner}
+MODEL_BUILDERS = {"I": MaskedDiffusionCaptioner, "masked_diffusion_captioner": MaskedDiffusionCaptioner,
+                  "H": DiffusionCaptioner, "diffusion_captioner": DiffusionCaptioner,
+                  "G": RefinedCaptioner, "refined_captioner": RefinedCaptioner,
+                  "F": CoCaCaptioner, "coca_captioner": CoCaCaptioner,
+                  "A": TransformerCaptioner, "transformer_captioner": TransformerCaptioner,
+                  "B": VisualPrefixCaptioner, "visual_prefix_captioner": VisualPrefixCaptioner,
+                  "E": QueryCaptioner, "query_captioner": QueryCaptioner,
+                  "D": VisualPromptCaptioner, "visual_prompt_captioner": VisualPromptCaptioner,
+                  "D0": RetrievalCaptioner, "retrieval_captioner": RetrievalCaptioner,
+                  "C": SelfRefiningCaptioner, "self_refining_captioner": SelfRefiningCaptioner}
 
 
 def build_model(candidate: str, configuration: dict) -> CaptionModel:

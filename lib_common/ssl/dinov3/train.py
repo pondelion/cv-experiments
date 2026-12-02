@@ -22,6 +22,7 @@ import copy
 import json
 import math
 import time
+from datetime import datetime
 from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 
@@ -503,7 +504,8 @@ def train_dinov3(cfg: DINOv3Config, dataset: Dataset) -> Path:
         step += 1
         if step % cfg.log_every == 0 or step == 1:
             rec = {"step": step, "loss": float(loss.detach()), **parts, "lr": float(lr_s[step - 1]),
-                   "teacher_temp": float(temp_s[step - 1]), "elapsed_s": round(time.time() - t0, 1)}
+                   "teacher_temp": float(temp_s[step - 1]), "time": datetime.now().isoformat(timespec="seconds"),
+                   "elapsed_s": round(time.time() - t0, 1)}
             log.write(json.dumps(rec) + "\n"); log.flush()
             print(rec, flush=True)
         if step % cfg.save_every == 0 or step == end:  # 使う重みは学生の EMA(自己蒸留では先生そのもの)

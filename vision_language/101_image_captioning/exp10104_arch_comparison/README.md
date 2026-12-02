@@ -27,15 +27,15 @@
 | 順序 | 区分・ID | 方式・モデル | 実装・学習する部分 | 比較する内容 |
 |---|---|---|---|---|
 | 1 | ①・A | ViT + 自作 Transformer decoder | decoder・画像 cross-attention・学習・生成を自作 | 特定論文の再現ではない共通基準。COCO固定単語語彙と、CLIP凍結＋CLIP BPE全語彙を別条件で比較 |
-| 2 | ①・B | MM-SeR の軽量 captioner を参考にした小型 LM + projector | MLP projector・visual prefix・loss mask を自作し、標準 OPT-125M と接続 | A に対する接続構造と言語事前学習を含む差 |
-| 3 | ①・C | MM-SeR 系 multimodal self-refinement | B に SeR-Connector・複数層の画像特徴・修正学習を追加 | B に対する画像を再参照する修正の効果 |
-| 4 | ①・D0 | SmallCap 系 retrieval-augmented captioner | train-only retrieval・prompt 構築・縮小 cross-attention を自作。CLIP・GPT-2 は標準モデルを利用 | 検索なし条件との比較、D の共通基準 |
-| 5 | ①・D | ViPCap 系 visual prompt | D0 に分布パラメータを予測する MLP・Gaussian sampling・patch との照合・fusion を自作して追加 | 同じ検索結果・encoder・LM に対する ViP module の効果 |
-| 6 | ①・E | BLIP-2 を参考にした小型 query-based connector | learnable query・self/cross-attention・LM への projection を自作 | B の全 patch prefix に対する query による画像 token 圧縮・接続の差 |
-| 7 | ①・F | CoCa を参考にした captioning + contrastive learning | text-only / multimodal decoder・画像/text pooling・対照損失を自作 | 同一構造の caption loss のみと、caption + contrastive loss の比較 |
-| 8 | ①・G | RFI 系 visual token refinement | A の画像 encoder 内に token Reduction・Fusion・Insertion を自作して追加 | A に対する視覚 token 圧縮の精度・速度の差。独立 captioner ではなく追加モジュール比較 |
-| 9 | ①・H | DiffCapを参考にした連続拡散captioner | token embedding・画像条件付きdenoiser・timestep条件・拡散loss・samplingを自作 | Aと同じ画像encoderを用い、自己回帰生成と連続拡散生成の精度・生成step数を比較 |
-| 10 | ①・I | LaViDaを参考にした小型masked diffusion captioner | 双方向text attention・画像条件・mask schedule・masked-token loss・反復unmaskingを自作 | Hに対する連続／離散拡散の差と、Aに対する自己回帰／非自己回帰の差 |
+| 2 | ①・B | MM-SeR の軽量 captioner を参考にした小型 LM + projector | 実装済み・未学習。MLP projector・visual prefix・loss maskを自作し、標準OPT-125Mと接続 | A に対する接続構造と言語事前学習を含む差 |
+| 3 | ①・C | MM-SeR 系 multimodal self-refinement | 実装済み・未学習。BにSeR-Connector・複数層の画像特徴・修正学習を追加 | B に対する画像を再参照する修正の効果 |
+| 4 | ①・D0 | SmallCap 系 retrieval-augmented captioner | 実装済み・未学習。train-only retrieval・prompt 構築・縮小 cross-attention を自作。CLIP・GPT-2 は標準モデルを利用 | 検索なし条件との比較、D の共通基準 |
+| 5 | ①・D | ViPCap 系 visual prompt | 実装済み・未学習。D0 に分布パラメータを予測する MLP・Gaussian sampling・patch との照合・fusion を自作して追加 | 同じ検索結果・encoder・LM に対する ViP module の効果 |
+| 6 | ①・E | BLIP-2 を参考にした小型 query-based connector | 実装済み・未学習。learnable query・self/cross-attention・LM への projection を自作 | B の全 patch prefix に対する query による画像 token 圧縮・接続の差 |
+| 7 | ①・F | CoCa を参考にした captioning + contrastive learning | 実装済み・未学習。text-only / multimodal decoder・画像/text pooling・対照損失を自作 | 同一構造の caption loss のみと、caption + contrastive loss の比較 |
+| 8 | ①・G | RFI 系 visual token refinement | 実装済み・未学習。A の画像 encoder 内に token Reduction・Fusion・Insertion を自作して追加 | A に対する視覚 token 圧縮の精度・速度の差。独立 captioner ではなく追加モジュール比較 |
+| 9 | ①・H | DiffCapを参考にした連続拡散captioner | 実装済み・未学習。token embedding・画像条件付きdenoiser・timestep条件・拡散loss・samplingを自作 | Aと同じ画像encoderを用い、自己回帰生成と連続拡散生成の精度・生成step数を比較 |
+| 10 | ①・I | LaViDaを参考にした小型masked diffusion captioner | 実装済み・未学習。双方向text attention・画像条件・mask schedule・masked-token loss・反復unmaskingを自作 | Hに対する連続／離散拡散の差と、Aに対する自己回帰／非自己回帰の差 |
 | 11 | ②・R1 | Florence-2-base-ft | 公開 checkpoint で推論し、入力・出力変換と共通評価への接続を実装 | 追加学習なしの参照値。既存学習と重複判定を注記 |
 | 12 | ②・R2 | Qwen3.5-2B | 公開 checkpoint・processor で短文 caption を生成 | 汎用 VLM の追加学習なしの参照値 |
 | 13 | ③・R1-FT | Florence-2-base-ft + fine-tuning | R1 と同一 checkpoint から Karpathy train で追加学習 | R1 の追加学習前後の差 |
@@ -237,6 +237,321 @@ COCO・Flickr30kの公開後に撮影されたCC0写真。全ベンチマーク�
 <!-- CAPTION_RESULTS_END -->
 
 ## 付録
+
+<details>
+<summary>B: 小型LM＋visual prefixの実装</summary>
+
+画像patch特徴を4層MLP＋GELUでLMの入力embedding次元へ変換し、`[visual prefix, BOS, caption]`としてdecoder-only LMへ渡す。[参考論文のAppendix I.1](https://arxiv.org/html/2508.21451v2)は4層MLP、接続部のみの事前学習、その後の接続部＋LMのfine-tuningを記載する。本実装は構造を参考にしたCOCO用の派生実装であり、外部alignmentデータによる事前学習やCのself-refinementは含めない。
+
+| 部分 | 実装・設定 |
+|---|---|
+| 完成モデル | [VisualPrefixCaptioner](../lib_common/captioning/models/visual_prefix_captioner.py)。`--model B`または`--model visual_prefix_captioner` |
+| 画像encoder | 既存のtimm backbone blockを共用。初期候補はAと同じCLIP ViT-B/16・384入力。凍結／非凍結を選択可能 |
+| Projector | [MLPProjector](../lib_common/captioning/models/blocks/encoder/mlp_projector.py)。層数・中間幅を指定可能。既定は4層、GELU、LM入力幅と同じ中間幅 |
+| LM | `AutoModelForCausalLM`で指定名を構築。初期候補は`facebook/opt-125m`。LM更新／凍結・個別学習率を指定可能 |
+| Tokenizer | LMと同じ標準tokenizerを使用し、COCO語彙の頻度制限をしない。OPTのBOSとEOSが同じIDでも、captionの末尾EOSを学習・復元する |
+| Loss | 共通cross-entropy wrapperを使用。visual prefixとBOSを教師対象にせず、captionの次tokenとEOSを学習。paddingはtokenizerのPAD IDで除外 |
+| 生成 | 画像prefixとBOSだけから標準LMの`generate`を呼び、greedy・KV cacheで生成する。参照captionは渡さない |
+| 学習・保存 | Aと同じDataset／DataLoader・trainer・評価・checkpoint処理を使用。凍結済みの再構築可能な事前学習重みは保存を重複させず、random初期化や追加tokenの重みは保持する |
+
+初期値がランダムなprojectorと事前学習済みLMの接続を検証する構成。実際のOPT-125Mによる学習精度・速度・VRAMは未検証であり、Aの結果と同列の性能値はまだない。小さなrandom OPTによるCPUテストでは、prefixのloss除外、凍結LMを通したprojectorへの勾配、標準生成、共通epoch処理とcheckpoint復元を確認した。
+
+実行例（共通CLI）：
+
+```bash
+.venv/bin/python vision_language/101_image_captioning/exp10104_arch_comparison/run.py train \
+  --model B --name b_clip384_frozen_opt125m_trainable \
+  --backbone vit_base_patch16_clip_224.openai --freeze-backbone \
+  --lm-name facebook/opt-125m --train-lm --lm-lr 3e-5 \
+  --tokenizer hf --tokenizer-name facebook/opt-125m \
+  --image-size 384 --max-length 77 --projector-depth 4 --final-test
+```
+
+LMも固定する場合は`--freeze-lm`。その場合もprojectorは学習する。実行時のVRAM上限・batch・worker数は使用可能なリソースに合わせて明示する。学習の開始条件・段階数は着手時に決める。
+
+</details>
+
+<details>
+<summary>C: Multimodal self-refinementの実装</summary>
+
+[MM-SeRの§4・§5.1とFigure 5](https://arxiv.org/html/2508.21451)を参考に、Bと同じ画像encoder・LMを共有する2段階captionerを実装した。初期captionで示された対象を手掛かりに、多層の画像特徴をSeR-Connectorで結合して修正文を生成する。
+
+| 部分 | 実装・設定 |
+|---|---|
+| 完成モデル | [SelfRefiningCaptioner](../lib_common/captioning/models/self_refining_captioner.py)。`--model C`または`--model self_refining_captioner` |
+| 多層特徴 | 既存timm backbone blockの`forward_multilevel`を使用。1回のencoder実行から、B用の最終層特徴と修正用の中間層特徴を取得 |
+| SeR-Connector | [SeRConnector](../lib_common/captioning/models/blocks/encoder/ser_connector.py)。同じpatch位置の多層特徴をchannel方向に連結し、MLP・位置embedding・初期captionのLM embeddingと双方向self-attentionで結合。画像位置の出力をLM次元へ射影 |
+| 学習時の系列 | `[修正用visual prefix, pseudo-initial caption, BOS, 正解caption]`。画像・初期文・BOS・PADはloss対象から除外し、正解captionの次tokenとEOSだけを共通lossで学習 |
+| 推論時の系列 | Bのprojectorと共有LMで初期文を生成し、その初期文と多層特徴から修正文を生成。val/testの参照文や外部の正解初期文は入力しない。両生成passで標準LMのKV cacheを使用 |
+| Stage 2の初期値 | `--init-checkpoint`で互換なB checkpointのencoder・初期projector・LMを復元。optimizerとepochは引き継がない。学習再開はC checkpointへの`--resume`で区別 |
+| 更新範囲 | 初期projectorは固定。SeR-Connectorと、更新を指定したLM・画像encoderを学習。Bで適応したLMは凍結時もCのcheckpointに保持し、元のpretrained LMへの置換を防ぐ |
+
+本実装はViT-B用の派生構成。既定の画像層はzero-based `[5, 8, 11]`、connectorは幅768・2層・8 headsで、層番号・幅・深さ・head数を変更できる。原論文のViT-Lの層選択・モデル規模と同一条件とはしない。基本のLM・tokenizer・学習／評価基盤はBと共用する。
+
+**修正用の学習データ**はtrainの各caption annotationに対応する初期文をJSONで与える。原論文はGPT-4o-miniで物体・属性・関係に小さな変更を加える。teacherや規則による生成方法は`source`に記録し、規則で代用する場合は原条件との差分として扱う。モデル内で正解captionを自動的に初期文へ流用するfallbackは設けない。
+
+| JSONのfield | 内容・検証 |
+|---|---|
+| `schema_version` | `1` |
+| `split_set` | exp10101の共通set identity。モデルmetadataと同じ`name`・`manifest_sha256`・train/val/testの`image_ids_sha256`を記載 |
+| `source` | `method`必須。teacherを使う場合はモデル名・prompt条件など、初期文の生成元を記載 |
+| `pairs` | `annotation_id`、`image_id`、`initial_caption`を持つ配列。共通train全100,054 caption分を1対1で指定 |
+
+重複・不足・余分なannotation、異なる画像との対応、val/test画像の混入、空の初期文を拒否する。ペアファイルのSHA-256と生成元、B初期化checkpointのSHA-256はCのmetadataに保存する。val/test Datasetにはこのペアを渡さない。
+
+実行例（B checkpointとtrain用ペアを準備してから実行）：
+
+```bash
+.venv/bin/python vision_language/101_image_captioning/exp10104_arch_comparison/run.py train \
+  --model C --name c_clip384_opt125m_ser \
+  --backbone vit_base_patch16_clip_224.openai --freeze-backbone \
+  --lm-name facebook/opt-125m --train-lm --max-length 77 \
+  --feature-layers 5 8 11 --connector-dim 768 --connector-heads 8 --connector-layers 2 \
+  --init-checkpoint vision_language/101_image_captioning/exp10104_arch_comparison/runs/b_clip384_frozen_opt125m_trainable/best.pt \
+  --refinement-pairs vision_language/101_image_captioning/exp10104_arch_comparison/data/refinement_pairs.json \
+  --final-test
+```
+
+構成・データ検証・小さなrandom OPTによるCPUテストまで実装済み。Bの学習済みcheckpointと実際の修正用ペアを用いた学習・精度比較は未実施。参照文の単純な再入力や、captionを2回生成するだけの方式とは区別する。
+
+</details>
+
+<details>
+<summary>D0: SmallCap系retrieval-augmented captionerの実装</summary>
+
+[SmallCap（CVPR 2023）](https://openaccess.thecvf.com/content/CVPR2023/html/Ramos_SmallCap_Lightweight_Image_Captioning_Prompted_With_Retrieval_Augmentation_CVPR_2023_paper.html)・[著者実装](https://github.com/RitaRamo/smallcap)を参考に、検索・prompt・縮小cross-attentionを自作した。完成モデルは[RetrievalCaptioner](../lib_common/captioning/models/retrieval_captioner.py)。共通のDataset・Trainer・loss・評価処理を使用する。
+
+| 項目 | 設定・動作 |
+|---|---|
+| 標準モデル | `openai/clip-vit-base-patch32`と`gpt2`。両方を凍結し、追加cross-attentionとそのLayerNormだけを学習。モデル・tokenizerは標準ライブラリの既定cacheを使用 |
+| 視覚特徴 | 1回のCLIP画像encoder実行からCLS/patch特徴と検索用のprojected image embeddingを取得。入力384×384、CLIPの位置embeddingを補間 |
+| 検索 | 共通train 20,000画像・100,054 captionのみをCLIP text encoderで索引化。画像embeddingとcaption embeddingのcosine類似度で上位4 captionを検索。学習時は同一image IDの全captionを除外 |
+| Prompt | `Similar images show:`に検索captionを連結し、`This image shows `に続けて生成。各検索captionはGPT-2 tokenizerで最大25 token。`--retrieval-k 0`で検索なしの対照条件に切り替え |
+| Cross-attention | GPT-2各層に画像特徴へのattentionを追加。query/key/valueの内部幅を元のhidden幅の1/4に縮小。標準GPT-2のself-attention・MLPは変更せず凍結 |
+| 学習・生成 | native tokenizerの全語彙を使用。lossは正解captionの次tokenとEOSのみで計算し、検索prompt・PADは除外。生成は標準GPT-2のself-attention KV cacheを利用し、promptを除いたcaptionを返す |
+| 索引の検証 | 共通split identity・annotation ID・image ID・captionの完全一致、CLIP/tokenizerの一致を確認。学習時は選択したsplit setとの一致も確認し、checkpointには索引pathとSHA-256を保存 |
+| 保存容量 | 索引は複数runで共有し、checkpointへ複製しない。凍結したpretrained CLIP/GPT-2もcheckpointから省き、新設層だけを保存。512次元のFP16 caption特徴は約98 MiBで、caption・token ID等のmetadataは別途加算 |
+
+原著の検索用CLIP RN50x64を、captionerと共通のViT-B/32へ変更し、FAISSの代わりにPyTorchのcosine類似度とtop-kを使用する。原論文の完全再現ではなく、共通20k split・384入力・greedy生成を使う比較用派生実装。検索対象は画像ではなく**train captionのtext embedding**。CLIP/GPT-2の事前学習データとCOCOの重複は未確認であり、train限定索引による評価文の混入防止とは分けて扱う。実装と小さなrandom CLIP/GPT-2によるCPU検証まで完了し、実データ索引・学習・精度評価は未実施。
+
+実行例（repository rootから。索引は最初の1回だけ作成）：
+
+```bash
+.venv/bin/python vision_language/101_image_captioning/exp10104_arch_comparison/run.py build-retrieval-index \
+  --clip-name openai/clip-vit-base-patch32 --lm-name gpt2 \
+  --output vision_language/101_image_captioning/exp10104_arch_comparison/data/train_clip_b32_gpt2_index.pt
+
+.venv/bin/python vision_language/101_image_captioning/exp10104_arch_comparison/run.py train \
+  --model D0 --name d0_clip384_frozen_gpt2_frozen_retrieval4 \
+  --retrieval-index vision_language/101_image_captioning/exp10104_arch_comparison/data/train_clip_b32_gpt2_index.pt \
+  --retrieval-k 4 --cross-attention-reduction 4 --final-test
+```
+
+検索なし条件は別run名で`--retrieval-k 0`を指定する（索引指定不要）。共通の学習上限・early stopping・val/test評価間隔・VRAM上限はA〜Cと同じ。索引作成も共通のVRAM上限設定を適用する。
+
+</details>
+
+<details>
+<summary>D: ViPCap系visual promptの実装</summary>
+
+[ViPCap（AAAI 2025）、§3・式(1)〜(3)](https://arxiv.org/html/2412.19289v3)に基づく派生実装。[VisualPromptCaptioner](../lib_common/captioning/models/visual_prompt_captioner.py)がD0を継承し、追加処理を[VisualPrompt](../lib_common/captioning/models/blocks/encoder/visual_prompt.py)に分離した。学習・loss・生成・checkpoint・評価は共通処理を使用する。
+
+| 項目 | 実装・比較条件 |
+|---|---|
+| D0との共通条件 | 同じCLIP ViT-B/32・GPT-2・train索引・検索k=4・テキストprompt・入力384・共通splitを使用。1回の検索結果を、LMへのpromptとViPへの入力の両方で使用 |
+| テキスト特徴 | 検索した元captionを順位順に空白で連結し、同じCLIP checkpointの凍結text encoderでencode。native BOS/EOS込み77 tokenで切り詰める。個別captionの索引embeddingの平均では代用しない |
+| Gaussian sampling | 2つの2層GELU MLPから`μ = Hμ(text) + αω`、`σ = softplus(Hσ(text)) + 1e-6`を計算。`ω`は学習するゼロ初期化vector、α=5。`g = μ + σε`（εは標準正規乱数）をM=200個生成 |
+| Patch retrieval | 各画像patchと候補gのcosine類似度を計算し、最大の候補を1つ選択。選択された候補への勾配を保持し、分布MLPもcaption lossで学習 |
+| Fusion | 1 blockのself-attention・縮小cross-attention・feed-forwardを使用。画像patchをquery、選択したsemantic特徴をkey/valueとして融合し、`V′ = V + Z`をGPT-2へ渡す。CLS tokenはD0のまま保持 |
+| 学習対象 | ViPとD0と同じ新設cross-attention／LayerNorm。CLIP画像・text encoderとGPT-2の既存重みは凍結。検索prompt・PADはloss対象外で、正解captionとEOSを学習 |
+| 評価時の乱数 | 学習中は画像ごとに再sample。評価中はseed=42から生成した共通の正規乱数を固定し、batch分割や評価順序によるsamplingの差を除く。特徴の生成は生成tokenごとではなく画像ごとに1回 |
+| 保存 | D0の索引をそのまま共有。ViP・cross-attentionだけをcheckpointへ追加し、凍結pretrained text encoderも複製しない。標準モデルは既定cacheを使用 |
+
+**原条件との差分・未指定部分**：[著者リポジトリ](https://github.com/taewhankim/VIPCAP)はコード公開予定のため、公式実装と同一とはしない。論文のk=3・RN50x64検索に対し、D0との比較用にk=4・ViT-B/32検索を維持する。MLPの幅は画像特徴と同じ768、fusionは12 heads・内部cross-attention幅1/4・feed-forward幅3072・post-norm・dropout 0.1を採用。softplus、ωの初期値、captionの連結方法、CLSの扱い、固定評価乱数も本実装の選択。パラメータ数は実モデルから集計し、論文の14Mとは同一としない。
+
+実行例（D0と同じ索引を準備した後、repository rootから）：
+
+```bash
+.venv/bin/python vision_language/101_image_captioning/exp10104_arch_comparison/run.py train \
+  --model D --name d_vip_clip384_frozen_gpt2_frozen_retrieval4_m200 \
+  --retrieval-index vision_language/101_image_captioning/exp10104_arch_comparison/data/train_clip_b32_gpt2_index.pt \
+  --retrieval-k 4 --vip-samples 200 --vip-alpha 5 --vip-heads 12 \
+  --cross-attention-reduction 4 --final-test
+```
+
+実装と小さなrandom CLIP/GPT-2によるCPU検証まで完了。実データの索引作成・学習・精度比較は未実施。
+
+</details>
+
+<details>
+<summary>E: 小型query-based connectorの実装</summary>
+
+[BLIP-2（ICML 2023）](https://arxiv.org/abs/2301.12597)・[著者のOPT接続実装](https://github.com/salesforce/LAVIS/blob/main/lavis/models/blip2_models/blip2_opt.py)を参考に、画像を固定数のlearnable queryで要約する[QueryConnector](../lib_common/captioning/models/blocks/encoder/query_connector.py)を自作した。完成モデルは[QueryCaptioner](../lib_common/captioning/models/query_captioner.py)。BのMLP接続をquery接続に置き換え、共通の学習・loss・生成・checkpoint・評価処理を使う。
+
+| 項目 | 実装・比較条件 |
+|---|---|
+| 画像encoder・LM | Bと同じtimm ViT・標準OPT-125M・native tokenizer。画像encoder／LMの凍結・非凍結を選択でき、比較時にはBと同じ設定を使用 |
+| Query connector | ランダム初期化した32 queries・幅256・4層・8 heads。各層でquery間の双方向self-attention、全画像patchへのcross-attention、幅1024のfeed-forwardを実行。pre-norm、GELU、dropout 0.1 |
+| 画像入力 | encoder出力をLayerNorm・Linearでqueryの幅へ射影。位置情報は画像encoderが埋め込んだ特徴を使用し、captionはconnectorへ入力しない |
+| LM接続 | query出力をLinearでLM embedding次元に射影し、`[32 visual queries, BOS, caption]`として処理。画像patch数が変わってもLMへ渡す画像token数は固定 |
+| Loss・生成 | Bと同じ次token予測。query位置・BOS・PADを教師対象から除外し、captionとEOSを学習。生成はLMの標準KV cacheを使用し、参照文を入力しない |
+| 保存・比較 | query・connector・LM射影はcheckpointに保存。凍結pretrained部分の省略方針はBと共通。Q・幅・層数・更新範囲とparameter数をmetadataに記録 |
+
+**原BLIP-2との差分**：原著のBERT初期化Q-Former、text branch、ITC/ITM等の第1段階事前学習、外部画像・文章による第2段階事前学習は使用しない。本実装はCOCO captionのNTPのみで学習する小型派生構成で、cross-attentionを全4層へ置く。原BLIP-2の再現精度や公開checkpointの性能とは区別する。Bとの差にはquery圧縮だけでなくconnectorのattention構造とparameter数も含まれる。
+
+実行例（repository rootから。Bと同じbackbone・入力・LM・凍結条件で比較）：
+
+```bash
+.venv/bin/python vision_language/101_image_captioning/exp10104_arch_comparison/run.py train \
+  --model E --name e_clip384_frozen_opt125m_trainable_query32 \
+  --backbone vit_base_patch16_clip_224.openai --freeze-backbone \
+  --lm-name facebook/opt-125m --train-lm --max-length 77 \
+  --num-queries 32 --query-dim 256 --query-heads 8 --query-layers 4 \
+  --final-test
+```
+
+実装と小さなrandom OPTによるCPU検証まで完了。実データの学習・精度比較・速度比較は未実施で、固定長prefixだけを根拠に高速化したとは判断しない。CLIP・LMの事前学習とCOCOの重複は未確認。
+
+</details>
+
+<details>
+<summary>F: CoCa系captioning＋contrastive learningの実装</summary>
+
+[CoCa、§3.2・§4.3](https://arxiv.org/html/2205.01917v2)を参考に、[CoCaCaptioner](../lib_common/captioning/models/coca_captioner.py)・[CoCaDecoder](../lib_common/captioning/models/blocks/decoder/coca.py)・[CoCaLoss](../lib_common/captioning/losses/coca.py)を実装した。captionのみ／対照損失併用の条件は**同じモデル**で損失の重みだけを変更する。
+
+| 項目 | 設定・動作 |
+|---|---|
+| 共通条件 | Aと同じtimm画像encoder・384入力・共通split・学習語彙・実効batch 32。caption decoder、pooler、対照学習用projectionはランダム初期化し、学習済みLMは使用しない |
+| Decoder | 既定は幅256・4 heads・text-only 2層＋multimodal 2層。`--layers`は合計層数、`--unimodal-layers`は前段の層数。前段には画像cross-attentionを置かず、後段だけが画像を参照 |
+| 画像pooling | learned queryによるcaption用pooler（32 queries）の後に対照学習用pooler（1 query）を置くcascade構成。生成では画像encoder・画像poolingを画像ごとに1回実行 |
+| Text pooling | full caption末尾に学習するCLSを追加し、前段decoderのCLS出力をglobal text特徴に使用。PADをattentionから除外。causal maskによりcaption予測位置は未来のtoken・末尾CLSを参照できない |
+| Caption loss | 後段decoderから次tokenとEOSを予測し、PADを除くtoken平均cross-entropyを計算。前段text計算を対照損失と共有する |
+| Contrastive loss | image/text特徴を256次元へ射影してL2正規化。画像→text・text→画像の対称softmax loss。温度は0.07で初期化して学習し、logit scaleの上限は100 |
+| COCOの複数参照文 | 同一image IDの全組を正例とし、その正例に一様なtarget分布を置くmulti-positive loss。別captionの同一画像を負例にしない。全image IDが異なる場合は通常の対角正例のCLIP lossと一致 |
+| Lossの切替 | contrastive lossは画像→textとtext→画像のCEの平均として定義。既定の`--loss coca`は`2 × caption CE + 1 × contrastive loss`。比較条件では`contrastive_weight=0`とし、caption側の係数2は固定。モデル構造・入力・更新範囲は変えない |
+| Batch・保存 | 対照損失は同時に処理する32組の中で計算し、batchをmicrobatchへ分割しない。分割指定はエラーにする。異なる画像が最低2枚必要。captionのみなら通常のtoken重み付き勾配蓄積が可能。温度・pooler・対照headも共通checkpointで保存・復元 |
+
+**原論文との差分**：web-scale・全体スクラッチ事前学習を、事前学習済み画像encoderとCOCO 20kでの小型decoder学習へ変更。原著のcaption用256 queriesは32、global batch 65,536は単一processの32組とする。同一画像の複数captionに対するmulti-positive化と、2方向の対照lossの平均（原著式(2)は和）も本実装の定義として区別する。分散all-gatherやqueueは使用しない。自作decoderの生成はAと同じprefix再計算方式で、KV cacheは未実装。事前学習の重複に関する注記は画像encoderの設定に従う。
+
+実行例（repository rootから。同じ構成・seed・更新範囲で2条件を比較）：
+
+```bash
+.venv/bin/python vision_language/101_image_captioning/exp10104_arch_comparison/run.py train \
+  --model F --name f_clip384_frozen_caption_only \
+  --backbone vit_base_patch16_clip_224.openai --freeze-backbone --batch-size 32 \
+  --layers 4 --unimodal-layers 2 --caption-queries 32 \
+  --loss coca --loss-options '{"caption_weight":2,"contrastive_weight":0}' --final-test
+
+.venv/bin/python vision_language/101_image_captioning/exp10104_arch_comparison/run.py train \
+  --model F --name f_clip384_frozen_caption_contrastive \
+  --backbone vit_base_patch16_clip_224.openai --freeze-backbone --batch-size 32 \
+  --layers 4 --unimodal-layers 2 --caption-queries 32 \
+  --loss coca --loss-options '{"caption_weight":2,"contrastive_weight":1}' --final-test
+```
+
+実装と小さなrandomモデルによるCPU検証まで完了。実データの学習・精度比較・GPU上の容量と速度の計測は未実施。
+
+</details>
+
+<details>
+<summary>G: RFI系visual token refinementの実装</summary>
+
+[RFI（Neural Networks 2025）](https://doi.org/10.1016/j.neunet.2025.107759)の公開要旨・導入で確認したReduction・Fusion・Insertionを参考にした派生実装。[RefinedCaptioner](../lib_common/captioning/models/refined_captioner.py)はAと同じdecoderを使用し、[RefinedViTBackbone](../lib_common/captioning/models/blocks/backbone/refined_vit.py)でViTの途中のtoken列を短くする。処理本体は[TokenRefinement](../lib_common/captioning/models/blocks/encoder/token_refinement.py)に分離した。
+
+| 項目 | 実装・設定 |
+|---|---|
+| 挿入位置 | 12 blockのViTでは、zero-based block `[2, 5, 8]`の直後にrefinement。後続のblockが短いtoken列を処理する。encoder末尾だけの間引きではない |
+| Reduction | 各候補のLayerNorm特徴と全候補の平均特徴を2層GELU MLP（hidden 128）へ入力し、scalar重要度を推定。上位`ceil(N × 0.7)`個を選び、元の列順序で保持 |
+| Fusion | 破棄する全tokenを、その重要度のsoftmaxで重み付けして1つのfusion tokenへ集約。この経路を通してcaption lossの勾配が重要度推定器にも届く |
+| Insertion | 各境界でlearnable tokenを1個追加。現在のstageでは新しいtokenを他tokenのkeyとして見えなくし、新しいtoken自身は全tokenを参照可能とする。次の境界からは他tokenも参照できる |
+| 保護するtoken | timmのCLS/register tokenと過去stageのinsertion tokenはReduction対象外。fusion tokenは次stageでは候補として再評価。画像の位置embeddingはtimmの標準処理を使用 |
+| token数 | 384入力・patch16・CLS 1個では、各stageの全列長は`577 → 407 → 288 → 205`。最終decoder入力はCLSを除いた204 token。保持率0.7は各stageの候補に対する値で、fusion/insertion分も含む最終比率とは異なる |
+| 更新範囲 | refinementとcaption decoderは常に学習。元のViTは`--freeze-backbone`／`--train-backbone`で選択。凍結時も後続blockのautogradを保ち、refinementへの勾配を遮断しない |
+| 共通処理・保存 | Aと同じDataset・loss・Trainer・生成・評価を使用。凍結pretrained ViTだけをcheckpointから省き、学習したscorer・insertion tokenは保持。入力解像度、decoder、splitは比較するAとそろえる |
+
+**原論文との差分**：本文の具体的な式・設定を取得できなかったため、原著の完全再現とはしない。特にknowledge injectionに用いる重要度推定器の弱教師あり事前学習は省略し、random初期化からcaption lossのfusion経路で学習する。MLP構成、保持率、挿入位置、融合の正規化、過去insertionの保護とfusionの再評価も本実装の選択。学習・推論とも同じhard rankingを使用し、選択操作自体の勾配は計算しない。scorerはFusionの重みを通して学習する。
+
+実行例（repository rootから）：
+
+```bash
+.venv/bin/python vision_language/101_image_captioning/exp10104_arch_comparison/run.py train \
+  --model G --name g_clip384_frozen_rfi_keep070 \
+  --backbone vit_base_patch16_clip_224.openai --freeze-backbone \
+  --rfi-stages 2 5 8 --rfi-keep-ratio 0.7 --rfi-scorer-dim 128 \
+  --final-test
+```
+
+対応対象はnative timm ViTと標準attention maskを受け取るblockに限定する。`--disable-rfi`はtimmの元のforwardへ戻す検証用設定で、同一重みのAとの一致をCPUテストで確認している。実装と小さなrandom ViTによるCPU検証まで完了し、実データの学習・精度比較・GPU時間／VRAM計測は未実施。token数の削減だけを根拠に速度改善したとは判断しない。
+
+</details>
+
+<details>
+<summary>H: DiffCap系continuous diffusion captionerの実装</summary>
+
+[DiffCapの§4〜§5](https://arxiv.org/html/2305.12144v1)・[著者実装](https://github.com/arealgoodname/DiffCap)を参考にした連続拡散の派生実装。[DiffusionCaptioner](../lib_common/captioning/models/diffusion_captioner.py)、[双方向denoiser](../lib_common/captioning/models/blocks/decoder/continuous_diffusion.py)、[Gaussian scheduleとsampling](../lib_common/captioning/models/blocks/diffusion/gaussian.py)、[ContinuousDiffusionLoss](../lib_common/captioning/losses/continuous_diffusion.py)を分離し、学習・checkpoint・評価は共通基盤を使用する。
+
+| 項目 | 実装・設定 |
+|---|---|
+| 構成 | Aと同じ画像encoder・入力384・固定単語語彙。patch特徴の平均をMLPでglobal prefixへ射影し、noisy textと連結。幅256・4層・4 headsの双方向Transformerとsinusoidal timestep＋MLPを自作。学習済みLMは使わない |
+| 学習系列 | BOS/EOS込み40 tokenへ固定長padding。画像条件にはnoiseを加えず、text embeddingに`xt = sqrt(ᾱt) x0 + sqrt(1−ᾱt) ε`でGaussian noiseを加える。tは各captionで一様sampling。BOSだけは既知として固定 |
+| Denoising | 全text位置のx0 embeddingを同時予測。正解の長さ・EOS位置・PAD maskをattentionへ渡さない。embeddingとLM headの重みを共有し、最終logitsのargmaxで離散tokenへ戻す |
+| Loss | x0予測MSE＋denoised token CE＋clean embedding復元CE（既定の係数は各1）。MSEのtarget embeddingはstop-gradient。各captionの有効位置で平均してからbatch平均し、microbatch蓄積に対応 |
+| 特殊token | 既知BOSはloss対象外。EOSと固定長末尾のPADは学習し、PAD embeddingも更新する。DiffCapに倣って既定ではUNK targetをloss対象外とするが、生成logitsからUNKを禁止する処理は入れない |
+| Sampling | cosine T=2,000を既定とし、DDIM eta=0・100回のdenoisingを初期設定とする。`--diffusion-sampler ddpm --sampling-steps 2000`で隣接stepのfixed-small DDPMにも対応。step数はvalで調整し、testで選ばない |
+| 評価の再現性 | `sampling_seed + image_id`に対応するprivate RNGを使用。共通評価器がIDを渡すため、batch順序・分割でsampling seedが変わらない。IDなしの直接generateはbatch内indexを使用。モデルのglobal RNGは変更しない |
+| 生成文の長さ | 画像のみから固定長latentを生成し、最初に予測したEOS以降をPADへ置換。参照文の長さを使わず、EOSの強制追加・反復語の削除・候補のGTによる選別は行わない |
+| 計算・保存 | 画像encoderとglobal prefix射影は生成時に画像ごとに1回だけ実行。denoiserはsampling回数分実行する。全位置の反復更新であり、自己回帰decoderのKV cacheは使わない。scheduleは設定から復元しcheckpointへ複製しない |
+
+**原条件との差分**：原著のBPE語彙・CLIP global特徴／BERT規模の設定を、A共通の固定単語語彙・mean patch prefix・小型random denoiser・20k trainへ変更する。clean embedding復元CEとMSE targetのstop-gradient、BOS固定、EOSを必ず保持する共通tokenizer、DDIMの省step samplingも本実装の設定として区別する。原著の変分目的全体を完全再現したものとはしない。PADを除外するAのNTP lossとは教師対象・生成方式も異なる。
+
+実行例（repository rootから。sampling条件は暫定設定で、実測による選定は未実施）：
+
+```bash
+.venv/bin/python vision_language/101_image_captioning/exp10104_arch_comparison/run.py train \
+  --model H --name h_clip384_frozen_continuous_diffusion_ddim100 \
+  --backbone vit_base_patch16_clip_224.openai --freeze-backbone \
+  --dim 256 --layers 4 --heads 4 --max-length 40 \
+  --diffusion-steps 2000 --diffusion-sampler ddim --sampling-steps 100 --sampling-seed 42 \
+  --loss continuous_diffusion --final-test
+```
+
+実装と小さなrandomモデルによるCPU検証まで完了。実データの学習・精度／多様性・生成速度の比較は未実施。複数captionの生成やvalでのsampling条件選定も未実施で、非自己回帰であることだけを根拠に高速とは判断しない。
+
+</details>
+
+<details>
+<summary>I: LaViDa系masked diffusion captionerの実装</summary>
+
+[LaViDaの§3・Appendix A](https://arxiv.org/html/2505.16839v1)を参考にした小型派生実装。[MaskedDiffusionCaptioner](../lib_common/captioning/models/masked_diffusion_captioner.py)、[discrete denoiser](../lib_common/captioning/models/blocks/decoder/masked_diffusion.py)、[mask schedule](../lib_common/captioning/models/blocks/diffusion/masking.py)、[MaskedDiffusionLoss](../lib_common/captioning/losses/masked_diffusion.py)を実装した。画像条件・embedding・双方向TransformerはHと[共通化](../lib_common/captioning/models/blocks/decoder/image_conditioned.py)し、学習・生成・checkpoint・評価も共通基盤を使う。
+
+| 項目 | 実装・設定 |
+|---|---|
+| 構成 | A/Hと同じtimm画像encoder・入力384・固定単語語彙。Hと同じmean patch global prefix、幅256・4層・4 headsのrandom denoiser。連続Gaussian noiseやtimestep embeddingは使用せず、discrete MASKからnative tokenを復元 |
+| MASK表現 | tokenizerを変更せず、内部ID Vと専用learnable MASK vectorを追加。出力headは元のV語彙だけを予測するため、MASKがcaptionに残る出力classは存在しない |
+| Complementary masking | 各captionでtを`[0.01, 0.99]`からsamplingし、各回答位置を確率tでmask。2つ目のviewではmaskを反転し、BOS以外の全位置をどちらか片方で必ず教師対象にする。画像encoderとprefix射影は元caption当たり1回だけ実行 |
+| Loss | mask位置だけのCEを、そのviewのmask確率p（tまたは1−t）で割る。viewごとに回答長L−1で正規化し、2 views・元captionの順に平均。maskされたtoken数で割ってからさらに1/pを掛ける処理はしない |
+| EOS・PAD | BOSは既知として固定し、loss対象外。EOSと末尾PADも他の回答tokenと同じくmask・学習する。正解の長さ・EOS位置・PAD maskは推論へ渡さない。Hと異なり、既定のmasked lossはUNKも教師対象とする |
+| Prefix-DLM mask | 画像prefixは回答tokenのkeyを参照できず、回答側は画像と回答全体を参照できる。双方向の回答contextを保つ。prefix KV cacheは未実装で、Transformer内のprefix計算も各passで行う |
+| 反復生成 | BOS＋39 MASKから開始し、残るmask数を`αt / (1+(α−1)t)`（α=1/3）で減らす。各passで未確定位置の予測確率が高いものから確定し、確定済みtokenは変更しない。最終EOS以降をPADへ置換 |
+| NFE | 初期設定は16 passes。残りmask数を逐次clampし、各passで最低1位置が確定する整数scheduleにする。pass数は1〜L−1で指定し、最終pass後にMASKを残さない |
+| 再現性・共通処理 | 生成はgreedyで乱数を使わず、batch順序・分割に依存しない。画像encoder・画像prefix射影は生成画像当たり1回。全hyperparameterと整数mask scheduleをmetadataへ保存 |
+
+**原LaViDaとの差分**：SigLIPの5 views／980視覚token、大規模事前学習済みLLaDA/Dream、外部alignment・instruction tuningは使用しない。A/H共通の単一画像・global prefix・小型randomモデルをCOCO 20kで学習する。tの端点除外、greedy confidenceによる確定、原著の整数schedule最適化を逐次clampへ置き換える点も本実装の選択。原論文の精度・速度・text-infilling性能を引き継ぐとはしない。
+
+実行例（repository rootから。sampling条件はvalによる選定前の初期設定）：
+
+```bash
+.venv/bin/python vision_language/101_image_captioning/exp10104_arch_comparison/run.py train \
+  --model I --name i_clip384_frozen_masked_diffusion16_shift0333 \
+  --backbone vit_base_patch16_clip_224.openai --freeze-backbone \
+  --dim 256 --layers 4 --heads 4 --max-length 40 \
+  --sampling-steps 16 --mask-schedule-shift 0.3333333333333333 --minimum-mask-rate 0.01 \
+  --loss masked_diffusion --final-test
+```
+
+実装と小さなrandomモデルによるCPU検証まで完了。実データの学習・精度・sampling step数ごとの速度比較は未実施。Hとの比較では、連続／離散の違いに加え、timestep入力・loss・Prefix-DLM maskの差も含まれることを明示する。
+
+</details>
 
 <details>
 <summary>A: backbone比較条件</summary>

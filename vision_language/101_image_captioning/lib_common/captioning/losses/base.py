@@ -17,6 +17,9 @@ class CaptionLoss(nn.Module, ABC):
     Objectives requiring interactions across examples must use a full microbatch.
     """
 
+    padding_option = None
+    requires_full_batch = False
+
     @abstractmethod
     def normalizer(self, batch: Mapping[str, Any]) -> int:
         """Count averaging units using CPU batch metadata without CUDA synchronization.

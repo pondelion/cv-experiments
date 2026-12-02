@@ -32,7 +32,7 @@ def stage_config(stage: int, name: str, e: int, batch: int) -> dict:
         stage: 1(事前学習)・2(Gram anchoring。段階 1 の状態の続き)・3(大きい解像度に慣らす。段階 2 の先生から)。
         name: 学習の名前(段階ごとの保存先は {name}_stage{k})。
         e: 1 エポックの回数。
-        batch: 段階 1・2 の batch size(段階 3 はその半分)。
+        batch: 段階 1・2 の batch size(段階 3 は 2 に固定)。
 
     Returns:
         DINOv3Config の上書き。
@@ -54,7 +54,7 @@ def stage_config(stage: int, name: str, e: int, batch: int) -> dict:
             gram_loss_weight_schedule={"start": 0, "peak": 0, "end": 2.0, "warmup_epochs": 1000, "cosine_epochs": 1},
             gram_it_load_ema_teacher=1000 * e, gram_update_frequency=10 * e, gram_it_first_update=1010 * e, gram_max_updates=3)
     return base | gram | dict(
-        epochs=30, batch_size=batch // 2,  # 公式も段階 3 は GPU あたり 16 → 8
+        epochs=30, batch_size=2,  # 公式は GPU あたり 8。768 画素では 4 以上が 15 GB に収まらない
         resume_from_teacher=run(2) + "/teacher.pt", gram_ckpt=run(2) + "/teacher_backbone.pt",
         schedules={"lr": {"start": 0, "peak": 0, "end": LR_VITL / 4, "warmup_epochs": 0, "cosine_epochs": 10},
                    "weight_decay": const(0.04), "momentum": const(0.999), "teacher_temp": const(0.07)},

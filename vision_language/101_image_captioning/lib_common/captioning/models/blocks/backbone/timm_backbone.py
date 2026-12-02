@@ -72,3 +72,28 @@ class TimmBackbone(nn.Module):
         if features.ndim == 2:
             return features[:, None]
         raise ValueError("Backbone must return B,C, B,N,C, B,C,H,W or B,H,W,C features")
+
+    def forward_multilevel(self, images: torch.Tensor, layers: list[int]) -> tuple:
+        """Extract final and intermediate ViT patch features in one encoder pass.
+
+        Args:
+            images: Normalized images B,3,H,W.
+            layers: Sorted, unique, zero-based transformer block indices.
+
+        Returns:
+            Final normalized patch tokens and unnormalized intermediate patch tokens.
+
+        Raises:
+            ValueError: The model or requested layers cannot provide ViT intermediates.
+        """
+        if (not hasattr(self.encoder, "blocks") or not hasattr(self.encoder, "forward_intermediates")
+                or not layers or layers != sorted(set(layers))
+                or min(layers) < 0 or max(layers) >= len(self.encoder.blocks)):
+            raise ValueError("Multi-level features require valid ViT block indices")
+        with torch.set_grad_enabled(torch.is_grad_enabled() and not self.is_frozen):
+            final, intermediate = self.encoder.forward_intermediates(
+                images, indices=layers, norm=False, output_fmt="NLC",
+            )
+        if final.ndim != 3 or any(level.ndim != 3 for level in intermediate):
+            raise ValueError("Multi-level captioning requires ViT token features")
+        return final[:, self.prefix_tokens:], intermediate

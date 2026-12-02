@@ -18,7 +18,7 @@ from vision_language.lib_common.runtime import (
 from .. import ROOT
 from ..data.io import portable, save_json, sha256
 from ..data.dataset import CaptionDataset, collate_captions, load_coco_caption_split
-from ..data.tokenizer import Vocabulary, ClipTokenizer, tokenizer_from_metadata
+from ..data.tokenizer import Vocabulary, PretrainedTokenizer, tokenizer_from_metadata
 from ..data.splits import load_split_set, provenance
 from ..models import build_model, model_config_from_metadata
 from ..models.base import CaptionModel
@@ -29,7 +29,7 @@ from .checkpoint import read_checkpoint, cleanup_completed_run
 
 @torch.no_grad()
 def predict(model: CaptionModel, dataset: CaptionDataset,
-            vocabulary: Vocabulary | ClipTokenizer, batch_size: int,
+            vocabulary: Vocabulary | PretrainedTokenizer, batch_size: int,
             workers: int = 0) -> list[dict]:
     """Generate one caption per image using a standard PyTorch DataLoader.
 
@@ -59,7 +59,7 @@ def predict(model: CaptionModel, dataset: CaptionDataset,
         for batch in loader:
             images = batch["images"].to(device, non_blocking=True)
             with precision_context(device):
-                tokens = model.generate(images).cpu().tolist()
+                tokens = model.generate_batch(images, batch["image_ids"]).cpu().tolist()
             predictions.extend(
                 {"image_id": image_id, "caption": vocabulary.decode(caption)}
                 for image_id, caption in zip(batch["image_ids"], tokens)

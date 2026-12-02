@@ -19,7 +19,7 @@ backbone は ViT(timm の、全部の層が同じ解像度のもの)。動画の
 | 6 | ImageNet の学習済みから COCO(2k)で追加 | ImageNet の学習済み | COCO(2k) | DINOv3(自己教師あり) | ImageNet-1K の重みから、COCO の画像で DINOv3 の学習を続ける。生成画像の代わりに、下流と同じ領域の実画像を使ったときとの比較 |
 | 7 | DINOv3 の学習済みから COCO(2k)で追加 | DINOv3 の学習済み | COCO(2k) | DINOv3(自己教師あり) | DINOv3 の ViT の重みから、COCO の画像で DINOv3 の学習を続ける(同上) |
 | 8 | DINOv3 の学習済みから COCO(全部)で追加 | DINOv3 の学習済み | COCO(全部) | DINOv3(自己教師あり) | DINOv3 の ViT の重みから、COCO の train2017 の全部の画像(約 11.8 万枚。正解は使わない)で DINOv3 の学習を続ける。正解があるのは一部(下流の 2k 枚)だけで、大半の画像には正解がない、という実際によくある状況を想定した条件 |
-| 9 | DINOv3 の学習済みから生成画像でセグメンテーションを事前学習 | DINOv3 の学習済み | 生成画像 | セグメンテーション(自己教師ありではない) | DINOv3 の ViT の重みから、生成画像とその正解のマスク(exp002xx の生成の手順で作ったもの)で、下流と同じ画像セグメンテーションモデルを学習し、その重みから COCO で下流の学習をする |
+| 9 | DINOv3 の学習済みから生成画像でセグメンテーションを事前学習 | DINOv3 の学習済み | 生成画像 | セグメンテーション(自己教師ありではない) | DINOv3 の ViT の重みから、生成画像とその正解のマスク(exp002xx の生成の手順で作ったもの)で、下流と同じ画像セグメンテーションモデルを学習し、その重みから COCO で下流の学習をする。画像は条件 3〜5 と同じ `voc20_v1` の 23,000 枚(VOC の 20 クラス、物体 61,992 個。`make_synthetic_set.py`)。構成は下流と同じ GTR 系(入力 512)で、時間を自己教師ありの条件 1 つ分(約 5.7 時間)に合わせて 17 エポック。最良の重みは毎エポックの voc_val(500 枚)の mask AP で選ぶ。下流には backbone の重みだけを渡す(ほかの条件とそろえる)。backbone の事前学習が目的なので、クラスは生成画像の正解のままの 20 クラスにした(8 クラスで比べる exp00202 の合成データの学習とは別の、この exp 専用の学習) |
 
 COCO(2k)は、下流のセグメンテーションの学習に使う `coco_train_cls8_2k` の 2,000 枚だけに絞る(正解は使わない)。下流の学習で見る
 画像と同じ画像だけを使い、COCO のほかの画像を足して有利にならないようにするため。COCO(全部)は train2017 の全部の画像で、評価に使う
@@ -105,10 +105,15 @@ DINOv3 の公式の自己教師ありの学習(facebookresearch/dinov3、`vitl_i
 - 置き場所: `results/ssl_vis/`(条件ごとの JPEG と、並べた図)。ImageNet の学習済みの作りは CLS のトークンを持たない(register 1 を
   平均で集約)ので、注意のヒートマップは register のトークンからの注意で描く
 
-### 可視化の結果: 事前学習をしない条件(1・2)
+### 可視化の結果: 条件 1〜8
 
-列は左から、元の画像(赤い枠は類似度の起点にした物体)、条件 1 の DINOv3 の学習済み、条件 1 の ImageNet の学習済み、条件 2 のスクラッチ
-(ランダムな初期値)。行は test の役のセット(`coco_val_test_cls8`)から選んだ 7 枚(person・bicycle・car・cat・dog・chair・tv。bottle は、
+列は左から、元の画像(赤い枠は類似度の起点にした物体)、条件 1 の DINOv3 の学習済み(`DINOv3 (LVD-1689M)`)、条件 1 の ImageNet の
+学習済み(`Supervised (ImageNet-1K)`)、条件 2 のスクラッチ(`Scratch (no data)`。ランダムな初期値)、条件 3 の生成画像だけで一から
+(`DINOv3 (Synthetic)`)、条件 4 の ImageNet の学習済みから追加(`Supervised (ImageNet-1K) -> DINOv3 (Synthetic)`)、条件 5 の
+DINOv3 の学習済みから追加(`DINOv3 (LVD-1689M -> Synthetic)`)、条件 6 の ImageNet の学習済みから COCO(2k)で追加
+(`Supervised (ImageNet-1K) -> DINOv3 (COCO 2k)`)、条件 7 の DINOv3 の学習済みから COCO(2k)で追加(`DINOv3 (LVD-1689M -> COCO 2k)`)、
+条件 8 の DINOv3 の学習済みから COCO(全部)で追加(`DINOv3 (LVD-1689M -> COCO all)`)。列の名前は「学習の手法 (学習に使ったデータ)」で、
+追加で学習した条件は、学習した順に ` -> ` でつなぐ。条件 3〜8 は 3 段階の自己教師ありの学習の後(段階 3 の最後)の先生の重み。行は test の役のセット(`coco_val_test_cls8`)から選んだ 7 枚(person・bicycle・car・cat・dog・chair・tv。bottle は、
 物体が画像の 15〜50% を占める画像がなかった)。作り方は `visualize_features.py`、選んだ画像は `results/ssl_vis/samples.json`。
 
 パッチの特徴の主成分の色:

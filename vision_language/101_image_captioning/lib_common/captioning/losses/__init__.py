@@ -3,10 +3,13 @@
 import inspect
 
 from .base import CaptionLoss
+from .masked_diffusion import MaskedDiffusionLoss
+from .continuous_diffusion import ContinuousDiffusionLoss
+from .coca import CoCaLoss
 from .cross_entropy import CaptionCrossEntropy
 
 
-LOSS_BUILDERS = {"cross_entropy": CaptionCrossEntropy}
+LOSS_BUILDERS = {"masked_diffusion": MaskedDiffusionLoss, "continuous_diffusion": ContinuousDiffusionLoss, "cross_entropy": CaptionCrossEntropy, "coca": CoCaLoss}
 DEFAULT_LOSS = {"name": "cross_entropy", "kwargs": {"ignore_index": 0, "label_smoothing": 0.0}}
 
 

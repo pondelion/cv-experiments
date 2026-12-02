@@ -143,7 +143,56 @@ def arguments() -> argparse.Namespace:
         action='store_false',
     )
     parser.set_defaults(pretrained_backbone=True)
-    parser.add_argument("--loss", choices=tuple(LOSS_BUILDERS), default="cross_entropy")
+    parser.add_argument("--lm-name", default=None)
+    parser.add_argument("--lm-lr", type=float, default=3e-5)
+    lm_policy = parser.add_mutually_exclusive_group()
+    lm_policy.add_argument("--train-lm", dest="train_lm", action="store_true")
+    lm_policy.add_argument("--freeze-lm", dest="train_lm", action="store_false")
+    parser.set_defaults(train_lm=None)
+    parser.add_argument("--no-pretrained-lm", dest="pretrained_lm", action="store_false")
+    parser.set_defaults(pretrained_lm=True)
+    parser.add_argument("--projector-hidden-dim", type=int)
+    parser.add_argument("--projector-depth", type=int, default=4)
+    parser.add_argument("--num-queries", type=int, default=32)
+    parser.add_argument("--query-dim", type=int, default=256)
+    parser.add_argument("--query-heads", type=int, default=8)
+    parser.add_argument("--query-layers", type=int, default=4)
+    parser.add_argument("--query-dropout", type=float, default=0.1)
+    parser.add_argument("--unimodal-layers", type=int)
+    parser.add_argument("--caption-queries", type=int, default=32)
+    parser.add_argument("--contrastive-dim", type=int, default=256)
+    parser.add_argument("--contrastive-temperature", type=float, default=0.07)
+    parser.add_argument("--rfi-stages", type=int, nargs="+", default=[2, 5, 8])
+    parser.add_argument("--rfi-keep-ratio", type=float, default=0.7)
+    parser.add_argument("--rfi-scorer-dim", type=int, default=128)
+    parser.add_argument("--disable-rfi", dest="rfi_enabled", action="store_false")
+    parser.set_defaults(rfi_enabled=True)
+    parser.add_argument("--diffusion-steps", type=int, default=2000)
+    parser.add_argument("--sampling-steps", type=int, default=None)
+    parser.add_argument("--diffusion-sampler", choices=("ddim", "ddpm"), default="ddim")
+    parser.add_argument("--sampling-seed", type=int, default=42)
+    parser.add_argument("--mask-schedule-shift", type=float, default=1 / 3)
+    parser.add_argument("--minimum-mask-rate", type=float, default=0.01)
+    parser.add_argument("--feature-layers", type=int, nargs="+", default=[5, 8, 11])
+    parser.add_argument("--connector-dim", type=int, default=768)
+    parser.add_argument("--connector-heads", type=int, default=8)
+    parser.add_argument("--connector-layers", type=int, default=2)
+    parser.add_argument("--connector-dropout", type=float, default=0.1)
+    parser.add_argument("--max-visual-tokens", type=int, default=1024)
+    parser.add_argument("--refinement-pairs", type=Path,
+                        help="Train-only annotation-indexed pseudo-initial caption JSON")
+    parser.add_argument("--clip-name", default="openai/clip-vit-base-patch32")
+    parser.add_argument("--retrieval-index", type=Path)
+    parser.add_argument("--retrieval-k", type=int, default=4)
+    parser.add_argument("--retrieval-caption-length", type=int, default=25)
+    parser.add_argument("--cross-attention-reduction", type=int, default=4)
+    parser.add_argument("--vip-samples", type=int, default=200)
+    parser.add_argument("--vip-alpha", type=float, default=5.0)
+    parser.add_argument("--vip-hidden-dim", type=int)
+    parser.add_argument("--vip-heads", type=int, default=12)
+    parser.add_argument("--vip-dropout", type=float, default=0.1)
+    parser.add_argument("--vip-evaluation-seed", type=int, default=42)
+    parser.add_argument("--loss", choices=tuple(LOSS_BUILDERS), default=None)
     parser.add_argument("--loss-options", type=json.loads, default={},
                         help='Loss constructor options as a JSON object')
     parser.add_argument(
@@ -156,7 +205,7 @@ def arguments() -> argparse.Namespace:
     update_policy = parser.add_mutually_exclusive_group()
     update_policy.add_argument("--train-backbone", dest="train_backbone", action="store_true")
     update_policy.add_argument("--freeze-backbone", dest="train_backbone", action="store_false")
-    parser.set_defaults(train_backbone=True)
+    parser.set_defaults(train_backbone=None)
     parser.add_argument("--backbone-lr", type=float, default=1e-5)
     parser.add_argument("--dim", type=int, default=256)
     parser.add_argument("--layers", type=int, default=4)
@@ -168,17 +217,20 @@ def arguments() -> argparse.Namespace:
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--vocab-size", type=int, default=10000)
     parser.add_argument("--min-count", type=int, default=5)
-    parser.add_argument("--tokenizer", choices=("word", "clip"), default="word",
-                        help="Train-only word vocabulary or the complete pretrained CLIP BPE")
-    parser.add_argument("--tokenizer-name", default="openai/clip-vit-base-patch16",
-                        help="Pretrained CLIP tokenizer repository; used with --tokenizer clip")
+    parser.add_argument("--tokenizer", choices=("word", "clip", "hf"), default=None,
+                        help="Word vocabulary, CLIP BPE, or the selected pretrained LM tokenizer")
+    parser.add_argument("--tokenizer-name", default=None,
+                        help="Pretrained tokenizer repository; defaults to the selected LM for B")
     parser.add_argument(
         '--eval-metrics',
         nargs='+',
         choices=METRICS,
         default=['bleu', 'rouge', 'cider'],
     )
-    parser.add_argument("--resume", type=Path)
+    checkpoint_source = parser.add_mutually_exclusive_group()
+    checkpoint_source.add_argument("--resume", type=Path)
+    checkpoint_source.add_argument("--init-checkpoint", type=Path,
+                                   help="Initialize weights only; C uses a trained B checkpoint")
     parser.add_argument(
         '--final-test',
         action='store_true',
@@ -200,6 +252,12 @@ def arguments() -> argparse.Namespace:
         inference.add_argument("--batch-size", type=int, default=8)
         if command == "evaluate":
             inference.add_argument("--metrics", nargs="+", choices=METRICS, default=list(METRICS))
+    index_parser = commands.add_parser("build-retrieval-index", parents=[resources],
+                                       help="Encode only fixed train captions with CLIP")
+    index_parser.add_argument("--clip-name", default="openai/clip-vit-base-patch32")
+    index_parser.add_argument("--lm-name", default="gpt2")
+    index_parser.add_argument("--batch-size", type=int, default=64)
+    index_parser.add_argument("--output", type=Path, required=True)
     args = root_parser.parse_args()
     if args.command in ("predict", "evaluate"):
         reference = DATASET / f"captions_{args.split}.json"
@@ -234,6 +292,22 @@ def main(experiment: Path) -> None:
         experiment: Directory containing run.py, conditions, runs and results.
     """
     args = arguments()
+    if args.command == "train":
+        builder = MODEL_BUILDERS[args.model]
+        if args.sampling_steps is None:
+            args.sampling_steps = builder.default_sampling_steps
+        if args.loss is None:
+            args.loss = builder.default_loss
+        if args.lm_name is None:
+            args.lm_name = builder.default_lm_name
+        if args.train_lm is None:
+            args.train_lm = builder.default_train_lm
+        if args.train_backbone is None:
+            args.train_backbone = builder.default_train_backbone
+        if args.tokenizer is None:
+            args.tokenizer = MODEL_BUILDERS[args.model].default_tokenizer
+        if args.tokenizer_name is None:
+            args.tokenizer_name = args.lm_name if args.tokenizer == "hf" else "openai/clip-vit-base-patch16"
     args.experiment = experiment
     if args.command == "train":
         train(args)
@@ -251,6 +325,9 @@ def main(experiment: Path) -> None:
         run_prediction(args)
     elif args.command == "compare":
         run_conditions(args)
+    elif args.command == "build-retrieval-index":
+        from .data.retrieval import build_caption_index
+        build_caption_index(args)
     elif args.command == "benchmark":
         from .data.planning import benchmark_training
         benchmark_training()

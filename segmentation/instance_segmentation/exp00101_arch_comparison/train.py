@@ -61,6 +61,8 @@ def main() -> None:
     p.add_argument("--no-multi-scale", action="store_true", help="rfdetr_seg: まとめごとの一辺の切り替えをしない(過学習の確認用)")
     p.add_argument("--model-kwargs", default=None,
                    help='モデルを作るときに足す引数の JSON(exp00104 の軽い構成。例: \'{"dim": 128, "mask_stride": 8}\')')
+    p.add_argument("--init-backbone", default=None,
+                   help="事前学習した ViT の重み(timm の state_dict。exp00106 の teacher_backbone.pt)を backbone に読む")
     p.add_argument("--eval-resize", choices=["pad", "square"], default=None,
                    help="評価の変換(省略すると方式の設定。比較の基本の条件は pad)")
     p.add_argument("--no-compile", action="store_true", help="torch.compile を使わない")
@@ -116,6 +118,8 @@ def main() -> None:
         recipe["eval_resize"] = a.eval_resize
     if a.model_kwargs:
         recipe["model_kwargs"] = json.loads(a.model_kwargs)
+    if a.init_backbone:
+        recipe["init_backbone"] = a.init_backbone
     for k in ("lr", "clip", "weight_decay", "backbone_lr_mult", "pixel_decoder", "mask_pos", "optimizer", "momentum", "gtr_encoder", "gtr_mask_loss"):
         if getattr(a, k) is not None:
             recipe[k] = getattr(a, k)

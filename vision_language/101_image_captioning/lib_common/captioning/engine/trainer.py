@@ -19,11 +19,11 @@ from vision_language.lib_common.runtime import (
 )
 from .. import ROOT, ANNOTATIONS as DATASET
 from ..data.io import portable, save_json, sha256
-from ..data.dataset import CaptionDataset, collate_captions, load_coco_caption_split
-from ..data.tokenizer import Vocabulary, ClipTokenizer
+from ..data.dataset import CaptionDataset, collate_captions, load_coco_caption_split, load_refinement_pairs
+from ..data.tokenizer import Vocabulary, ClipTokenizer, PretrainedTokenizer
 from ..data.splits import load_split_set, provenance
-from ..models import build_training_model
-from ..losses import CaptionLoss, build_loss
+from ..models import build_training_model, MODEL_BUILDERS
+from ..losses import CaptionLoss, build_loss, LOSS_BUILDERS
 from .checkpoint import read_checkpoint, restore_training_state, save_checkpoint, compact_checkpoint
 from .inference import evaluate_split
 
@@ -113,6 +113,8 @@ def train_one_epoch(model, loader, optimizer, criterion: CaptionLoss,
     total_units = 0
     history = []
     for batch_index, batch in enumerate(loader):
+        if criterion.requires_full_batch and args.batch_size < len(batch["image_ids"]):
+            raise ValueError("This objective requires a full batch; microbatch splitting changes its negatives")
         optimizer.zero_grad(set_to_none=True)
         if step < args.warmup_steps:
             for group in optimizer.param_groups:
@@ -127,9 +129,10 @@ def train_one_epoch(model, loader, optimizer, criterion: CaptionLoss,
             units = criterion.normalizer(micro)
             if units <= 0:
                 raise ValueError("Loss normalizer must be positive for each microbatch")
-            micro["tokens"] = micro["tokens"].to(device, non_blocking=True)
+            for key, value in micro.items():
+                if torch.is_tensor(value):
+                    micro[key] = value.to(device, non_blocking=True)
             with precision_context(device):
-                micro["images"] = micro["images"].to(device, non_blocking=True)
                 loss = criterion(model.forward_train(micro), micro)
             if loss.ndim != 0:
                 raise ValueError("Caption losses must return a scalar mean")
@@ -182,6 +185,20 @@ def train(args: argparse.Namespace) -> dict:
     started = time.monotonic()
     definition = load_split_set(args.split_set)
     split_identity = provenance(definition)
+    builder = MODEL_BUILDERS[args.model]
+    pair_path = getattr(args, "refinement_pairs", None)
+    init_path = getattr(args, "init_checkpoint", None)
+    if builder.requires_initial_captions and pair_path is None:
+        raise ValueError("Refinement training requires --refinement-pairs")
+    if builder.requires_initial_checkpoint and not (init_path or args.resume):
+        raise ValueError("Refinement training requires a B --init-checkpoint or a C --resume")
+    if pair_path is not None and not builder.requires_initial_captions:
+        raise ValueError("Pseudo-initial captions require a refinement model")
+    initial_captions, pair_source = (load_refinement_pairs(pair_path, definition)
+                                     if pair_path is not None else (None, None))
+    resume_state = read_checkpoint(args.resume) if args.resume else None
+    initialization_source = (resume_state["metadata"].get("initialization_checkpoint")
+                             if resume_state else None)
     args.epochs = args.epochs or definition["training_protocol"]["max_epochs"]
     args.batch_size = args.batch_size or definition["training_protocol"]["effective_batch_size"]
     protocol = definition["training_protocol"]
@@ -190,7 +207,7 @@ def train(args: argparse.Namespace) -> dict:
             'Use the fixed epoch budget and a micro-batch dividing its effective batch size',
         )
     effective_batch = protocol["effective_batch_size"]
-    if args.resume and read_checkpoint(args.resume)["metadata"].get("split_set") != split_identity:
+    if resume_state and resume_state["metadata"].get("split_set") != split_identity:
         raise ValueError(
             'Checkpoint is not from this fixed split set; diagnostic checkpoints cannot resume',
         )
@@ -206,8 +223,9 @@ def train(args: argparse.Namespace) -> dict:
     if (run / "last.pt").exists() and not args.resume:
         raise FileExistsError("Run already exists; choose another --name or explicitly --resume")
     run.mkdir(parents=True, exist_ok=True)
-    if args.tokenizer == "clip":
-        vocabulary = ClipTokenizer(args.tokenizer_name)
+    if args.tokenizer in ("clip", "hf"):
+        constructor = ClipTokenizer if args.tokenizer == "clip" else PretrainedTokenizer
+        vocabulary = constructor(args.tokenizer_name)
         args.token_ids = vocabulary.special_token_ids
     else:
         vocabulary = Vocabulary.from_training_file(
@@ -215,7 +233,30 @@ def train(args: argparse.Namespace) -> dict:
             definition["image_ids"]["train"],
         )
     vocabulary.save(run / "vocabulary.json")
+    loss_options = dict(args.loss_options)
+    padding_option = LOSS_BUILDERS[args.loss].padding_option
+    if padding_option is not None:
+        loss_options.setdefault(padding_option, vocabulary.pad_token_id)
+    criterion, loss_config = build_loss(args.loss, loss_options)
+    criterion = criterion.to(device)
+    if criterion.requires_full_batch and args.batch_size != effective_batch:
+        raise ValueError("This objective requires --batch-size equal to the effective batch size")
+    args.tokenizer_instance = vocabulary
     model, config = build_training_model(args.model, args, len(vocabulary.tokens))
+    retrieval = getattr(model, "index", None)
+    if retrieval is not None and retrieval.metadata["split_set"] != split_identity:
+        raise ValueError("Retrieval index must match the selected training split set")
+    if init_path is not None:
+        initialization = read_checkpoint(init_path)
+        if (initialization["metadata"].get("split_set") != split_identity
+                or initialization["metadata"].get("vocabulary") != vocabulary.tokens
+                or initialization["metadata"].get("tokenizer") != getattr(vocabulary, "configuration", None)):
+            raise ValueError("Initialization checkpoint must use the same split and tokenizer")
+        model.initialize_from_checkpoint(initialization)
+        initialization_source = {"file": portable(init_path, ROOT), "sha256": sha256(init_path),
+                                 "candidate": initialization["metadata"]["candidate"],
+                                 "step": initialization["step"]}
+        del initialization
     model = model.to(device)
     train_images, train_captions = load_coco_caption_split(
         DATASET / 'captions_train.json',
@@ -228,7 +269,8 @@ def train(args: argparse.Namespace) -> dict:
     if train_images.keys() & val_images.keys():
         raise ValueError("Selected train and val images overlap")
     train_set = CaptionDataset(DATASET / "captions_train.json", train_images, train_captions,
-                              model.transform, vocabulary, args.max_length)
+                              model.transform, vocabulary, args.max_length,
+                              initial_captions=initial_captions)
     val_set = CaptionDataset(DATASET / "captions_val.json", val_images, val_captions,
                             model.transform, vocabulary, args.max_length, first_only=True)
     test_set = None
@@ -237,11 +279,6 @@ def train(args: argparse.Namespace) -> dict:
                                               image_ids=definition["image_ids"]["test"])
         test_set = CaptionDataset(DATASET / "captions_test.json", test_images, test_captions,
                                   model.transform, vocabulary, args.max_length, first_only=True)
-    loss_options = dict(args.loss_options)
-    if args.loss == "cross_entropy":
-        loss_options.setdefault("ignore_index", vocabulary.pad_token_id)
-    criterion, loss_config = build_loss(args.loss, loss_options)
-    criterion = criterion.to(device)
     groups = model.optimizer_groups(args.lr, args.backbone_lr)
     loss_parameters = list(criterion.parameters())
     if loss_parameters:
@@ -274,9 +311,13 @@ def train(args: argparse.Namespace) -> dict:
                              "early_stopping": protocol["early_stopping"],
                              "warmup_steps": args.warmup_steps, "caption_pairs": len(train_set),
                              "shuffle": "DataLoader generator seeded with seed + epoch"}}
-    if args.tokenizer == "clip":
+    if initialization_source is not None:
+        metadata["initialization_checkpoint"] = initialization_source
+    if pair_source is not None:
+        metadata["refinement_data"] = pair_source
+    if args.tokenizer in ("clip", "hf"):
         metadata["tokenizer"] = vocabulary.configuration
-        metadata["condition"]["tokenizer"] = "clip_bpe"
+        metadata["condition"]["tokenizer"] = args.tokenizer
     if loss_parameters:
         metadata["parameters"]["loss_trainable"] = sum(
             (parameter.numel() for parameter in loss_parameters),
@@ -292,15 +333,15 @@ def train(args: argparse.Namespace) -> dict:
     validation_history = []
     test_history = []
     if args.resume:
-        state = read_checkpoint(args.resume)
         first_step, best_score = restore_training_state(
-            state,
+            resume_state,
             model,
             optimizer,
             metadata,
             scheduler=scheduler,
             criterion=criterion,
         )
+        del resume_state
         if (run / "history.json").exists():
             history = json.loads((run / "history.json").read_text())
             history = [item for item in history if item["step"] <= first_step]

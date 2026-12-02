@@ -35,7 +35,8 @@ def series_style(i: int, n: int) -> dict:
 
 
 def plot_eval_curves(series: dict[str, list[tuple[float, float]]], out_path: Path, title: str,
-                     xlabel: str = "epoch", ylabel: str = "mask AP (%)", legend_outside: bool = False) -> None:
+                     xlabel: str = "epoch", ylabel: str = "mask AP (%)", legend_outside: bool = False,
+                     marks: dict[str, tuple[float, float]] | None = None) -> None:
     """学習中の評価の推移を、学習ごとに 1 本の折れ線で重ねて描く(方式・条件どうしの学習の進み方の比較)。
 
     Args:
@@ -45,20 +46,29 @@ def plot_eval_curves(series: dict[str, list[tuple[float, float]]], out_path: Pat
         xlabel: 横軸の名前。
         ylabel: 縦軸の名前。
         legend_outside: 凡例を図の右の外に出す(系列が多いとき)。
+        marks: {学習の名前: (エポック, 値)}。黒い星で描く点(選んだ重みのエポックなど)。
     """
-    fig, ax = plt.subplots(figsize=(9, 4.5) if legend_outside else (6, 3.6))
+    # 凡例を外に出す(系列が多い)ときの大きさ: 横 10 インチ(凡例を含めて README の横幅に収まり、文字が小さくなりすぎない)、縦は線の数に合わせる
+    fig, ax = plt.subplots(figsize=(10, max(5, 0.3 * len(series))) if legend_outside else (6, 3.6))
     for i, (name, pts) in enumerate(series.items()):
         ax.plot([p[0] for p in pts], [p[1] for p in pts], label=name, **({"markersize": 4} if legend_outside else {}),
                 **series_style(i, len(series)))
-    ax.set(title=title, xlabel=xlabel, ylabel=ylabel)
+    for j, (x, y) in enumerate((marks or {}).values()):
+        ax.plot(x, y, "k*", markersize=14, zorder=5, label="selected epoch" if j == 0 else None)
     ax.grid(alpha=0.3)
     if legend_outside:
-        ax.legend(fontsize=7, loc="upper left", bbox_to_anchor=(1.01, 1.0), borderaxespad=0)
+        ax.set_title(title, fontsize=13)
+        ax.set_xlabel(xlabel, fontsize=12)
+        ax.set_ylabel(ylabel, fontsize=12)
+        ax.tick_params(labelsize=11)
+        ax.legend(fontsize=11, loc="upper left", bbox_to_anchor=(1.01, 1.0), borderaxespad=0)
     else:
+        ax.set(title=title, xlabel=xlabel, ylabel=ylabel)
         ax.legend(fontsize=8)
     fig.tight_layout()
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out_path, dpi=80, bbox_inches="tight" if legend_outside else None)  # 外の凡例も含めて保存する
+    # 外の凡例も含めて保存する。README で横幅いっぱいに出してもぼやけない解像度にする
+    fig.savefig(out_path, dpi=150 if legend_outside else 80, bbox_inches="tight" if legend_outside else None)
     plt.close(fig)
 
 
