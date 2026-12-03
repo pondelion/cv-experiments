@@ -16,9 +16,9 @@
       "predictions": [
         {
           "candidate": "A",
-          "run": "a_384_backbone_trainable",
+          "run": "a_384_clip_backbone_trainable",
           "caption": "a cat standing on the floor in a house.",
-          "checkpoint": "vision_language/101_image_captioning/exp10104_arch_comparison/runs/a_384_backbone_trainable/best.pt",
+          "checkpoint": "vision_language/101_image_captioning/exp10104_arch_comparison/runs/a_384_clip_backbone_trainable/best.pt",
           "checkpoint_sha256": "6f073ef38174e451626ed99f70687f882ef391f1d5e1c1a3c73d17c1a409eb3b",
           "selected_epoch": 5,
           "generation": {
@@ -31,9 +31,9 @@
         },
         {
           "candidate": "A",
-          "run": "a_384_backbone_frozen",
+          "run": "a_384_clip_backbone_frozen",
           "caption": "a cat sitting on a couch next to a door.",
-          "checkpoint": "vision_language/101_image_captioning/exp10104_arch_comparison/runs/a_384_backbone_frozen/best.pt",
+          "checkpoint": "vision_language/101_image_captioning/exp10104_arch_comparison/runs/a_384_clip_backbone_frozen/best.pt",
           "checkpoint_sha256": "54911c632c839636d89d0faf3bb4ff029601ff8ec7a0b9ad097fcf8afb2b736f",
           "selected_epoch": 12.0,
           "generation": {
@@ -43,6 +43,21 @@
             "input_size": 384
           },
           "seconds": 0.5669743081089109
+        },
+        {
+          "candidate": "A",
+          "run": "a_384_imagenet1k_backbone_frozen",
+          "caption": "a cat is standing on a chair in the sun",
+          "checkpoint": "vision_language/101_image_captioning/exp10104_arch_comparison/runs/a_384_imagenet1k_backbone_frozen/best.pt",
+          "checkpoint_sha256": "aa96956552db3f37236b48fcce78ecba823e18978c3475ad390839e425f4c883",
+          "selected_epoch": 10.0,
+          "generation": {
+            "strategy": "greedy",
+            "device": "cpu",
+            "dtype": "float32",
+            "input_size": 384
+          },
+          "seconds": 0.6906758779950906
         }
       ]
     },
@@ -61,9 +76,9 @@
       "predictions": [
         {
           "candidate": "A",
-          "run": "a_384_backbone_trainable",
+          "run": "a_384_clip_backbone_trainable",
           "caption": "a man riding a bike down a street.",
-          "checkpoint": "vision_language/101_image_captioning/exp10104_arch_comparison/runs/a_384_backbone_trainable/best.pt",
+          "checkpoint": "vision_language/101_image_captioning/exp10104_arch_comparison/runs/a_384_clip_backbone_trainable/best.pt",
           "checkpoint_sha256": "6f073ef38174e451626ed99f70687f882ef391f1d5e1c1a3c73d17c1a409eb3b",
           "selected_epoch": 5,
           "generation": {
@@ -76,9 +91,9 @@
         },
         {
           "candidate": "A",
-          "run": "a_384_backbone_frozen",
+          "run": "a_384_clip_backbone_frozen",
           "caption": "a man riding a bike down a road with trees in the background.",
-          "checkpoint": "vision_language/101_image_captioning/exp10104_arch_comparison/runs/a_384_backbone_frozen/best.pt",
+          "checkpoint": "vision_language/101_image_captioning/exp10104_arch_comparison/runs/a_384_clip_backbone_frozen/best.pt",
           "checkpoint_sha256": "54911c632c839636d89d0faf3bb4ff029601ff8ec7a0b9ad097fcf8afb2b736f",
           "selected_epoch": 12.0,
           "generation": {
@@ -88,6 +103,21 @@
             "input_size": 384
           },
           "seconds": 0.5508695971220732
+        },
+        {
+          "candidate": "A",
+          "run": "a_384_imagenet1k_backbone_frozen",
+          "caption": "a man riding a bike down a road.",
+          "checkpoint": "vision_language/101_image_captioning/exp10104_arch_comparison/runs/a_384_imagenet1k_backbone_frozen/best.pt",
+          "checkpoint_sha256": "aa96956552db3f37236b48fcce78ecba823e18978c3475ad390839e425f4c883",
+          "selected_epoch": 10.0,
+          "generation": {
+            "strategy": "greedy",
+            "device": "cpu",
+            "dtype": "float32",
+            "input_size": 384
+          },
+          "seconds": 0.6375243299989961
         }
       ]
     },
@@ -107,9 +137,9 @@
       "predictions": [
         {
           "candidate": "A",
-          "run": "a_384_backbone_trainable",
+          "run": "a_384_clip_backbone_trainable",
           "caption": "a small white <unk> is in the middle of a field.",
-          "checkpoint": "vision_language/101_image_captioning/exp10104_arch_comparison/runs/a_384_backbone_trainable/best.pt",
+          "checkpoint": "vision_language/101_image_captioning/exp10104_arch_comparison/runs/a_384_clip_backbone_trainable/best.pt",
           "checkpoint_sha256": "6f073ef38174e451626ed99f70687f882ef391f1d5e1c1a3c73d17c1a409eb3b",
           "selected_epoch": 5,
           "generation": {
@@ -122,9 +152,9 @@
         },
         {
           "candidate": "A",
-          "run": "a_384_backbone_frozen",
+          "run": "a_384_clip_backbone_frozen",
           "caption": "a black and white photo of a person in a <unk>.",
-          "checkpoint": "vision_language/101_image_captioning/exp10104_arch_comparison/runs/a_384_backbone_frozen/best.pt",
+          "checkpoint": "vision_language/101_image_captioning/exp10104_arch_comparison/runs/a_384_clip_backbone_frozen/best.pt",
           "checkpoint_sha256": "54911c632c839636d89d0faf3bb4ff029601ff8ec7a0b9ad097fcf8afb2b736f",
           "selected_epoch": 12.0,
           "generation": {
@@ -134,6 +164,21 @@
             "input_size": 384
           },
           "seconds": 0.8314870989415795
+        },
+        {
+          "candidate": "A",
+          "run": "a_384_imagenet1k_backbone_frozen",
+          "caption": "a white and blue bird is in the middle of a patch of dirt.",
+          "checkpoint": "vision_language/101_image_captioning/exp10104_arch_comparison/runs/a_384_imagenet1k_backbone_frozen/best.pt",
+          "checkpoint_sha256": "aa96956552db3f37236b48fcce78ecba823e18978c3475ad390839e425f4c883",
+          "selected_epoch": 10.0,
+          "generation": {
+            "strategy": "greedy",
+            "device": "cpu",
+            "dtype": "float32",
+            "input_size": 384
+          },
+          "seconds": 0.6645059820002643
         }
       ]
     }

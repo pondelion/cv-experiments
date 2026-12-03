@@ -206,6 +206,7 @@ VIPSeg の 8 クラスで、VidEoMT・MinVIS・DVIS・SAM 3 型・DEVA 型・自
 | Mask2Former × VidEoMT 型 ViT-B/16(MinVIS ViT-B/16 の Mask2Former から全体を学習)※4・※6 | 29.0(65) | 24.5 | 37.2 / 27.2 | 7.3 / 52.9 / 56.0 | 21.7 / 29.5 | 31.4 | 34.1 |
 | GTR 系 × VidEoMT 型 ConvNeXt-B(画像の GTR 系から全体を学習。segmenter 以外は Mask2Former × VidEoMT 型と同じ条件)※4・※6 | 25.4(10) | 20.7 | 32.7 / 21.6 | 9.3 / 42.0 / 47.1 | 19.2 / 25.4 | 25.5 | 28.8 |
 | CTVIS ViT-B/16(Mask2Former + reid の head を動画の区間で学習) | 26.2(55) | 22.7 | 34.8 / 24.1 | 7.1 / 46.6 / 62.3 | 19.7 / 26.8 | 31.0 | 32.0 |
+| DVIS++ ViT-B/16(CTVIS ViT-B/16 の Mask2Former を固定)※7 | 29.0(90) | 22.8 | 35.5 / 23.4 | 7.2 / 50.8 / 56.4 | 21.8 / 27.3 | 29.8 | 33.3 |
 | DEVA 型 ViT-B/16(MinVIS ViT-B/16 の Mask2Former を固定)※6 | 30.5(75) | **25.6** | 40.2 / 24.6 | 8.8 / 50.2 / 68.7 | 21.4 / 30.5 | 30.2 | —※5 |
 | 画像のモデル単体 GTR 系(ConvNeXt-B) + ByteTrack | 28.7(30)※3 | **26.0** | 39.7 / 26.9 | 11.2 / 51.3 / 52.7 | 21.8 / 31.6 | 35.7 | **38.7** |
 
@@ -223,6 +224,7 @@ VIPSeg の 8 クラスで、VidEoMT・MinVIS・DVIS・SAM 3 型・DEVA 型・自
 | Mask2Former × VidEoMT 型 ViT-B/16(MinVIS ViT-B/16 の Mask2Former から全体を学習) | 29.2 | 26.7 | 13.6 | 49.7 | 47.2 | 4.1 | 5.2 | 20.0 |
 | GTR 系 × VidEoMT 型 ConvNeXt-B(画像の GTR 系から全体を学習) | 27.2 | 11.9 | 16.7 | 30.3 | 44.8 | 5.9 | 5.1 | 24.0 |
 | CTVIS ViT-B/16(Mask2Former + reid の head を動画の区間で学習) | 24.0 | 22.2 | 9.9 | 55.2 | 47.1 | 3.9 | 3.5 | 16.0 |
+| DVIS++ ViT-B/16(CTVIS ViT-B/16 の Mask2Former を固定) | 24.7 | 25.8 | 12.2 | 37.3 | 56.8 | 5.5 | 4.6 | 15.5 |
 | DEVA 型 ViT-B/16(MinVIS ViT-B/16 の Mask2Former を固定) | 29.6 | 17.6 | 12.1 | 55.5 | 46.7 | 6.0 | 6.7 | 30.4 |
 | 画像のモデル単体 GTR 系(ConvNeXt-B) + ByteTrack | 27.3 | 27.3 | 23.1 | 34.3 | 53.7 | 4.6 | 7.5 | 30.5 |
 
@@ -266,6 +268,12 @@ val のフレームの各画像を 1 フレームの動画として入れて測�
 
 ※5 DEVA 型は、画像のモデルの検出を 3 フレームの投票で取り込むので、1 フレームの動画では予測が出ず、画像 AP(1 枚ずつ予測)は測れない。
 
+※7 DVIS++ は DVIS と同じ条件(区間は連続 5 フレーム・batch 8・100 エポック・lr 1e-4・clip 0.01、学習の前半は固定した Mask2Former の
+予測で正解の割り当てを決める)で、追跡の部の学習中に照合をわざと乱す(確率 0.5。公式の VIPSeg の設定)。val の値は学習の最後の
+評価(dev が最良の 90 エポックの重み)。画像 AP(1 枚ずつ予測)は `finalize_video_stopped.py` で測った。そのとき同じ重みで val を測り
+直すと動画の AP が 23.3 になり、学習の最後の評価(22.8)と 0.5 違った。23.3 は 100 エポックの学習中の test の値(23.3)と同じで、
+原因はまだ確かめていない(結果のファイルに `eval_recheck_finalize` として残した)。
+
 ### ② dev 精度の epoch 推移
 
 dev の動画の AP の推移(MinVIS は ※2 の 6 クラスの平均):
@@ -297,6 +305,9 @@ dev の画像 AP の推移(MinVIS と画像のモデル単体は 1 枚ずつ予�
 - CTVIS(Mask2Former + reid の head を、backbone だけ学習済みの重みから動画の区間で学習。lr 1e-4・backbone × 0.1・weight decay 0.05・
   clip 0.01、クエリ 100、100 エポック)の val の動画の AP は 22.7 で、同じ ViT-B/16 の MinVIS(23.7)より 1.0 低い。画像 AP(1 枚ずつ予測。
   学習した Mask2Former を各画像に通した値)は 32.0 で、MinVIS ViT-B/16(33.3)より 1.3 低い
+- DVIS++(CTVIS ViT-B/16 の Mask2Former を固定し、追跡の部を学習)の val の動画の AP は 22.8 で、同じ Mask2Former の CTVIS(22.7)と
+  ほぼ同じ(+0.1)。dev は 90 エポックで最良の 29.0 と CTVIS(26.2)より高いが、val には表れない。画像 AP(1 枚ずつ予測)は 33.3 で、
+  同じ Mask2Former の CTVIS(32.0)より 1.3 高い(DVIS と同じく、1 フレームの出力も追跡の部を通したもの。※7)
 - DEVA 型(MinVIS ViT-B/16 の Mask2Former を固定し、伝搬の部を静止画 → 動画の 2 段階で学習)の val の動画の AP は 25.6 で、動画のモデルの
   中で最も高い(Mask2Former × VidEoMT 型より 1.1、同じ Mask2Former の MinVIS ViT-B/16 より 1.9 高い)。1 段階目(静止画)の最良の重みは
   dev の J&F で選んだ(ほかの方式と違う選び方)
