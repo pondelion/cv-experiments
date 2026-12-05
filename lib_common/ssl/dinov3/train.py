@@ -11,6 +11,9 @@
              + KoLeo(学生の大きい切り抜きの [CLS])× 0.1 × 2 + iBOT(隠したパッチ)+ Gram(使うとき)
        DINO の 2 つの重みは、組の数の割合(大きい × 大きい と 大きい × 小さい)
     4. 勾配の大きさの上限(公式は 3.0)をかけて更新し、先生を EMA で更新する。Gram の先生は決めた step で更新する
+    勾配累積(grad_accum > 1)のときは、先に全部の batch の先生の出力を作って DINO・iBOT の正解の Sinkhorn を全部の画像で
+    まとめてかけ(ChunkedSinkhorn)、2〜3 を batch ごとにくり返して勾配を足してから 4 を 1 回行う。KoLeo は koleo_group_images の
+    画像の中で最も近い画像を探す
 学習率などの変化(step ごと): learning rate(線形の warmup → コサインで min_lr へ)、weight decay(コサインで 0.04 → 0.4)、
     先生の EMA の係数(コサインで 0.992 → 1)、先生の温度(線形の warmup で 0.04 → 0.07、その後一定)。最初の
     freeze_last_layer_epochs の間は head の最後の層の学習率を 0 にする
@@ -34,13 +37,13 @@ from torch import nn
 from torch.utils.data import DataLoader, Dataset
 
 from lib_common.ssl.dinov3.data import BlockMaskGenerator, CropConfig, DINOCollate, MultiCropAugmentation
-from lib_common.ssl.dinov3.losses import GramLoss, dino_loss, ibot_loss, koleo_loss, sinkhorn_knopp
+from lib_common.ssl.dinov3.losses import ChunkedSinkhorn, GramLoss, dino_loss, ibot_loss, koleo_loss
 from lib_common.ssl.dinov3.modules import DINOHead, MaskableViT
 
 
 @dataclass
 class DINOv3Config:
-    """学習の設定(既定は公式の vitl_im1k_lin834.yaml。大きさ・まとめの数は手元に合わせて変える)。"""
+    """学習の設定(既定は公式の vitl_im1k_lin834.yaml。画像の大きさ・batch の大きさは手元に合わせて変える)。"""
     name: str
     out_dir: str
     backbone: str = "vit_small_patch16_224"  # timm の ViT の名前
@@ -100,6 +103,14 @@ class DINOv3Config:
     patch_embed_lr_mult: float = 0.2
     dino_head_wd_multiplier: float = 1.0
     adamw_betas: tuple[float, float] = (0.9, 0.999)
+    grad_accum: int = 1  # 勾配累積の回数。1 回の更新の画像の数 = batch_size × grad_accum(学習率の直しもこの数で行う)。
+    #   先生の DINO・iBOT の Sinkhorn は、1 回の更新の全部の画像でまとめてかける(公式の GPU をまたいだ計算と同じ。少ない画像で
+    #   かけると正解が均等になり、head の出力が定数に崩れる)
+    koleo_group_images: int | None = None  # KoLeo で最も近い画像を探す範囲の画像の数(勾配累積のほかの batch の画像も含める。
+    #   公式の段階 3 は 16。None なら 1 つの batch の中だけ)
+    untie_local_cls_norm: bool = False  # 小さい切り抜きの先頭のトークンに、別の最後の LayerNorm を使う(公式の
+    #   untie_global_and_local_cls_norm。最後の LayerNorm の複製から始める)
+    rope_rescale_coords: float | None = None  # 学習のとき RoPE の座標を 1/R〜R 倍に拡大縮小する(公式の pos_embed_rope_rescale_coords)
     workers: int = 8
     seed: int = 0
     max_vram_gb: float | None = None
@@ -219,6 +230,10 @@ class DINOv3SSL(nn.Module):
         bb = MaskableViT(cfg.backbone, cfg.pretrained, cfg.drop_path_rate)
         if cfg.init_weights:
             bb.vit.load_state_dict(torch.load(cfg.init_weights, map_location="cpu"), strict=False)
+        if cfg.untie_local_cls_norm:  # 初期の重みの最後の LayerNorm の複製から始める
+            bb.local_cls_norm = copy.deepcopy(bb.vit.norm)
+        if cfg.rope_rescale_coords:  # timm の RoPE の、学習のときだけの座標の拡大縮小(公式と同じ処理。先生は推論の形なのでかからない)
+            bb.vit.rope.rescale_coords, bb.vit.rope.aug_active = float(cfg.rope_rescale_coords), True
         head = lambda: DINOHead(bb.embed_dim, cfg.head_n_prototypes, cfg.head_hidden_dim, cfg.head_bottleneck_dim, cfg.head_nlayers)
         self.student = nn.ModuleDict({"backbone": bb, "dino_head": head(), "ibot_head": head()})
         if cfg.distill_teacher:  # 学生と別の、固定した先生(公式の distillation)
@@ -297,32 +312,57 @@ class DINOv3SSL(nn.Module):
             self.load_gram_teacher()
             self.gram_updates += 1
 
-    def forward(self, batch: dict, teacher_temp: float, local_weight: float = 1.0,
-                gram_weight: float | None = None) -> tuple[torch.Tensor, dict]:
+    @torch.no_grad()
+    def teacher_pass(self, batch: dict, student_cls: bool) -> dict:
+        """1 回の更新の全部の batch について、損失の前に先生の出力などを作っておく(DINO・iBOT の Sinkhorn と KoLeo を、
+        batch をまたいで計算するため)。先生の backbone はここで 1 回だけ通し、forward ではこの出力を使う。
+
+        Args:
+            batch: DINOCollate の出力(GPU の上)。
+            student_cls: 生徒の大きい切り抜き(隠したもの)の [CLS] も勾配なしで計算する(ほかの batch の KoLeo の相手に使う。
+                生徒は学習の状態なので、drop path・RoPE の拡大縮小は forward のときと別にかかる)。
+
+        Returns:
+            {"cls": (2B, C), "masked": (M, C)(隠した位置のパッチだけ。iBOT に使うのはこれだけなので、全部のパッチは持たない),
+             "patch": (2B, N, C)(gram_ema_teacher のときだけ。ほかは None), "s_cls": (2, B, C) か None}。先生の出力は、
+            head を bf16 で計算するので bf16 で持つ。
+        """
+        c = self.cfg
+        with torch.no_grad():  # 公式は先生にも学生と同じ大きい切り抜きを入れる(teacher_no_color_jitter のときだけ揺らぎなしの切り抜き)
+            t_out = self.teacher["backbone"](batch["global_crops_teacher"] if c.crops.teacher_no_color_jitter else batch["global_crops"])
+            s_cls = None
+            if student_cls:
+                s = self.student["backbone"](batch["global_crops"], None if c.distill_teacher else batch["masks"])["cls"]
+                # clone: s は全部のトークンの出力 (2B, T, C) の一部分(view)なので、そのままだと全体がメモリに残り続ける
+                s_cls = rearrange(s.float().clone(), "(n b) c -> n b c", n=2)
+        patch = t_out["patch"].to(torch.bfloat16)
+        return {"cls": t_out["cls"].to(torch.bfloat16, copy=True), "masked": patch.flatten(0, 1)[batch["mask_indices"]],
+                "patch": patch if c.gram_ema_teacher else None, "s_cls": s_cls}
+
+    def forward(self, batch: dict, local_weight: float, gram_weight: float | None, pre: dict) -> tuple[torch.Tensor, dict]:
         """1 回の損失を計算する。
 
         Args:
             batch: DINOCollate の出力(GPU の上)。
-            teacher_temp: 先生の温度。
             local_weight: 小さい切り抜きの DINO の損失の重み(reweight_dino_local_loss の変化)。
             gram_weight: Gram の損失の重み(gram_loss_weight_schedule の変化。None なら gram_loss_weight)。
+            pre: この batch の、1 回の更新の全部の batch でまとめて作ったもの {"t_out": teacher_pass の出力,
+                "t_cls": DINO の正解 (2B, K), "t_patch": iBOT の正解 (M, K), "koleo_others": KoLeo の相手のほかの画像 (2, M', C) か None}。
 
         Returns:
-            (損失の合計, 内訳 {名前: float})。
+            (損失の合計, 内訳 {名前: float})。あわせて、head の出力が定数に崩れていないかを見る材料を self.last_monitor に置く。
         """
         c = self.cfg
         g, loc, masks = batch["global_crops"], batch["local_crops"], batch["masks"]  # (2B, 3, G, G), (nB, 3, L, L), (2B, N)
         b = g.shape[0] // 2
         n_local = loc.shape[0] // b
         idx = batch["mask_indices"]
-        # 1. 先生(勾配なし)
-        with torch.no_grad():  # 公式は先生にも学生と同じ大きい切り抜きを入れる(teacher_no_color_jitter のときだけ揺らぎなしの切り抜き)
-            t_out = self.teacher["backbone"](batch["global_crops_teacher"] if c.crops.teacher_no_color_jitter else g)
-            t_cls = sinkhorn_knopp(self.teacher["dino_head"](t_out["cls"]), teacher_temp)  # (2B, K)
-            t_patch = sinkhorn_knopp(self.teacher["ibot_head"](t_out["patch"].flatten(0, 1)[idx]), teacher_temp)  # (M, K)
+        # 1. 先生(勾配なし。teacher_pass で計算済み)
+        t_out, t_cls, t_patch, others = pre["t_out"], pre["t_cls"], pre["t_patch"], pre["koleo_others"]
+        self.last_monitor = self._collapse_monitor(t_out, t_cls, t_patch, b)
         # 2. 学生(大きい切り抜きはパッチを隠す)
         s_g = self.student["backbone"](g, None if c.distill_teacher else masks)  # 蒸留のときは隠さない(公式と同じ)
-        s_l = self.student["backbone"](loc)
+        s_l = self.student["backbone"](loc, local=True)
         s_cls = self.student["dino_head"](torch.cat([s_g["cls"], s_l["cls"]]))  # (2B + nB, K)
         s_cls_g, s_cls_l = s_cls[: 2 * b], s_cls[2 * b:]
         s_patch = self.student["ibot_head"](s_g["patch"].flatten(0, 1)[idx])  # (M, K)
@@ -334,7 +374,8 @@ class DINOv3SSL(nn.Module):
             "dino_local": dino_loss(rearrange(s_cls_l, "(n b) k -> n b k", n=n_local), t_cls),
             "dino_global": dino_loss(rearrange(s_cls_g, "(n b) k -> n b k", n=2), t_cls,
                                      ignore_diagonal=c.dino_global_ignore_diagonal),
-            "koleo": sum(koleo_loss(x) for x in rearrange(s_g["cls"], "(n b) c -> n b c", n=2)) / 2,
+            "koleo": sum(koleo_loss(x, None if others is None else others[n])
+                         for n, x in enumerate(rearrange(s_g["cls"], "(n b) c -> n b c", n=2))) / 2,
             "ibot": ibot_loss(s_patch, t_patch, batch["masks_weight"], 2 * b),
         }
         total = (c.dino_loss_weight * local_terms / (global_terms + local_terms) * local_weight * parts["dino_local"]
@@ -346,11 +387,36 @@ class DINOv3SSL(nn.Module):
             total = total + gw * parts["gram"]
         return total, {k: float(v.detach()) for k, v in parts.items()}
 
+    @torch.no_grad()
+    def _collapse_monitor(self, t_out: dict, t_cls: torch.Tensor, t_patch: torch.Tensor, b: int) -> dict:
+        """1 つの batch の、先生の head の出力(長さ 1 に正規化した MLP の出力)と正解のエントロピー(指標は collapse_metrics で計算)。
+
+        Args:
+            t_out: teacher_pass の出力({"cls": (2B, C), "masked": (M, C) 隠した位置のパッチ, ...})。
+            t_cls: DINO の正解の割り当て (2B, K)(Sinkhorn の後)。
+            t_patch: iBOT の正解の割り当て (M, K)。
+            b: batch の画像の数(大きい切り抜きは画像ごとに 2 枚で、並びは (切り抜き, 画像))。
+
+        Returns:
+            {"dino_x": (2B, D), "img": (2B,) 各行の画像の番号, "ibot_x": (≤2048, D), "dino_ent": float, "ibot_ent": float}。
+        """
+        def ent(p: torch.Tensor) -> float:
+            """行ごとのエントロピーの平均を ln K で割ったもの(均等な割り当てで 1)。"""
+            p = p.float()
+            return float(-(p * p.clamp_min(1e-30).log()).sum(1).mean() / math.log(p.shape[1]))
+
+        p = t_out["masked"]
+        p = p[torch.randperm(len(p), device=p.device)[:2048]]  # 多いときは 2,048 個に間引く(cos の表を小さくするため)
+        return {"dino_x": F.normalize(self.teacher["dino_head"].mlp(t_out["cls"]).float(), dim=1),
+                "img": torch.arange(2 * b, device=p.device) % b,
+                "ibot_x": F.normalize(self.teacher["ibot_head"].mlp(p).float(), dim=1),
+                "dino_ent": ent(t_cls), "ibot_ent": ent(t_patch)}
+
     def _gram(self, batch: dict, s_patch: torch.Tensor, t_patch: torch.Tensor, masks: torch.Tensor, size: int) -> torch.Tensor:
         """Gram の損失(学生のパッチの特徴と、Gram の先生のパッチの特徴の似かたの表の二乗誤差)。
 
         Args:
-            batch: まとめ(Gram の先生に入れる切り抜き "gram_teacher_crops"(なければ "global_crops_teacher")を持つ)。
+            batch: DINOCollate の出力の batch(Gram の先生に入れる切り抜き "gram_teacher_crops"(なければ "global_crops_teacher")を持つ)。
             s_patch: 学生のパッチの特徴 (B, N, C)。
             t_patch: EMA の先生のパッチの特徴(gram_ema_teacher のとき目標に使う)。
             masks: 隠したパッチの印 (B, N)(gram_tokens_used で使うパッチを選ぶ)。
@@ -361,7 +427,7 @@ class DINOv3SSL(nn.Module):
         """
         c = self.cfg
         if c.gram_ema_teacher:
-            target = t_patch
+            target = t_patch.float()  # teacher_pass は bf16 で持つ
         else:
             if not self.gram_ready:
                 return s_patch.sum() * 0  # Gram の先生の準備の前(gram_it_load_ema_teacher まで)は 0
@@ -412,6 +478,29 @@ class ImageListDataset(Dataset):
         return self.aug(Image.open(self.paths[i]).convert("RGB"))
 
 
+@torch.no_grad()
+def collapse_metrics(mons: list[dict]) -> dict:
+    """1 回の更新の全部の batch(勾配累積の分も含む)をまとめて、head の出力が定数に崩れていないかを測る。どれも 1.0 が最悪。
+
+    Args:
+        mons: batch ごとの DINOv3SSL._collapse_monitor の出力。
+
+    Returns:
+        {"dino_head_cos": 違う画像どうしの、先生の DINO の head の正規化した MLP の出力の cos の平均,
+         "dino_t_entropy": DINO の正解のエントロピー / ln K, "ibot_head_cos": 隠した位置のパッチどうしの、iBOT の head の同じ cos の平均,
+         "ibot_t_entropy": iBOT の正解のエントロピー / ln K, "monitor_images": 測った画像の数}。
+    """
+    x = torch.cat([m["dino_x"] for m in mons])  # (2B × batch の数, D)
+    img = torch.cat([m["img"] + i * len(m["img"]) for i, m in enumerate(mons)])  # batch をまたいで画像の番号が重ならないようにずらす
+    other = img[:, None] != img[None, :]  # 違う画像どうしの組
+    xp = torch.cat([m["ibot_x"] for m in mons])
+    xp = xp[torch.randperm(len(xp), device=xp.device)[:2048]]
+    off = ~torch.eye(len(xp), dtype=torch.bool, device=xp.device)
+    return {"dino_head_cos": float((x @ x.T)[other].mean()), "dino_t_entropy": float(np.mean([m["dino_ent"] for m in mons])),
+            "ibot_head_cos": float((xp @ xp.T)[off].mean()), "ibot_t_entropy": float(np.mean([m["ibot_ent"] for m in mons])),
+            "monitor_images": len(img) // 2}
+
+
 def train_dinov3(cfg: DINOv3Config, dataset: Dataset) -> Path:
     """学習して、学生の EMA の backbone の重み(timm の ViT の state_dict。自己蒸留では先生)を
     {out_dir}/{name}/teacher_backbone.pt に保存する。
@@ -436,7 +525,9 @@ def train_dinov3(cfg: DINOv3Config, dataset: Dataset) -> Path:
     groups = [g for k, m in model.student.items() for g in param_groups(m, cfg, k == "backbone")]
     opt = torch.optim.AdamW(groups, betas=cfg.adamw_betas, fused=True)
     total = cfg.epochs * cfg.epoch_length
-    scale = {"sqrt_wrt_1024": 4 * math.sqrt(cfg.batch_size / 1024), "linear_wrt_256": cfg.batch_size / 256}.get(cfg.lr_scaling, 1.0)
+    n = cfg.batch_size * cfg.grad_accum  # 1 回の更新の画像の数
+    koleo_batches = max(1, (cfg.koleo_group_images or cfg.batch_size) // cfg.batch_size)  # KoLeo の相手を探す範囲の batch の数
+    scale = {"sqrt_wrt_1024": 4 * math.sqrt(n / 1024), "linear_wrt_256": n / 256}.get(cfg.lr_scaling, 1.0)
     if cfg.schedules:  # 公式の schedules(v2)
         sc = cfg.schedules
         lr_s = schedule_v2(sc["lr"], total, cfg.epoch_length, scale)
@@ -482,20 +573,40 @@ def train_dinov3(cfg: DINOv3Config, dataset: Dataset) -> Path:
     rng = np.random.default_rng(cfg.seed + step)
     while step < end:
         k = int(rng.choice(len(loaders), p=ratios))
-        try:
-            batch = next(iters[k])
-        except StopIteration:
-            iters[k] = iter(loaders[k]); batch = next(iters[k])
-        batch = {key: v.cuda(non_blocking=True) for key, v in batch.items()}
+        micro = []  # 1 回の更新の grad_accum 個の batch(同じ切り抜きの組の loader から)。CPU に置き、使うときだけ GPU に移す
+        for _ in range(cfg.grad_accum):
+            try:
+                mb = next(iters[k])
+            except StopIteration:
+                iters[k] = iter(loaders[k]); mb = next(iters[k])
+            # 画像は bf16 で持つ(CPU のメモリを半分に。パッチの埋め込みは autocast で bf16 にして計算するので結果は同じ)
+            micro.append({key: v.to(torch.bfloat16) if "crops" in key else v for key, v in mb.items()})
+        gpu = lambda mb: {key: v.cuda(non_blocking=True) for key, v in mb.items()}
         for g in opt.param_groups:  # この step の学習率と weight decay
             g["lr"] = (last_s if g["is_last_layer"] else lr_s)[step] * g["lr_mult"]
             g["weight_decay"] = wd_s[step] * g["wd_mult"]
         model.gram_before_step(step)
+        temp = float(temp_s[step])
         with torch.autocast("cuda", dtype=torch.bfloat16):
-            loss, parts = model(batch, float(temp_s[step]), float(local_s[step]) if local_s is not None else 1.0,
-                                float(gw_s[step]) if gw_s is not None else None)
+            # 1. 全部の batch の先生の出力を先に作り、DINO・iBOT の正解の Sinkhorn を 1 回の更新の全部の画像でまとめてかける
+            pre = [model.teacher_pass(gpu(mb), koleo_batches > 1) for mb in micro]
+            dino_sk = ChunkedSinkhorn(lambda i: model.teacher["dino_head"](pre[i]["cls"]), len(pre), temp)
+            ibot_sk = ChunkedSinkhorn(lambda i: model.teacher["ibot_head"](pre[i]["masked"]), len(pre), temp)
         opt.zero_grad(set_to_none=True)
-        loss.backward()
+        mons = []
+        for i, mb in enumerate(micro):  # 2. batch ごとに損失を計算して勾配を足す
+            grp = range(i // koleo_batches * koleo_batches, min(len(pre), (i // koleo_batches + 1) * koleo_batches))
+            others = [pre[j]["s_cls"] for j in grp if j != i]  # KoLeo の相手にする、同じ組のほかの batch の画像
+            with torch.autocast("cuda", dtype=torch.bfloat16):
+                p = {"t_out": pre[i], "t_cls": dino_sk(i), "t_patch": ibot_sk(i),
+                     "koleo_others": torch.cat(others, dim=1) if others else None}
+                loss, parts = model(gpu(mb), float(local_s[step]) if local_s is not None else 1.0,
+                                    float(gw_s[step]) if gw_s is not None else None, p)
+            (loss / cfg.grad_accum).backward()
+            mons.append(model.last_monitor)
+            del p
+        parts |= collapse_metrics(mons)  # 記録の損失は最後の batch の値、崩れの指標は全部の batch の値
+        del micro, pre, mons, dino_sk, ibot_sk
         for m in model.student.values():  # 公式と同じく、部品ごとに勾配の大きさの上限をかける
             torch.nn.utils.clip_grad_norm_(m.parameters(), cfg.clip_grad)
         opt.step()

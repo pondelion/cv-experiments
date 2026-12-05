@@ -78,6 +78,18 @@ class FrozenFeatureTriplet(ReIDMethod):
                             [p.negatives(n) for n in idx], a.mining, a.margin, self.rng)
         return loss, {}
 
+    def crop_transform(self):
+        """F2 と同じ前処理(features.crop: bilinear で 256 × 128、ImageNet の正規化)。"""
+        import torchvision.transforms as T
+        from mot.lib_common.reid.features import MEAN, STD
+        return T.Compose([T.Resize((256, 128)), T.ToTensor(), T.Normalize(MEAN.tolist(), STD.tolist())])
+
+    def features(self, x: torch.Tensor) -> torch.Tensor:
+        """固定した DINOv3 の CLS に head を通した特徴(DINOv3 は保存する重みに入れないので、初めて呼ばれたときに作る)。"""
+        if getattr(self, "_backbone", None) is None:
+            object.__setattr__(self, "_backbone", DINOv3Feature(DINOV3).to(x.device))
+        return self.head(self._backbone(x).float()).float()
+
     def embed(self, names: list[str]) -> dict:
         """head を通した評価のセットの特徴。
 

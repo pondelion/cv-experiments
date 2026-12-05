@@ -1,4 +1,4 @@
-"""SmallCap-style frozen CLIP/GPT-2 with trainable reduced cross-attention."""
+"""SmallCap-style retrieval captioner with a frozen image encoder and configurable GPT-2."""
 
 from pathlib import Path
 
@@ -19,7 +19,7 @@ class RetrievalCaptioner(CaptionModel):
 
     default_tokenizer = "hf"
     default_lm_name = "gpt2"
-    default_train_lm = False
+    default_train_lm = True
     default_train_backbone = False
 
     def __init__(self, vocabulary_size: int, token_ids: dict, prompt_tokens: dict,
@@ -30,8 +30,8 @@ class RetrievalCaptioner(CaptionModel):
                  max_length: int = 40, pretrained_lm: bool = True,
                  lm_config: dict | None = None, pretrained_clip: bool = True,
                  clip_config: dict | None = None, backbone: nn.Module | None = None,
-                 index: CaptionIndex | None = None):
-        """Assemble standard frozen models and newly initialized adaptation blocks.
+                 index: CaptionIndex | None = None, train_lm: bool = False):
+        """Assemble a frozen image encoder, a language decoder and reduced cross-attention.
 
         Args:
             vocabulary_size: Complete native tokenizer vocabulary including PAD.
@@ -53,6 +53,7 @@ class RetrievalCaptioner(CaptionModel):
             clip_config: Explicit random CLIP configuration for CPU tests.
             backbone: Optional visual block for CPU tests.
             index: Optional in-memory retrieval fixture for CPU tests.
+            train_lm: Update the language decoder, required for scratch language learning.
 
         Raises:
             ValueError: Tokens, model type, context length or retrieval identity differs.
@@ -88,18 +89,22 @@ class RetrievalCaptioner(CaptionModel):
             any(i >= vocabulary_size for i in row["token_ids"]) for row in self.index.records
         ):
             raise ValueError("Caption index contains tokens outside the LM vocabulary")
+        if (self.index is not None and self.index.metadata.get("embedding_modality") == "image"
+                and self.index.metadata["image_size"] != image_size):
+            raise ValueError("Image retrieval index resolution differs from query resolution")
         self.backbone = backbone if backbone is not None else CLIPBackbone(
             clip_name, image_size, pretrained_clip, clip_config,
         )
         self.backbone.requires_grad_(False)
         if pretrained_lm:
-            self.language_model = AutoModelForCausalLM.from_pretrained(lm_name)
+            self.language_model = AutoModelForCausalLM.from_pretrained(lm_name, dtype=torch.float32)
         else:
             if lm_config is None:
-                raise ValueError("Random GPT-2 requires an explicit lm_config")
-            settings = dict(lm_config)
-            config = AutoConfig.for_model(settings.pop("model_type"), **settings)
-            self.language_model = AutoModelForCausalLM.from_config(config)
+                config = AutoConfig.from_pretrained(lm_name)
+            else:
+                settings = dict(lm_config)
+                config = AutoConfig.for_model(settings.pop("model_type"), **settings)
+            self.language_model = AutoModelForCausalLM.from_config(config, dtype=torch.float32)
         config = self.language_model.config
         if config.model_type != "gpt2" or config.add_cross_attention:
             raise ValueError("Retrieval captioning requires a native GPT-2 model without existing cross-attention")
@@ -111,7 +116,7 @@ class RetrievalCaptioner(CaptionModel):
             # The only appended row is PAD. Keep reconstruction deterministic and frozen.
             with torch.no_grad():
                 self.language_model.get_input_embeddings().weight[native_size:].zero_()
-        self.language_model.requires_grad_(False)
+        self.language_model.requires_grad_(train_lm)
         config.add_cross_attention = True
         for block in self.language_model.transformer.h:
             block.crossattention = ReducedCrossAttention(
@@ -133,6 +138,7 @@ class RetrievalCaptioner(CaptionModel):
             "index_path": index_path, "index_sha256": index_sha256, "max_length": max_length,
             "pretrained_lm": pretrained_lm, "lm_config": lm_config,
             "pretrained_clip": pretrained_clip, "clip_config": clip_config,
+            "train_lm": train_lm,
         }
         self.train(self.training)
 
@@ -151,8 +157,10 @@ class RetrievalCaptioner(CaptionModel):
             ValueError: Native tokenizer or frozen-block policies are not selected.
         """
         if (options.tokenizer != "hf" or options.tokenizer_name != options.lm_name
-                or options.train_lm or options.train_backbone):
-            raise ValueError("Retrieval captioning requires its LM's HF tokenizer and frozen image encoder/LM")
+                or options.train_backbone):
+            raise ValueError("Retrieval captioning requires its LM's HF tokenizer and frozen image encoder")
+        if not options.pretrained_lm and not options.train_lm:
+            raise ValueError("Scratch language weights must be trainable")
         tokenizer = options.tokenizer_instance
         prompt = {"start": "Similar images show:\n", "separator": "\n\n",
                   "end": "\n\nThis image shows ", "no_retrieval": "This image shows "}
@@ -166,10 +174,10 @@ class RetrievalCaptioner(CaptionModel):
                 "retrieval_caption_length": options.retrieval_caption_length,
                 "index_path": str(options.retrieval_index) if options.retrieval_index else None,
                 "max_length": options.max_length, "pretrained_lm": options.pretrained_lm,
-                "pretrained_clip": options.pretrained_backbone}
+                "pretrained_clip": options.pretrained_backbone, "train_lm": options.train_lm}
 
     def train(self, mode: bool = True):
-        """Train only the new cross-attention and associated normalization blocks.
+        """Apply the chosen language update policy while keeping the image encoder frozen.
 
         Args:
             mode: Requested adapter training mode.
@@ -179,7 +187,7 @@ class RetrievalCaptioner(CaptionModel):
         """
         super().train(mode)
         self.backbone.eval()
-        self.language_model.eval()
+        self.language_model.train(mode if self.configuration["train_lm"] else False)
         for block in self.language_model.transformer.h:
             block.crossattention.train(mode)
             block.ln_cross_attn.train(mode)
@@ -257,8 +265,9 @@ class RetrievalCaptioner(CaptionModel):
             input_ids=inputs, attention_mask=mask,
             position_ids=(mask.cumsum(-1) - 1).clamp_min(0),
             encoder_hidden_states=visual, use_cache=False,
+            logits_to_keep=tokens.shape[1] - 1,
         )
-        return {"logits": output.logits[:, prompt.shape[1] - 1:], "targets": tokens[:, 1:],
+        return {"logits": output.logits, "targets": tokens[:, 1:],
                 "target_mask": tokens[:, 1:].ne(pad)}
 
     @torch.no_grad()
@@ -300,14 +309,14 @@ class RetrievalCaptioner(CaptionModel):
         return self.generate(images, image_ids)
 
     def optimizer_groups(self, learning_rate: float, backbone_lr: float) -> list[dict]:
-        """Expose only trainable adaptation parameters to the shared optimizer.
+        """Expose the selected language and attention parameters to the shared optimizer.
 
         Args:
             learning_rate: Adapter learning rate.
             backbone_lr: Unused because CLIP is frozen.
 
         Returns:
-            One adapter parameter group.
+            One group containing all trainable decoder and attention parameters.
         """
         return [{"params": [p for p in self.parameters() if p.requires_grad],
                  "lr": learning_rate, "base_lr": learning_rate, "min_lr": 1e-6}]
@@ -323,11 +332,14 @@ class RetrievalCaptioner(CaptionModel):
         """
         result = super().experiment_metadata(options)
         config = self.configuration
+        language_init = "事前学習済み" if config["pretrained_lm"] else "ランダム初期化"
+        language_policy = "更新" if config["train_lm"] else "凍結"
         result["condition"] = {"description": (
-            f'CLIP {config["clip_name"]}＋GPT-2 {config["lm_name"]}（両方凍結、'
-            f'縮小cross-attention学習、train caption検索k={config["retrieval_k"]}）'),
-            "image_size": config["image_size"], "train_backbone": False, "train_lm": False}
-        result["pretraining_overlap"] = "Pretrained CLIP/GPT-2 overlap with COCO is unverified"
+            f'CLIP画像encoder凍結＋GPT-2 {language_init}・{language_policy}＋縮小cross-attention'
+            f'（train検索k={config["retrieval_k"]}、{config["image_size"]}px）'),
+            "image_size": config["image_size"], "train_backbone": False,
+            "train_lm": config["train_lm"], "pretrained_lm": config["pretrained_lm"]}
+        result["pretraining_overlap"] = "Pretrained image encoder overlap with COCO is unverified"
         result["retrieval"] = self.index.metadata if self.index is not None else None
         return result
 
@@ -341,7 +353,8 @@ class RetrievalCaptioner(CaptionModel):
             Whether this weight can be omitted from an adapter checkpoint.
         """
         return ((self.configuration["pretrained_clip"] and key.startswith("backbone."))
-                or (self.configuration["pretrained_lm"] and key.startswith("language_model.")
+                or (self.configuration["pretrained_lm"] and not self.configuration["train_lm"]
+                    and key.startswith("language_model.")
                     and ".crossattention." not in key and ".ln_cross_attn." not in key))
 
     def checkpoint_state(self) -> dict:

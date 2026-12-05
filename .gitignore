@@ -16,3 +16,7 @@ segmentation/instance_segmentation/exp00104_light_configs/results/samples/
 segmentation/instance_segmentation/exp00105_backbone/results/samples/
 # exp00502 は見本が動画(mp4)で大きいので、ローカルだけに残す
 segmentation/instance_segmentation/exp00502_video_arch_comparison/results/samples/
+segmentation/instance_segmentation/exp00106_ssl_pretraining/results/backup_before_ssl_fix_20261203/*
+!segmentation/instance_segmentation/exp00106_ssl_pretraining/results/backup_before_ssl_fix_20261203/results/
+segmentation/instance_segmentation/exp00106_ssl_pretraining/results/backup_before_ssl_fix_20261203/results/*
+!segmentation/instance_segmentation/exp00106_ssl_pretraining/results/backup_before_ssl_fix_20261203/results/ssl_vis/

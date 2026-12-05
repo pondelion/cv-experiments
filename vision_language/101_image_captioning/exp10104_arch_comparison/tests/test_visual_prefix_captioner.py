@@ -56,6 +56,28 @@ class VisualPrefixTests(unittest.TestCase):
             lm_config=self.config, max_length=8,
         )
 
+    def test_half_precision_pretrained_lm_uses_fp32_training_state(self) -> None:
+        """Load an FP16 checkpoint into FP32 weights and AdamW moment buffers."""
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as directory:
+            self.model().language_model.half().save_pretrained(directory)
+            model = VisualPrefixCaptioner(
+                vocabulary_size=24, token_ids=self.ids, backbone_name="fixture",
+                backbone=FeatureBackbone(), pretrained=False, lm_name=directory,
+                train_lm=True, pretrained_lm=True, max_length=8,
+            )
+        self.assertTrue(all(p.dtype == torch.float32 for p in model.language_model.parameters()))
+        optimizer = torch.optim.AdamW(model.optimizer_groups(1e-3, 1e-5))
+        loss = CaptionCrossEntropy(ignore_index=1)(model.forward_train(self.batch), self.batch)
+        loss.backward()
+        optimizer.step()
+        for parameter in model.language_model.parameters():
+            if parameter.grad is not None:
+                self.assertEqual(optimizer.state[parameter]["exp_avg"].dtype, torch.float32)
+                self.assertEqual(optimizer.state[parameter]["exp_avg_sq"].dtype, torch.float32)
+                self.assertTrue(torch.isfinite(parameter).all())
+
     def test_caption_loss_matches_native_opt_with_ignored_prefix(self) -> None:
         """Exclude image positions and BOS while supervising every caption token/EOS."""
         model = self.model().eval()
@@ -75,6 +97,28 @@ class VisualPrefixTests(unittest.TestCase):
         expected = model.language_model(inputs_embeds=embeddings, attention_mask=attention,
                                         labels=labels, use_cache=False).loss
         torch.testing.assert_close(loss, expected)
+
+    def test_vocabulary_projection_skips_visual_positions(self) -> None:
+        """Preserve full-forward caption logits while projecting only caption positions."""
+        model = self.model().eval()
+        tokens = self.batch["tokens"][:, :-1]
+        prefix = model.projector(model.backbone(self.batch["images"]))
+        text = model.language_model.get_input_embeddings()(tokens)
+        mask = torch.cat((torch.ones(prefix.shape[:2], dtype=torch.bool), tokens.ne(1)), dim=1)
+        expected = model.language_model(
+            inputs_embeds=torch.cat((prefix, text), dim=1), attention_mask=mask,
+            use_cache=False,
+        ).logits[:, prefix.shape[1]:]
+        projected_lengths = []
+        hook = model.language_model.get_output_embeddings().register_forward_pre_hook(
+            lambda module, inputs: projected_lengths.append(inputs[0].shape[1]),
+        )
+        try:
+            actual = model.forward_train(self.batch)["logits"]
+        finally:
+            hook.remove()
+        torch.testing.assert_close(actual, expected)
+        self.assertEqual(projected_lengths, [tokens.shape[1]])
 
     def test_frozen_lm_still_backpropagates_to_projector(self) -> None:
         """A frozen LM is differentiable with respect to its visual input prefix."""

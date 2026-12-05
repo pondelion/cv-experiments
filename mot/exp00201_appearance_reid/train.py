@@ -1,12 +1,13 @@
 """exp00201: 見た目の特徴を学習する(mot/lib_common/reid/train.py の共通の学習のループ。方式は --method、方式の I/F は
 mot/lib_common/reid/methods/base.py)。
 
---method の名前と README の記号: frozen_feature_triplet = L0a、samevideo_infonce = L0b。
+--method の名前と README の記号: frozen_feature_triplet = L0a、samevideo_infonce = L0b、fastreid_sbs = L1。
 方式ごとの値は --args key=value(値は JSON として読む。例 --args margin=0.3 mining='"semihard"')。
 使い方(このフォルダで):
     ../../.venv/bin/python -u train.py --method frozen_feature_triplet --name l0a_dinov3_vitb_mlp_triplet
     ../../.venv/bin/python -u train.py --method samevideo_infonce --name l0b_sbs_r50_samevideo_infonce
-    (samevideo_infonce は先に make_crops.py で切り出しを保存する)
+    ../../.venv/bin/python -u train.py --method fastreid_sbs --name l1_fastreid_sbs_r50
+    (samevideo_infonce は先に make_crops.py で切り出しを保存する。fastreid_sbs は make_crops.py --orig の元の大きさの切り出し)
 """
 import argparse
 import dataclasses

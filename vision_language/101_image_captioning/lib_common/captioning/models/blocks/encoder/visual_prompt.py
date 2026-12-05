@@ -10,6 +10,34 @@ from ..attention.reduced_cross_attention import ReducedCrossAttention
 from .mlp_projector import MLPProjector
 
 
+class RetrievedTextProjection(nn.Module):
+    """Project pooled retrieved-token embeddings without an external text encoder."""
+
+    def __init__(self, embedding_dim: int, output_dim: int):
+        """Create a trainable projection from the scratch language embedding space.
+
+        Args:
+            embedding_dim: Native language token embedding width.
+            output_dim: Text feature width expected by the visual prompt module.
+        """
+        super().__init__()
+        self.projection = nn.Linear(embedding_dim, output_dim)
+
+    def forward(self, embeddings: torch.Tensor, mask: torch.Tensor) -> torch.Tensor:
+        """Mean-pool valid retrieval tokens and project their shared text feature.
+
+        Args:
+            embeddings: Retrieved language token embeddings B,T,D.
+            mask: Boolean B,T mask excluding padding.
+
+        Returns:
+            Projected retrieval features B,output_dim.
+        """
+        weights = mask.unsqueeze(-1).to(embeddings.dtype)
+        pooled = (embeddings * weights).sum(dim=1) / weights.sum(dim=1).clamp_min(1)
+        return self.projection(pooled)
+
+
 class VisualPrompt(nn.Module):
     """Refine image patches with semantic candidates sampled from retrieved text."""
 
@@ -19,7 +47,7 @@ class VisualPrompt(nn.Module):
         """Build two Gaussian parameter MLPs and one transformer fusion block.
 
         Args:
-            text_dim: Projected CLIP text embedding width.
+            text_dim: Projected retrieval-text feature width.
             visual_dim: Image patch width, also the semantic candidate width.
             samples: Number M of Gaussian semantic candidates per image.
             alpha: Scale of the additional trainable mean vector.
@@ -59,7 +87,7 @@ class VisualPrompt(nn.Module):
         """Use reparameterization so caption loss trains both distribution MLPs.
 
         Args:
-            text: Joined-caption CLIP text embeddings B,D.
+            text: Retrieved-caption features B,D.
 
         Returns:
             Semantic candidates B,M,K sampled independently during training.

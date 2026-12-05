@@ -151,12 +151,13 @@ visual grounding のうちマスクを出すタスク(RIS / RES・GRES・reasoni
 
 | exp | 何をするか |
 |---|---|
-| exp00401 | 語彙を広げた合成データ(LVIS の語彙など)+ クラスをテキストの埋め込みとの近さで決めるヘッド。学習に使うクラスと使わないクラスに分けて評価(LVIS・SegInW) |
-| exp00402 | SAM 3 からの蒸留で、小さく速いオープンボキャブラリーのモデルを作る |
-| exp00403 | 2 段の方式: クラスを問わずにマスクの候補を出すモデル + 候補ごとにクラスを選ぶ画像の判定モデル(decision model)。SAM 3 と精度・速度を比べる |
-| exp00404 | referring image segmentation(RIS / RES): 文(「左の赤い服の人」など)で指した 1 つの物体のマスクを出す。データは RefCOCO・RefCOCO+・RefCOCOg、指標は mIoU・oIoU。方式の調査・候補の選び方はこの exp で行う |
-| exp00405 | generalized RES(GRES): 文が指す物体が複数・0 個のこともある場合(gRefCOCO)。exp00404 の方式を広げる |
-| exp00406 | reasoning segmentation: 推論が要る文(「雨を防ぐのに使えるもの」など)で指した物体のマスク(ReasonSeg。LISA 系の、言語モデルとセグメンテーションモデルの組み合わせ) |
+| [exp00401](exp00401_ov_eval_and_baselines/README.md) | 基盤: 004xx で使うデータセット・split・評価の指標とコード・比較対象の基準を作る。COCO の画像をそのまま使えるデータセット(LVIS・RefCOCO 系。追加は注釈だけ)を主にする。split: 各タスクは公式の train で学習し、そのタスクの評価の画像を学習に使わない(データセットをまたぐときのリークは各 exp で確かめる)。LVIS は train 1 万枚(学習に含まれる 866 クラスが全部入るように選ぶ)・val 2,500 枚(LVIS train から取り分ける)・test 19,809 枚(LVIS val の全部。学習に含まれないクラスは 178 クラス・物体 1,200 個)、RES・GRES は公式の split。学習 1 本は約 4 時間に収める |
+| exp00402 | 決まった 8 クラスしか見分けられないモデルを、クラスの名前を言葉で与えれば、学習していないクラスも見つけられるモデルにする。(1) 分類の部分を、「物体の候補ごとの特徴」と「クラスの名前を文の符号化器(CLIP など)で変換した特徴」の近さでクラスを決める作りに替える。(2) 学習データは、LVIS のクラスの名前で生成した合成画像(exp002xx の作り方)。LVIS のよく出る・ときどき出るクラス(866)だけで学習し、まれなクラス(337)は学習に使わない。(3) 評価: LVIS val で、まれなクラスの mask AP(学習していないクラス)と、全部のクラスの mask AP を出す。加えて、学習と別の分野のデータ 25 種(SegInW)でも測る |
+| exp00403 | SAM 3 からの蒸留で、小さく速いオープンボキャブラリーのモデルを作る |
+| exp00404 | 2 段の方式: クラスを問わずにマスクの候補を出すモデル + 候補ごとにクラスを選ぶ画像の判定モデル(decision model)。SAM 3 と精度・速度を比べる |
+| exp00405 | referring image segmentation(RIS / RES): 文(「左の赤い服の人」など)で指した 1 つの物体のマスクを出す。データは RefCOCO・RefCOCO+・RefCOCOg、指標は mIoU・oIoU。方式の調査・候補の選び方はこの exp で行う |
+| exp00406 | generalized RES(GRES): 文が指す物体が複数・0 個のこともある場合(gRefCOCO)。exp00405 の方式を広げる |
+| exp00407 | reasoning segmentation: 推論が要る文(「雨を防ぐのに使えるもの」など)で指した物体のマスク(ReasonSeg。LISA 系の、言語モデルとセグメンテーションモデルの組み合わせ) |
 
 動画で文が指す物体のマスクを追う referring video object segmentation(RVOS。Ref-YouTube-VOS・MeViS)は、動画のフェーズ(005xx)の
 方式・評価と合わせて扱う(番号は動画のフェーズで決める)。

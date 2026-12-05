@@ -13,7 +13,7 @@ from .tokenizer import PretrainedTokenizer
 
 
 class CaptionIndex(nn.Module):
-    """Keep normalized caption vectors outside model checkpoints."""
+    """Keep normalized retrieval vectors outside model checkpoints."""
 
     def __init__(self, payload: dict):
         """Validate index rows and register nonpersistent search tensors.
@@ -29,15 +29,26 @@ class CaptionIndex(nn.Module):
         self.records = payload["records"]
         vectors = payload["embeddings"].float()
         ids = [row["annotation_id"] for row in self.records]
-        if (vectors.ndim != 2 or len(vectors) != len(ids) or not ids
+        vector_ids = payload.get("embedding_image_ids")
+        expected_vectors = len(vector_ids) if vector_ids is not None else len(ids)
+        if (vectors.ndim != 2 or len(vectors) != expected_vectors or not ids
                 or len(set(ids)) != len(ids) or not torch.isfinite(vectors).all()
                 or (vectors.norm(dim=1) == 0).any()
                 or any(not row["token_ids"] or any(type(i) is not int or i < 0
                                                   for i in row["token_ids"])
                        for row in self.records)):
             raise ValueError("Invalid caption index rows or embeddings")
+        self.image_records = None
+        if vector_ids is not None:
+            first_caption = {}
+            for row in self.records:
+                first_caption.setdefault(row["image_id"], row)
+            if len(set(vector_ids)) != len(vector_ids) or set(vector_ids) != set(first_caption):
+                raise ValueError("Image index must encode every training image exactly once")
+            self.image_records = [first_caption[image_id] for image_id in vector_ids]
         self.register_buffer("embeddings", F.normalize(vectors, dim=-1), persistent=False)
-        self.register_buffer("image_ids", torch.tensor([r["image_id"] for r in self.records]),
+        self.register_buffer("image_ids", torch.tensor(vector_ids if vector_ids is not None else
+                                                       [r["image_id"] for r in self.records]),
                              persistent=False)
 
     @classmethod
@@ -105,7 +116,8 @@ class CaptionIndex(nn.Module):
         if count > scores.shape[1] or (torch.isfinite(scores).sum(dim=1) < count).any():
             raise ValueError("Not enough retrieval candidates after same-image exclusion")
         neighbors = scores.topk(count, dim=-1).indices.cpu().tolist()
-        return [[self.records[i] for i in group] for group in neighbors]
+        records = self.image_records if self.image_records is not None else self.records
+        return [[records[i] for i in group] for group in neighbors]
 
     def search(self, queries: torch.Tensor, count: int,
                image_ids: list[int] | torch.Tensor | None = None) -> list[list[list[int]]]:
@@ -149,6 +161,9 @@ def build_caption_index(args) -> None:
         FileExistsError: Destination already exists.
         ValueError: Destination is outside this task or batch size is invalid.
     """
+    if getattr(args, "embedding_modality", "text") == "image":
+        build_image_caption_index(args)
+        return
     from transformers import AutoTokenizer, CLIPTextModelWithProjection
     from vision_language.lib_common.runtime import configure_device, log_event
 
@@ -188,4 +203,63 @@ def build_caption_index(args) -> None:
     torch.save(payload, temporary)
     temporary.replace(destination)
     log_event({"event": "caption_index_saved", "captions": len(rows),
+               "output": destination.relative_to(ROOT).as_posix(), "bytes": destination.stat().st_size})
+
+
+@torch.no_grad()
+def build_image_caption_index(args) -> None:
+    """Build an image-only CLIP index linked to training captions, without a text encoder.
+
+    Args:
+        args: Output, fixed split, image encoder, tokenizer and bounded device settings.
+
+    Raises:
+        ValueError: The destination or image set is invalid.
+        FileExistsError: The index already exists.
+    """
+    from functools import partial
+    from torch.utils.data import DataLoader
+    from .dataset import CaptionDataset, collate_captions, load_coco_caption_split
+    from ..models.blocks.backbone.clip_backbone import CLIPBackbone
+    from vision_language.lib_common.runtime import configure_device, precision_context, log_event
+
+    destination = (ROOT / args.output).resolve()
+    if not destination.is_relative_to(ROOT / "vision_language/101_image_captioning") or args.batch_size < 1:
+        raise ValueError("Save the index under image captioning with a positive batch size")
+    if destination.exists():
+        raise FileExistsError("Caption index already exists; reuse it")
+    definition = load_split_set(args.split_set)
+    tokenizer = PretrainedTokenizer(args.lm_name)
+    device, _ = configure_device(args.device, args.max_vram_gib, args.reserve_free_gib,
+                                 args.cpu_threads)
+    encoder = CLIPBackbone(args.clip_name, args.image_size).to(device).eval()
+    reference = ROOT / definition["splits"]["train"]["reference"]
+    images, captions = load_coco_caption_split(reference, image_ids=definition["image_ids"]["train"])
+    dataset = CaptionDataset(reference, images, captions, encoder.transform, tokenizer, 40, first_only=True)
+    loader = DataLoader(dataset, batch_size=args.batch_size, num_workers=args.image_workers,
+                        collate_fn=partial(collate_captions, pad_token_id=tokenizer.pad_token_id),
+                        pin_memory=device.type == "cuda",
+                        multiprocessing_context="spawn" if args.image_workers else None)
+    vectors, image_ids = [], []
+    log_event({"event": "image_caption_index_preparation_started", "images": len(dataset),
+               "output": destination.relative_to(ROOT).as_posix()})
+    for batch in loader:
+        with precision_context(device):
+            _, embeddings = encoder.encode_images(batch["images"].to(device, non_blocking=True))
+        vectors.append(F.normalize(embeddings.float(), dim=-1).cpu().half())
+        image_ids.extend(batch["image_ids"])
+    records = [{"annotation_id": row["id"], "image_id": row["image_id"], "caption": row["caption"],
+                "token_ids": tokenizer.backend.encode(row["caption"], add_special_tokens=False)}
+               for row in training_records(definition)]
+    payload = {"metadata": {"version": 1, "split_set": provenance(definition),
+                             "clip_name": args.clip_name, "tokenizer": tokenizer.configuration,
+                             "embedding_modality": "image", "image_size": args.image_size,
+                             "caption_selection": "first annotation per retrieved image"},
+               "records": records, "embedding_image_ids": image_ids, "embeddings": torch.cat(vectors)}
+    CaptionIndex(payload)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    temporary = destination.with_suffix(destination.suffix + ".tmp")
+    torch.save(payload, temporary)
+    temporary.replace(destination)
+    log_event({"event": "image_caption_index_saved", "images": len(image_ids), "captions": len(records),
                "output": destination.relative_to(ROOT).as_posix(), "bytes": destination.stat().st_size})

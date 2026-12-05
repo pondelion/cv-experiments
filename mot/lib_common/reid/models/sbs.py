@@ -7,6 +7,8 @@
     - pooling: GeM(p は学習する。初期値 3)
     - head: BNNeck(BatchNorm1d、bias は学習しない)。特徴は BN の後(NECK_FEAT: after)
     - 入力: 384 × 128
+    - stem の max pooling: 公式は余白なし・端は切り上げ(MaxPool2d(3, 2, ceil_mode=True))。official_maxpool=False(L0b で使った形)は
+      timm の resnet50 のまま(余白 1)。出力の大きさは同じで、端の値だけが違う
 損失(ID の分類・triplet など)は学習のしかた(L)ごとに別に付ける。
 形の記号: B = 切り出しの数、C = チャネル、H・W = 特徴の縦・横、N = H × W、D = 特徴の次元(2048)。
 """
@@ -103,16 +105,18 @@ class SBS(nn.Module):
 
     Args:
         pretrained: ImageNet の重みから始める。
+        official_maxpool: stem の max pooling を公式の形(余白なし・端は切り上げ)にする。L0b は False で学習した。
     """
 
     crop_size = CROP_SIZE
 
-    def __init__(self, pretrained: bool = True):
+    def __init__(self, pretrained: bool = True, official_maxpool: bool = False):
         super().__init__()
         r = timm.create_model("resnet50.tv_in1k", pretrained=pretrained)
         r.layer4[0].conv2.stride = (1, 1)  # 最後の段の stride を 1 に(公式の LAST_STRIDE: 1)
         r.layer4[0].downsample[0].stride = (1, 1)
-        self.stem = nn.Sequential(r.conv1, r.bn1, r.act1, r.maxpool)
+        pool = nn.MaxPool2d(kernel_size=3, stride=2, ceil_mode=True) if official_maxpool else r.maxpool
+        self.stem = nn.Sequential(r.conv1, r.bn1, r.act1, pool)
         self.layers = nn.Sequential(r.layer1, _with_nonlocal(r.layer2, 512, 2), _with_nonlocal(r.layer3, 1024, 3), r.layer4)
         self.pool = GeM()
         self.neck = nn.BatchNorm1d(2048)

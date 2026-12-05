@@ -58,6 +58,69 @@
             "input_size": 384
           },
           "seconds": 0.6906758779950906
+        },
+        {
+          "candidate": "A",
+          "run": "a_384_imagenet1k_backbone_trainable",
+          "caption": "a cat is sitting on the floor in a house.",
+          "checkpoint": "vision_language/101_image_captioning/exp10104_arch_comparison/runs/a_384_imagenet1k_backbone_trainable/best.pt",
+          "checkpoint_sha256": "089fd74b2a1390c2c1043b53969b34ac2269d8aed635589aa9366a678a90004a",
+          "selected_epoch": 5.0,
+          "generation": {
+            "strategy": "greedy",
+            "device": "cpu",
+            "dtype": "float32",
+            "input_size": 384
+          },
+          "seconds": 0.6619890030124225
+        },
+        {
+          "candidate": "B",
+          "run": "b_384_clip_backbone_frozen_opt125m_scratch_trainable",
+          "caption": "A cat is standing on the sidewalk with a cat in the background.",
+          "checkpoint": "vision_language/101_image_captioning/exp10104_arch_comparison/runs/b_384_clip_backbone_frozen_opt125m_scratch_trainable/best.pt",
+          "checkpoint_sha256": "bfcdb27aab72c74b9caf9f15cab2e999d95bae79092c37924563ad00a2aeef47",
+          "selected_epoch": 8.0,
+          "generation": {
+            "strategy": "greedy",
+            "device": "cpu",
+            "dtype": "float32",
+            "input_size": 384,
+            "max_length_including_bos_eos": 77
+          },
+          "seconds": 1.680592021002667
+        },
+        {
+          "candidate": "C",
+          "run": "c_384_clip_backbone_frozen_opt125m_scratch_ser_trainable",
+          "caption": "A cat sitting on a chair in front of a mirror.",
+          "checkpoint": "vision_language/101_image_captioning/exp10104_arch_comparison/runs/c_384_clip_backbone_frozen_opt125m_scratch_ser_trainable/best.pt",
+          "checkpoint_sha256": "ff6e90dc8bf9cf3ba53df43e22fa7291960c590fb5d53ebf27b89f6b1758070b",
+          "selected_epoch": 11.0,
+          "generation": {
+            "strategy": "greedy",
+            "device": "cpu",
+            "dtype": "float32",
+            "input_size": 384,
+            "max_length_including_bos_eos": 77
+          },
+          "seconds": 2.7915504520060495
+        },
+        {
+          "candidate": "D0",
+          "run": "d0_384_clip_backbone_frozen_gpt2_scratch_retrieval_trainable",
+          "caption": "A cat standing on a floor next to a door.",
+          "checkpoint": "vision_language/101_image_captioning/exp10104_arch_comparison/runs/d0_384_clip_backbone_frozen_gpt2_scratch_retrieval_trainable/best.pt",
+          "checkpoint_sha256": "e7111c5f90464a118f4c28dba473d5f54eb05b5c1e008eb0d0ba9dd557e34699",
+          "selected_epoch": 6.0,
+          "generation": {
+            "strategy": "greedy",
+            "device": "cpu",
+            "dtype": "float32",
+            "input_size": 384,
+            "max_length_including_bos_eos": 77
+          },
+          "seconds": 0.613668592995964
         }
       ]
     },
@@ -118,6 +181,69 @@
             "input_size": 384
           },
           "seconds": 0.6375243299989961
+        },
+        {
+          "candidate": "A",
+          "run": "a_384_imagenet1k_backbone_trainable",
+          "caption": "a man riding a bike down a road.",
+          "checkpoint": "vision_language/101_image_captioning/exp10104_arch_comparison/runs/a_384_imagenet1k_backbone_trainable/best.pt",
+          "checkpoint_sha256": "089fd74b2a1390c2c1043b53969b34ac2269d8aed635589aa9366a678a90004a",
+          "selected_epoch": 5.0,
+          "generation": {
+            "strategy": "greedy",
+            "device": "cpu",
+            "dtype": "float32",
+            "input_size": 384
+          },
+          "seconds": 0.5461403549998067
+        },
+        {
+          "candidate": "B",
+          "run": "b_384_clip_backbone_frozen_opt125m_scratch_trainable",
+          "caption": "A man riding a bike down a road.",
+          "checkpoint": "vision_language/101_image_captioning/exp10104_arch_comparison/runs/b_384_clip_backbone_frozen_opt125m_scratch_trainable/best.pt",
+          "checkpoint_sha256": "bfcdb27aab72c74b9caf9f15cab2e999d95bae79092c37924563ad00a2aeef47",
+          "selected_epoch": 8.0,
+          "generation": {
+            "strategy": "greedy",
+            "device": "cpu",
+            "dtype": "float32",
+            "input_size": 384,
+            "max_length_including_bos_eos": 77
+          },
+          "seconds": 1.7369072820001747
+        },
+        {
+          "candidate": "C",
+          "run": "c_384_clip_backbone_frozen_opt125m_scratch_ser_trainable",
+          "caption": "A man riding a bike on the back of a road.",
+          "checkpoint": "vision_language/101_image_captioning/exp10104_arch_comparison/runs/c_384_clip_backbone_frozen_opt125m_scratch_ser_trainable/best.pt",
+          "checkpoint_sha256": "ff6e90dc8bf9cf3ba53df43e22fa7291960c590fb5d53ebf27b89f6b1758070b",
+          "selected_epoch": 11.0,
+          "generation": {
+            "strategy": "greedy",
+            "device": "cpu",
+            "dtype": "float32",
+            "input_size": 384,
+            "max_length_including_bos_eos": 77
+          },
+          "seconds": 3.3259918249677867
+        },
+        {
+          "candidate": "D0",
+          "run": "d0_384_clip_backbone_frozen_gpt2_scratch_retrieval_trainable",
+          "caption": "A man riding a bike down a street.",
+          "checkpoint": "vision_language/101_image_captioning/exp10104_arch_comparison/runs/d0_384_clip_backbone_frozen_gpt2_scratch_retrieval_trainable/best.pt",
+          "checkpoint_sha256": "e7111c5f90464a118f4c28dba473d5f54eb05b5c1e008eb0d0ba9dd557e34699",
+          "selected_epoch": 6.0,
+          "generation": {
+            "strategy": "greedy",
+            "device": "cpu",
+            "dtype": "float32",
+            "input_size": 384,
+            "max_length_including_bos_eos": 77
+          },
+          "seconds": 0.47696955397259444
         }
       ]
     },
@@ -179,6 +305,69 @@
             "input_size": 384
           },
           "seconds": 0.6645059820002643
+        },
+        {
+          "candidate": "A",
+          "run": "a_384_imagenet1k_backbone_trainable",
+          "caption": "a <unk> <unk> <unk> with a <unk> in the background.",
+          "checkpoint": "vision_language/101_image_captioning/exp10104_arch_comparison/runs/a_384_imagenet1k_backbone_trainable/best.pt",
+          "checkpoint_sha256": "089fd74b2a1390c2c1043b53969b34ac2269d8aed635589aa9366a678a90004a",
+          "selected_epoch": 5.0,
+          "generation": {
+            "strategy": "greedy",
+            "device": "cpu",
+            "dtype": "float32",
+            "input_size": 384
+          },
+          "seconds": 0.5512236520007718
+        },
+        {
+          "candidate": "B",
+          "run": "b_384_clip_backbone_frozen_opt125m_scratch_trainable",
+          "caption": "A yellow and white fire hydrant sitting on a lush green field.",
+          "checkpoint": "vision_language/101_image_captioning/exp10104_arch_comparison/runs/b_384_clip_backbone_frozen_opt125m_scratch_trainable/best.pt",
+          "checkpoint_sha256": "bfcdb27aab72c74b9caf9f15cab2e999d95bae79092c37924563ad00a2aeef47",
+          "selected_epoch": 8.0,
+          "generation": {
+            "strategy": "greedy",
+            "device": "cpu",
+            "dtype": "float32",
+            "input_size": 384,
+            "max_length_including_bos_eos": 77
+          },
+          "seconds": 1.8513902339909691
+        },
+        {
+          "candidate": "C",
+          "run": "c_384_clip_backbone_frozen_opt125m_scratch_ser_trainable",
+          "caption": "A a red and white fire hydrant with a black and red ribbon on top.",
+          "checkpoint": "vision_language/101_image_captioning/exp10104_arch_comparison/runs/c_384_clip_backbone_frozen_opt125m_scratch_ser_trainable/best.pt",
+          "checkpoint_sha256": "ff6e90dc8bf9cf3ba53df43e22fa7291960c590fb5d53ebf27b89f6b1758070b",
+          "selected_epoch": 11.0,
+          "generation": {
+            "strategy": "greedy",
+            "device": "cpu",
+            "dtype": "float32",
+            "input_size": 384,
+            "max_length_including_bos_eos": 77
+          },
+          "seconds": 4.067432722018566
+        },
+        {
+          "candidate": "D0",
+          "run": "d0_384_clip_backbone_frozen_gpt2_scratch_retrieval_trainable",
+          "caption": "A lone elephant stands in the grass near the bushes.",
+          "checkpoint": "vision_language/101_image_captioning/exp10104_arch_comparison/runs/d0_384_clip_backbone_frozen_gpt2_scratch_retrieval_trainable/best.pt",
+          "checkpoint_sha256": "e7111c5f90464a118f4c28dba473d5f54eb05b5c1e008eb0d0ba9dd557e34699",
+          "selected_epoch": 6.0,
+          "generation": {
+            "strategy": "greedy",
+            "device": "cpu",
+            "dtype": "float32",
+            "input_size": 384,
+            "max_length_including_bos_eos": 77
+          },
+          "seconds": 0.4962584260501899
         }
       ]
     }

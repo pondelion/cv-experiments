@@ -2,7 +2,7 @@
 
 ## 目的
 
-画像全体から英語の短い説明文を生成するモデルを実装・学習し、同じ COCO Captions・Karpathy split と評価コードで精度を比較する。[exp10103](../exp10103_methods_survey/README.md) で選定した自作 caption decoder と、小型の事前学習済み LM に自作 projector を接続する方式を中心に、接続方法・言語事前学習・自己修正・retrieval・query 圧縮・対照学習・視覚 token 圧縮・拡散生成による違いを調べる。
+画像全体から英語の短い説明文を生成するモデルを実装・学習し、同じ COCO Captions・Karpathy split と評価コードで精度を比較する。[exp10103](../exp10103_methods_survey/README.md) で選定した自作 caption decoder と、小型のランダム初期化LMに自作projectorを接続する方式を中心に、接続方法・自己修正・retrieval・query 圧縮・対照学習・視覚 token 圧縮・拡散生成による違いを調べる。
 
 **同じ exp 内で、①スクラッチ独自実装＋スクラッチ学習、②既存学習済みモデルの zero-shot 評価、③既存学習済みモデルの fine-tuning の 3 区分を比較する。** 実施順序も①→②→③とし、自作方式を先に進める。
 
@@ -10,11 +10,11 @@
 
 | 区分 | モデルの作り方・初期値 | 本実験で行う学習 | 比較の目的 |
 |---|---|---|---|
-| ① スクラッチ独自実装＋スクラッチ学習 | caption decoder・接続部・学習処理を自作。新設部分はランダム初期化。backbone・既存 LM の利用範囲は方式ごとに明記 | COCO Karpathy train で captioning を学習 | 自作アーキテクチャ間の精度差と学習特性を比較 |
+| ① スクラッチ独自実装＋スクラッチ学習 | caption decoder・接続部・学習処理を自作。事前学習重みは画像backboneのみ使用可能。言語decoder・LM・接続部はランダム初期化 | COCO Karpathy train で captioning を学習 | 自作アーキテクチャ間の精度差と学習特性を比較 |
 | ② 既存学習済みモデル＋zero-shot | 公開 VLM の checkpoint・標準実装を使用 | 追加学習なし。prompt に正解 caption の例を入れない | 公開 checkpoint をそのまま使った場合の参照値を得る |
 | ③ 既存学習済みモデル＋fine-tuning | ②と同一 revision の checkpoint から開始 | COCO Karpathy train で追加学習。全体更新・部分更新・LoRA などの更新範囲を記録 | 同じ初期モデルに対する、追加学習前後の精度差を比較 |
 
-①の「スクラッチ学習」は自作 captioning 部分の学習を指す。既定方針どおり timm・Transformers の標準モデルと学習済み重みは利用可能であり、全重みのランダム初期化とは区別する。A・H・I は自作 decoder をランダム初期化し、B・C・E は学習済み OPT、D0・D は CLIP・GPT-2 を利用するため、結果にはそれぞれの初期値を明示する。
+**①で使用できる事前学習重みは画像backboneのみ。** 言語decoder・LM・projectorなど、それ以外の学習部分はランダム初期化する。timm・Transformersなどの標準ライブラリで構造を利用することと、事前学習重みを利用することは区別する。BはOPT-125Mの構造・tokenizerのみを利用し、LMとprojectorをCOCO上でスクラッチ学習する。C・D0・D・Eも①として実施する際はこの初期化条件に合わせる。言語側の事前学習重みを利用する条件は①に含めず、②・③として区別する。
 
 ②の zero-shot は**本実験での追加学習・正解 caption の例示なし**という運用条件であり、評価データが過去の学習に含まれないことを保証しない。配布元による既存 fine-tuning と、本実験の③による追加 fine-tuning は別々に記録する。
 
@@ -27,10 +27,10 @@
 | 順序 | 区分・ID | 方式・モデル | 実装・学習する部分 | 比較する内容 |
 |---|---|---|---|---|
 | 1 | ①・A | ViT + 自作 Transformer decoder | decoder・画像 cross-attention・学習・生成を自作 | 特定論文の再現ではない共通基準。COCO固定単語語彙と、CLIP凍結＋CLIP BPE全語彙を別条件で比較 |
-| 2 | ①・B | MM-SeR の軽量 captioner を参考にした小型 LM + projector | 実装済み・未学習。MLP projector・visual prefix・loss maskを自作し、標準OPT-125Mと接続 | A に対する接続構造と言語事前学習を含む差 |
-| 3 | ①・C | MM-SeR 系 multimodal self-refinement | 実装済み・未学習。BにSeR-Connector・複数層の画像特徴・修正学習を追加 | B に対する画像を再参照する修正の効果 |
-| 4 | ①・D0 | SmallCap 系 retrieval-augmented captioner | 実装済み・未学習。train-only retrieval・prompt 構築・縮小 cross-attention を自作。CLIP・GPT-2 は標準モデルを利用 | 検索なし条件との比較、D の共通基準 |
-| 5 | ①・D | ViPCap 系 visual prompt | 実装済み・未学習。D0 に分布パラメータを予測する MLP・Gaussian sampling・patch との照合・fusion を自作して追加 | 同じ検索結果・encoder・LM に対する ViP module の効果 |
+| 2 | ①・B | MM-SeR の軽量 captioner を参考にした小型 LM + projector | MLP projector・visual prefix・loss maskを自作し、ランダム初期化した標準OPT-125Mと接続 | Aに対する接続構造・decoder構造と語彙の違い（BのLMはランダム初期化） |
+| 3 | ①・C | MM-SeR 系 multimodal self-refinement | BにSeR-Connector・複数層の画像特徴・修正学習を追加 | B に対する画像を再参照する修正の効果 |
+| 4 | ①・D0 | SmallCap 系 retrieval-augmented captioner | train画像検索・prompt構築・縮小cross-attentionを自作。CLIP画像encoderのみ事前学習済み、GPT-2はランダム初期化 | 検索なし条件との比較、D の共通基準 |
+| 5 | ①・D | ViPCap 系 visual prompt | D0に検索文のembedding集約・射影、分布MLP・Gaussian sampling・patch照合・fusionを自作して追加 | 同じ検索結果・encoder・LM に対する ViP module の効果 |
 | 6 | ①・E | BLIP-2 を参考にした小型 query-based connector | 実装済み・未学習。learnable query・self/cross-attention・LM への projection を自作 | B の全 patch prefix に対する query による画像 token 圧縮・接続の差 |
 | 7 | ①・F | CoCa を参考にした captioning + contrastive learning | 実装済み・未学習。text-only / multimodal decoder・画像/text pooling・対照損失を自作 | 同一構造の caption loss のみと、caption + contrastive loss の比較 |
 | 8 | ①・G | RFI 系 visual token refinement | 実装済み・未学習。A の画像 encoder 内に token Reduction・Fusion・Insertion を自作して追加 | A に対する視覚 token 圧縮の精度・速度の差。独立 captioner ではなく追加モジュール比較 |
@@ -87,9 +87,9 @@ D0・D の検索索引は Karpathy train のみから作り、学習時には同
 | 項目 | 条件 |
 |---|---|
 | A・B の画像 encoder | 初期候補は `timm/vit_base_patch16_clip_224.openai`。同じcheckpoint・384解像度・画像変換を使用。AはCLIP・ImageNet-1kと凍結・非凍結を区別 |
-| B の LM | 初期候補は `facebook/opt-125m`。既存 LM・tokenizer を使用し、凍結範囲と学習対象を記録する |
+| B の LM | `facebook/opt-125m`の構造・tokenizerを使用。LM重みはランダム初期化し、projectorとともに学習する |
 | 自作方式の学習 | 自己回帰型のA〜Gはcross-entropyによる次トークン予測を基本とする。Hは連続表現のdenoising loss、Iはmask位置のtoken復元lossを用いる。captionのshiftは自己回帰型に適用し、全方式でEOS / PADと画像・prompt部分のloss対象を確認する。SCST などの追加学習は基準条件と分ける |
-| 学習量 | 共通trainを最大100 epochs、実効batch 32。val CIDEr-Dのearly stopping（patience 20、min_delta 0.005）。micro-batchは勾配蓄積で揃える。実測時間・更新範囲・事前学習を併記 |
+| 学習量 | 共通trainを最大100 epochs、実効batch 32。val CIDEr-Dのearly stopping（毎epoch評価では原則patience 5、min_delta 0.005）。micro-batchは勾配蓄積で揃える。実測時間・更新範囲・事前学習を併記 |
 | checkpoint 選択 | 共通val 1,000画像を毎epoch評価し、CIDEr-D最大のcheckpointを選ぶ。testは5 epochsごとに現時点のモデルを評価し、収束後はval最良checkpointで全指標を評価 |
 | 生成 | 英語の短文を生成する。生成長・greedy / beam / sampling・EOS・繰り返し抑制を記録する。VLM の task token・chat template・prompt・出力抽出規則も固定する |
 | 最終評価 | 全モデルに同じ test 画像・参照文・評価コードを使用する。test の参照文を使って設定を調整しない |
@@ -107,9 +107,13 @@ A と B は decoder の構造と初期値の両方が異なるため、精度差
 
 | モデル・run | 条件 | 学習epoch | 選択epoch | BLEU-4 | METEOR | ROUGE-L | CIDEr-D | SPICE | CHAIR_i | CHAIR_s |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| A / a_384_clip_backbone_frozen | CLIPの画像特徴＋COCOで学習した固定語彙captioner（ViT-B/16、backbone凍結、384×384） | 32 | 12 | 28.88 | 25.50 | 53.02 | 96.80 | 18.96 | 8.01 | 11.80 |
-| A / a_384_clip_backbone_trainable | CLIPの画像特徴＋COCOで学習した固定語彙captioner（ViT-B/16、backbone非凍結、384×384） | 100 | 5 | 31.38 | 26.05 | 54.46 | 102.56 | 19.62 | 5.93 | 8.60 |
-| A / a_384_imagenet1k_backbone_frozen | ImageNet-1k事前学習の画像特徴＋COCOで学習した固定語彙captioner（ViT-B/16、backbone凍結、384×384） | 30 | 10 | 25.76 | 23.46 | 50.29 | 83.37 | 16.52 | 13.23 | 18.54 |
+| A / a 384 clip backbone frozen | CLIPの画像特徴＋COCOで学習した固定語彙captioner（ViT-B/16、backbone凍結、384×384） | 32 | 12 | 28.88 | 25.50 | 53.02 | 96.80 | 18.96 | 8.01 | 11.80 |
+| A / a 384 clip backbone trainable | CLIPの画像特徴＋COCOで学習した固定語彙captioner（ViT-B/16、backbone非凍結、384×384） | 100 | 5 | 31.38 | 26.05 | 54.46 | 102.56 | 19.62 | 5.93 | 8.60 |
+| A / a 384 imagenet1k backbone frozen | ImageNet-1k事前学習の画像特徴＋COCOで学習した固定語彙captioner（ViT-B/16、backbone凍結、384×384） | 30 | 10 | 25.76 | 23.46 | 50.29 | 83.37 | 16.52 | 13.23 | 18.54 |
+| A / a 384 imagenet1k backbone trainable | ImageNet-1k事前学習の画像特徴＋COCOで学習した固定語彙captioner（ViT-B/16、backbone非凍結、384×384） | 25 | 5 | 27.78 | 24.44 | 51.90 | 90.01 | 17.77 | 9.32 | 13.34 |
+| B / b 384 clip backbone frozen opt125m scratch trainable | CLIP画像encoder凍結＋ランダム初期化OPT-125M・自作MLP（384px、事前学習LM不使用） | 11 | 8 | 26.61 | 24.08 | 51.26 | 88.18 | 17.12 | 11.69 | 16.80 |
+| C / c 384 clip backbone frozen opt125m scratch ser trainable | CLIP画像encoder凍結＋Bのepoch 8から追加学習したOPT-125M・SeR-Connector（384px、2段階生成、外部の事前学習済みLM不使用） | 16 | 11 | 22.35 | 21.86 | 48.03 | 74.00 | 15.11 | 16.98 | 22.26 |
+| D0 / d0 384 clip backbone frozen gpt2 scratch retrieval trainable | CLIP ViT-B/32画像encoder凍結＋ランダム初期化GPT-2・縮小cross-attention（384px、train画像検索k=4） | 8 | 6 | 26.90 | 24.41 | 51.26 | 89.51 | 17.98 | 9.40 | 13.68 |
 
 ### ② val 精度の epoch 推移
 
@@ -122,6 +126,13 @@ A と B は decoder の構造と初期値の両方が異なるため、精度差
 ### ③ 結果の考察
 
 <!-- CAPTION_DISCUSSION_START -->
+- 最高CIDEr-DはAのCLIP非凍結102.56。CLIP凍結ではA 96.80、D0 89.51、B 88.18、C 74.00（D0は別の画像backbone）。
+- D0はBより誤物体言及が少ない。ただし検索なし対照は未実施であり、改善を検索単独の効果とは断定できない。
+- Cの修正学習はBを改善しなかった。Web画像の未知主体への誤認は全方式に残る。
+
+<details>
+<summary>詳細考察：Aの事前学習・凍結条件の比較</summary>
+
 - **CLIPでは非凍結条件の方がtest精度は高い。** 同じtest全5,000画像で、非凍結はCIDEr-D 102.56・BLEU-4 31.38、凍結は96.80・28.88となり、非凍結がそれぞれ5.76・2.50上回った。METEOR・ROUGE-L・SPICEも非凍結が高い。val最良CIDEr-Dの差は0.66にとどまるが、testでは同等の精度とはならなかった。
 - **CLIPの凍結条件は物体のhallucinationも多い。** CHAIR_iは凍結8.01%に対して非凍結5.93%、CHAIR_sは11.80%に対して8.60%。誤物体言及は凍結647 / 8,080件、非凍結464 / 7,830件で、誤物体言及を含む文は590 / 5,000件と430 / 5,000件だった。CHAIRは個数・動作・関係の誤りすべてを測る指標ではない。
 - **CLIPの両条件とも最良checkpointは早期に得られ、その後は過学習の傾向がある。** 非凍結はepoch 5のval CIDEr-D 105.24からepoch 100で88.70へ、凍結はepoch 12の104.58からepoch 32で94.27へ低下した。凍結は20 epochs改善せずearly stoppingした。test表は両条件ともval最良checkpointを使うが、非凍結100 epochs・凍結32 epochsと学習量・停止規則は異なる。
@@ -129,10 +140,41 @@ A と B は decoder の構造と初期値の両方が異なるため、精度差
 - **CLIPのWeb画像でも説明の誤りが残る。** 自転車の画像は両条件とも場面を捉える一方、猫の画像では凍結が写っていないcouchを言及した。COCOの80物体クラス外のキノコ画像では、非凍結が`a small white <unk> ...`、凍結が`a black and white photo of a person in a <unk>.`と生成し、いずれも主体を適切に説明できなかった。`<unk>`は学習時の語彙外単語の置換tokenであり、未知物体の検出や不確かさの校正を意味しない。
 - **凍結ViT-B/16ではCLIP事前学習がImageNet-1k事前学習を上回った。** ImageNet凍結のtestはCIDEr-D 83.37・BLEU-4 25.76で、CLIP凍結の96.80・28.88より13.43・3.13低い。CHAIR_iも13.23%対8.01%、CHAIR_sも18.54%対11.80%と誤物体言及が増えた。共通split・同じdecoder・実効batch 32で比較しているが、入力LayerNorm・patch projection bias・RGB正規化、micro-batch（ImageNet 4／CLIP 32）や最適化過程も異なるため、差のすべてを事前学習データだけへ帰属させない。
 - **ImageNet凍結でも初期から一定のcaption精度が得られる。** val CIDEr-Dはepoch 1で74.96、最良のepoch 10で89.60、終了epoch 30で80.21。CLIP凍結のepoch 1は87.84だった。ImageNet特徴からもCOCOの画像・文対応を学習できているが、この結果だけで事前学習・split・実装に関するすべてのデータリークを否定することはできない。ImageNet条件もpatience 20でearly stoppingし、最終比較にはepoch 10を使う。
-- **ImageNet条件の予測は一様に劣るわけではないが、場面・主体の取り違えがある。** 固定testの321195ではparking meterを捉える一方、68864ではテレビを見る集団をwoman・child on her lapと誤記述した。Webの自転車は説明できるが、猫では写っていないchairを言及し、キノコはwhite and blue birdと誤認した。ImageNet事前学習への置換でも、COCO固定語彙captionerの未知主体への一般化が保証されるわけではない。
+- **ImageNet凍結条件の予測には、場面・主体の取り違えがある。** 固定testの321195ではparking meterを捉える一方、68864ではテレビを見る集団をwoman・child on her lapと誤記述した。Webの自転車は説明できるが、猫では写っていないchairを言及し、キノコはwhite and blue birdと誤認した。ImageNet事前学習への置換でも、COCO固定語彙captionerの未知主体への一般化が保証されるわけではない。
+- **ImageNetでも非凍結で精度が改善した。** 凍結に対してtest CIDEr-Dは83.37から90.01（+6.64）、BLEU-4は25.76から27.78（+2.03）、SPICEは16.52から17.77へ改善した。CHAIR_iは13.23%から9.32%、CHAIR_sは18.54%から13.34%へ低下した。ただしCLIP非凍結のCIDEr-D 102.56には届かず、backboneの更新だけで事前学習条件の差は解消していない。
+- **ImageNet非凍結も早期のcheckpointが最良だった。** val CIDEr-Dはepoch 5で93.28、終了epoch 25で75.93。20 epochs改善せず停止したため、test・サンプル予測にはepoch 5を使用する。固定testでは列車の場面を記述できる一方、321195のparking meterへの言及が失われるなど、非凍結がすべての画像で優れるわけではない。Webの猫はfloorと説明できたが、キノコは複数の`<unk>`を含む文となり、固定語彙captionerの未知主体への限界は残る。
+
+</details>
+
+<details>
+<summary>詳細考察：Bのスクラッチ学習とAとの比較</summary>
+
+- **CLIP凍結を共通にしても、BはAを上回らなかった。** test CIDEr-DはB 88.18／A 96.80、BLEU-4は26.61／28.88。CHAIR_iは11.69%／8.01%、CHAIR_sは16.80%／11.80%で、Bの誤物体言及が多い。BはOPT-125Mの構造をランダム初期化しており、事前学習済み言語モデルの効果を測った結果ではない。学習parameter数（B約127.6M／A約6.9M）、tokenizer、生成上限（77／40）、停止規則も異なり、接続方式だけの比較とはしない。
+- **Bのvalは改善後に横ばいとなり、語彙拡張だけでは未知主体を説明できなかった。** val CIDEr-Dはepoch 1の77.28からepoch 6の93.16へ改善し、最良epoch 8は93.35、終了epoch 11は93.27。min_delta 0.005を超える改善が5 epochsなく停止した。固定testでは集団・列車の場面を記述する一方、249131をlaptopと誤認した。Web画像でも猫の背景に別の猫を追加し、キノコをfire hydrantと誤認している。固定語彙の`<unk>`が出ないことは、未知物体を正しく認識・命名できることを意味しない。
+
+</details>
+
+<details>
+<summary>詳細考察：Cの修正学習とBとの比較</summary>
+
+- **今回のCはBより精度が低く、誤物体言及も増えた。** test CIDEr-Dは88.18→74.00（約14.2低下）、BLEU-4は26.61→22.35、SPICEは17.12→15.11。CHAIR_iは11.69%→16.98%、CHAIR_sは16.80%→22.26%。初期文生成と修正でLMを共有して更新する構成であり、Cを学習する間に初期文生成側のLMも変わる。原論文のteacherによる参照文改変ではなく、Bのtrain内予測を修正用初期文に使ったCOCO-only条件なので、原手法一般の優劣とは解釈しない。
+- **Bの重みを引き継いでも、同等以上の精度には回復しなかった。** Cのval CIDEr-Dは追加epoch 1で45.75、最良の11で79.50、終了16で76.39。初期値はBのepoch 8（val 93.35）で、新設SeR-Connectorと共有LMを学習した。表のCの学習epoch 16はStage 2の追加分であり、Bの学習やtrain初期文生成の計算量は含まない。固定testでは249131でfoodへ言及した一方、存在しないlaptopも残り、68864でもlaptopを追加した。Webの猫には写っていないchair・mirrorを追加し、キノコはBと同様にfire hydrantと誤認した。文章が具体的になることと、視覚的に正確になることは同じではない。
+
+</details>
+
+<details>
+<summary>詳細考察：D0の画像検索とBとの比較</summary>
+
+- **D0はBを小幅に上回り、誤物体言及が減った。** test CIDEr-DはB 88.18／D0 89.51、BLEU-4は26.61／26.90、SPICEは17.12／17.98。CHAIR_iは11.69%／9.40%、CHAIR_sは16.80%／13.68%。ただしD0はCLIP ViT-B/32＋GPT-2＋縮小cross-attention、BはCLIP ViT-B/16＋OPT＋visual prefixで、画像encoder・decoder・接続方式も異なる。検索なしの同一構造との対照は未実施のため、検索自体の改善量は未確定。
+- **文脈を捉えた例がある一方、主体の誤認や反復が残る。** 固定test 68864ではprojection screenを見る集団を記述したが、249131ではman・computerを追加し、308894ではgrassを反復した。Webの猫・自転車は場面に沿う文を生成した一方、キノコはelephantと誤認した。train画像に似た例のcaptionを参照できても、未知主体を正しく命名できるとは限らない。
+- **最良checkpointとearly stoppingの改善判定は区別する。** val CIDEr-Dの厳密な最大はepoch 6の93.96。min_delta 0.005（表示値で0.5点）を超える改善はepoch 3の93.73が最後で、epoch 8にpatience 5で停止した。testとサンプルは最大値を記録したepoch 6を使用する。
+
+</details>
 <!-- CAPTION_DISCUSSION_END -->
 
 ### ④ test 画像と各モデルの予測文
+
+文法正誤は生成文ごとの定性判定で、画像との一致・意味の妥当性は評価しない。captionの名詞句・分詞句は許容し、文頭の大文字・終止符の有無は問わない。明確な文法誤りや`<unk>`を含む未完成の英語表現を×とする。〇は表現の自然さを保証しない。
 
 #### image_id=520482
 
@@ -140,11 +182,15 @@ A と B は decoder の構造と初期値の両方が異なるため、精度差
 
 参照文の例: Two birds who are looking out of the cage they are in.
 
-| モデル・run | 予測文 |
-|---|---|
-| A / a_384_clip_backbone_frozen | a couple of birds are standing in a cage |
-| A / a_384_clip_backbone_trainable | a bird that is standing in a fence. |
-| A / a_384_imagenet1k_backbone_frozen | a bird is standing on a fence near a fence. |
+| モデル・run | 予測文 | 文法正誤 |
+|---|---|:---:|
+| A / a 384 clip backbone frozen | a couple of birds are standing in a cage | 〇 |
+| A / a 384 clip backbone trainable | a bird that is standing in a fence. | 〇 |
+| A / a 384 imagenet1k backbone frozen | a bird is standing on a fence near a fence. | 〇 |
+| A / a 384 imagenet1k backbone trainable | a bird standing on top of a fence. | 〇 |
+| B / b 384 clip backbone frozen opt125m scratch trainable | A group of birds standing on top of a fence. | 〇 |
+| C / c 384 clip backbone frozen opt125m scratch ser trainable | Two large black and white birds standing next to each other. | 〇 |
+| D0 / d0 384 clip backbone frozen gpt2 scratch retrieval trainable | A bird standing on top of a wire fence. | 〇 |
 
 #### image_id=68864
 
@@ -152,11 +198,15 @@ A と B は decoder の構造と初期値の両方が異なるため、精度差
 
 参照文の例: A group of people sitting next to each other in front of a TV.
 
-| モデル・run | 予測文 |
-|---|---|
-| A / a_384_clip_backbone_frozen | a classroom with students and kids watching tv |
-| A / a_384_clip_backbone_trainable | a group of people sitting in front of a tv. |
-| A / a_384_imagenet1k_backbone_frozen | a woman sitting at a table with a child on her lap. |
+| モデル・run | 予測文 | 文法正誤 |
+|---|---|:---:|
+| A / a 384 clip backbone frozen | a classroom with students and kids watching tv | 〇 |
+| A / a 384 clip backbone trainable | a group of people sitting in front of a tv. | 〇 |
+| A / a 384 imagenet1k backbone frozen | a woman sitting at a table with a child on her lap. | 〇 |
+| A / a 384 imagenet1k backbone trainable | a woman is sitting in front of a woman in a room. | 〇 |
+| B / b 384 clip backbone frozen opt125m scratch trainable | A group of children watching a video game system. | 〇 |
+| C / c 384 clip backbone frozen opt125m scratch ser trainable | A group of children sitting around a table with a laptop. | 〇 |
+| D0 / d0 384 clip backbone frozen gpt2 scratch retrieval trainable | A group of people sitting in a room watching a projection screen. | 〇 |
 
 #### image_id=308894
 
@@ -164,11 +214,15 @@ A と B は decoder の構造と初期値の両方が異なるため、精度差
 
 参照文の例: A large long train on a steel track.
 
-| モデル・run | 予測文 |
-|---|---|
-| A / a_384_clip_backbone_frozen | a yellow and blue train is coming down the tracks. |
-| A / a_384_clip_backbone_trainable | a yellow and black train is coming down the tracks. |
-| A / a_384_imagenet1k_backbone_frozen | a train is traveling down the tracks near a building. |
+| モデル・run | 予測文 | 文法正誤 |
+|---|---|:---:|
+| A / a 384 clip backbone frozen | a yellow and blue train is coming down the tracks. | 〇 |
+| A / a 384 clip backbone trainable | a yellow and black train is coming down the tracks. | 〇 |
+| A / a 384 imagenet1k backbone frozen | a train is traveling down the tracks near a building. | 〇 |
+| A / a 384 imagenet1k backbone trainable | a train traveling down a track next to a platform. | 〇 |
+| B / b 384 clip backbone frozen opt125m scratch trainable | A train on a track near a train station. | 〇 |
+| C / c 384 clip backbone frozen opt125m scratch ser trainable | A train traveling down tracks near a train track. | 〇 |
+| D0 / d0 384 clip backbone frozen gpt2 scratch retrieval trainable | A yellow train traveling down train tracks next to a grass covered in grass. | × |
 
 #### image_id=142346
 
@@ -176,11 +230,15 @@ A と B は decoder の構造と初期値の両方が異なるため、精度差
 
 参照文の例: An adult skier towing a small child by a ski pole.
 
-| モデル・run | 予測文 |
-|---|---|
-| A / a_384_clip_backbone_frozen | a man skiing down a snow covered ski slope. |
-| A / a_384_clip_backbone_trainable | a man and child are skiing down a snowy slope. |
-| A / a_384_imagenet1k_backbone_frozen | a man on skis in the snow on a sunny day. |
+| モデル・run | 予測文 | 文法正誤 |
+|---|---|:---:|
+| A / a 384 clip backbone frozen | a man skiing down a snow covered ski slope. | 〇 |
+| A / a 384 clip backbone trainable | a man and child are skiing down a snowy slope. | 〇 |
+| A / a 384 imagenet1k backbone frozen | a man on skis in the snow on a sunny day. | 〇 |
+| A / a 384 imagenet1k backbone trainable | a group of people skiing down a slope. | 〇 |
+| B / b 384 clip backbone frozen opt125m scratch trainable | A group of people on a snow covered slope. | 〇 |
+| C / c 384 clip backbone frozen opt125m scratch ser trainable | A group of people on skis in the snow. | 〇 |
+| D0 / d0 384 clip backbone frozen gpt2 scratch retrieval trainable | A group of people on skis on a snowy day. | 〇 |
 
 #### image_id=321195
 
@@ -188,11 +246,15 @@ A と B は decoder の構造と初期値の両方が異なるため、精度差
 
 参照文の例: A car parked in a metered parking spot.
 
-| モデル・run | 予測文 |
-|---|---|
-| A / a_384_clip_backbone_frozen | a car is parked in front of a parking lot. |
-| A / a_384_clip_backbone_trainable | a car is parked in front of a parking lot. |
-| A / a_384_imagenet1k_backbone_frozen | a car parked in front of a parking meter. |
+| モデル・run | 予測文 | 文法正誤 |
+|---|---|:---:|
+| A / a 384 clip backbone frozen | a car is parked in front of a parking lot. | 〇 |
+| A / a 384 clip backbone trainable | a car is parked in front of a parking lot. | 〇 |
+| A / a 384 imagenet1k backbone frozen | a car parked in front of a parking meter. | 〇 |
+| A / a 384 imagenet1k backbone trainable | a car parked in front of a car parked in front of a tree. | 〇 |
+| B / b 384 clip backbone frozen opt125m scratch trainable | A car parked next to a parking lot. | 〇 |
+| C / c 384 clip backbone frozen opt125m scratch ser trainable | A car is parked in front of a building. | 〇 |
+| D0 / d0 384 clip backbone frozen gpt2 scratch retrieval trainable | A car is parked at the curb near a fence. | 〇 |
 
 #### image_id=249131
 
@@ -200,15 +262,19 @@ A と B は decoder の構造と初期値の両方が異なるため、精度差
 
 参照文の例: A tray with two beverages, food and jam and/or jelly. 
 
-| モデル・run | 予測文 |
-|---|---|
-| A / a_384_clip_backbone_frozen | a person sitting at a table next to a laptop. |
-| A / a_384_clip_backbone_trainable | a couple of food sitting on a train. |
-| A / a_384_imagenet1k_backbone_frozen | a coffee mug sitting on a counter top. |
+| モデル・run | 予測文 | 文法正誤 |
+|---|---|:---:|
+| A / a 384 clip backbone frozen | a person sitting at a table next to a laptop. | 〇 |
+| A / a 384 clip backbone trainable | a couple of food sitting on a train. | × |
+| A / a 384 imagenet1k backbone frozen | a coffee mug sitting on a counter top. | 〇 |
+| A / a 384 imagenet1k backbone trainable | a person sitting in front of a laptop computer. | 〇 |
+| B / b 384 clip backbone frozen opt125m scratch trainable | A laptop computer sitting on top of a table. | 〇 |
+| C / c 384 clip backbone frozen opt125m scratch ser trainable | A table with a laptop computer and a plate of food. | 〇 |
+| D0 / d0 384 clip backbone frozen gpt2 scratch retrieval trainable | A man holding a cup of coffee and a computer. | 〇 |
 
 #### Web画像の予測例（参照文なし）
 
-COCO・Flickr30kの公開後に撮影されたCC0写真。全ベンチマークでの未収録は未確認。 参照文・精度指標は付けず、生成文のみを掲載する。
+COCO・Flickr30kの公開後に撮影されたCC0写真。全ベンチマークでの未収録は未確認。 参照文や画像内容との一致を測る指標は付けず、生成文と文法判定を掲載する。
 
 ##### Web画像1
 
@@ -216,11 +282,15 @@ COCO・Flickr30kの公開後に撮影されたCC0写真。全ベンチマーク�
 
 [出典](https://commons.wikimedia.org/wiki/File:Domesticated_indoor_cat_outside.jpg)：Davixonavis、2025-08-21撮影、[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)。配布元の縮小画像を使用。
 
-| モデル・run | 予測文 |
-|---|---|
-| A / a_384_clip_backbone_trainable | a cat standing on the floor in a house. |
-| A / a_384_clip_backbone_frozen | a cat sitting on a couch next to a door. |
-| A / a_384_imagenet1k_backbone_frozen | a cat is standing on a chair in the sun |
+| モデル・run | 予測文 | 文法正誤 |
+|---|---|:---:|
+| A / a 384 clip backbone trainable | a cat standing on the floor in a house. | 〇 |
+| A / a 384 clip backbone frozen | a cat sitting on a couch next to a door. | 〇 |
+| A / a 384 imagenet1k backbone frozen | a cat is standing on a chair in the sun | 〇 |
+| A / a 384 imagenet1k backbone trainable | a cat is sitting on the floor in a house. | 〇 |
+| B / b 384 clip backbone frozen opt125m scratch trainable | A cat is standing on the sidewalk with a cat in the background. | 〇 |
+| C / c 384 clip backbone frozen opt125m scratch ser trainable | A cat sitting on a chair in front of a mirror. | 〇 |
+| D0 / d0 384 clip backbone frozen gpt2 scratch retrieval trainable | A cat standing on a floor next to a door. | 〇 |
 
 ##### Web画像2
 
@@ -228,11 +298,15 @@ COCO・Flickr30kの公開後に撮影されたCC0写真。全ベンチマーク�
 
 [出典](https://commons.wikimedia.org/wiki/File:Lonely_man_on_a_bicycle.jpg)：Altitonantis、2024-11-16撮影、[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)。配布元の縮小画像を使用。
 
-| モデル・run | 予測文 |
-|---|---|
-| A / a_384_clip_backbone_trainable | a man riding a bike down a street. |
-| A / a_384_clip_backbone_frozen | a man riding a bike down a road with trees in the background. |
-| A / a_384_imagenet1k_backbone_frozen | a man riding a bike down a road. |
+| モデル・run | 予測文 | 文法正誤 |
+|---|---|:---:|
+| A / a 384 clip backbone trainable | a man riding a bike down a street. | 〇 |
+| A / a 384 clip backbone frozen | a man riding a bike down a road with trees in the background. | 〇 |
+| A / a 384 imagenet1k backbone frozen | a man riding a bike down a road. | 〇 |
+| A / a 384 imagenet1k backbone trainable | a man riding a bike down a road. | 〇 |
+| B / b 384 clip backbone frozen opt125m scratch trainable | A man riding a bike down a road. | 〇 |
+| C / c 384 clip backbone frozen opt125m scratch ser trainable | A man riding a bike on the back of a road. | 〇 |
+| D0 / d0 384 clip backbone frozen gpt2 scratch retrieval trainable | A man riding a bike down a street. | 〇 |
 
 ##### Web画像3：COCOの80物体クラス外の被写体
 
@@ -242,11 +316,15 @@ COCO・Flickr30kの公開後に撮影されたCC0写真。全ベンチマーク�
 
 主体のキノコはCOCOの80物体クラスに含まれず、目視では対象クラスの物体も見当たらない。物体クラス外であることは、caption中の単語や事前学習でも未知であることを意味しない。
 
-| モデル・run | 予測文 |
-|---|---|
-| A / a_384_clip_backbone_trainable | a small white &lt;unk&gt; is in the middle of a field. |
-| A / a_384_clip_backbone_frozen | a black and white photo of a person in a &lt;unk&gt;. |
-| A / a_384_imagenet1k_backbone_frozen | a white and blue bird is in the middle of a patch of dirt. |
+| モデル・run | 予測文 | 文法正誤 |
+|---|---|:---:|
+| A / a 384 clip backbone trainable | a small white &lt;unk&gt; is in the middle of a field. | × |
+| A / a 384 clip backbone frozen | a black and white photo of a person in a &lt;unk&gt;. | × |
+| A / a 384 imagenet1k backbone frozen | a white and blue bird is in the middle of a patch of dirt. | 〇 |
+| A / a 384 imagenet1k backbone trainable | a &lt;unk&gt; &lt;unk&gt; &lt;unk&gt; with a &lt;unk&gt; in the background. | × |
+| B / b 384 clip backbone frozen opt125m scratch trainable | A yellow and white fire hydrant sitting on a lush green field. | 〇 |
+| C / c 384 clip backbone frozen opt125m scratch ser trainable | A a red and white fire hydrant with a black and red ribbon on top. | × |
+| D0 / d0 384 clip backbone frozen gpt2 scratch retrieval trainable | A lone elephant stands in the grass near the bushes. | 〇 |
 <!-- CAPTION_RESULTS_END -->
 
 ## 付録
@@ -261,21 +339,21 @@ COCO・Flickr30kの公開後に撮影されたCC0写真。全ベンチマーク�
 | 完成モデル | [VisualPrefixCaptioner](../lib_common/captioning/models/visual_prefix_captioner.py)。`--model B`または`--model visual_prefix_captioner` |
 | 画像encoder | 既存のtimm backbone blockを共用。初期候補はAと同じCLIP ViT-B/16・384入力。凍結／非凍結を選択可能 |
 | Projector | [MLPProjector](../lib_common/captioning/models/blocks/encoder/mlp_projector.py)。層数・中間幅を指定可能。既定は4層、GELU、LM入力幅と同じ中間幅 |
-| LM | `AutoModelForCausalLM`で指定名を構築。初期候補は`facebook/opt-125m`。LM更新／凍結・個別学習率を指定可能 |
+| LM | `AutoModelForCausalLM`で指定名を構築。`facebook/opt-125m`の構造をランダム初期化し、重みは取得しない（`--no-pretrained-lm`）。個別学習率を指定可能 |
 | Tokenizer | LMと同じ標準tokenizerを使用し、COCO語彙の頻度制限をしない。OPTのBOSとEOSが同じIDでも、captionの末尾EOSを学習・復元する |
 | Loss | 共通cross-entropy wrapperを使用。visual prefixとBOSを教師対象にせず、captionの次tokenとEOSを学習。paddingはtokenizerのPAD IDで除外 |
 | 生成 | 画像prefixとBOSだけから標準LMの`generate`を呼び、greedy・KV cacheで生成する。参照captionは渡さない |
 | 学習・保存 | Aと同じDataset／DataLoader・trainer・評価・checkpoint処理を使用。凍結済みの再構築可能な事前学習重みは保存を重複させず、random初期化や追加tokenの重みは保持する |
 
-初期値がランダムなprojectorと事前学習済みLMの接続を検証する構成。実際のOPT-125Mによる学習精度・速度・VRAMは未検証であり、Aの結果と同列の性能値はまだない。小さなrandom OPTによるCPUテストでは、prefixのloss除外、凍結LMを通したprojectorへの勾配、標準生成、共通epoch処理とcheckpoint復元を確認した。
+LMとprojectorをともにランダム初期化し、CLIPの画像特徴からcaption生成を学習する。原論文の事前学習済みLMを使う条件とは異なる。今回の比較条件はCLIP画像encoder凍結・384px、OPT-125Mと4層projectorを学習する。OPTのtokenizer全語彙を利用し、最大77 tokens、実効batch 32（micro-batch 4）、projector／LMとも学習率3e-4。FP32重み・AdamW状態を保持してBF16 autocastで演算し、val CIDEr-Dのearly stoppingはpatience 5・min_delta 0.005とする。小さなrandom OPTによるCPUテストでは、prefixのloss除外、凍結LMを通したprojectorへの勾配、標準生成、共通epoch処理とcheckpoint復元を確認した。
 
 実行例（共通CLI）：
 
 ```bash
 .venv/bin/python vision_language/101_image_captioning/exp10104_arch_comparison/run.py train \
-  --model B --name b_clip384_frozen_opt125m_trainable \
+  --model B --name b_384_clip_backbone_frozen_opt125m_scratch_trainable \
   --backbone vit_base_patch16_clip_224.openai --freeze-backbone \
-  --lm-name facebook/opt-125m --train-lm --lm-lr 3e-5 \
+  --lm-name facebook/opt-125m --no-pretrained-lm --train-lm --lm-lr 3e-4 \
   --tokenizer hf --tokenizer-name facebook/opt-125m \
   --image-size 384 --max-length 77 --projector-depth 4 --final-test
 ```
@@ -299,9 +377,9 @@ LMも固定する場合は`--freeze-lm`。その場合もprojectorは学習す�
 | Stage 2の初期値 | `--init-checkpoint`で互換なB checkpointのencoder・初期projector・LMを復元。optimizerとepochは引き継がない。学習再開はC checkpointへの`--resume`で区別 |
 | 更新範囲 | 初期projectorは固定。SeR-Connectorと、更新を指定したLM・画像encoderを学習。Bで適応したLMは凍結時もCのcheckpointに保持し、元のpretrained LMへの置換を防ぐ |
 
-本実装はViT-B用の派生構成。既定の画像層はzero-based `[5, 8, 11]`、connectorは幅768・2層・8 headsで、層番号・幅・深さ・head数を変更できる。原論文のViT-Lの層選択・モデル規模と同一条件とはしない。基本のLM・tokenizer・学習／評価基盤はBと共用する。
+本実装はViT-B用の派生構成。既定の画像層はzero-based `[5, 8, 11]`、connectorは幅768・2層・8 headsで、層番号・幅・深さ・head数を変更できる。原論文のViT-Lの層選択・モデル規模と同一条件とはしない。基本のLM・tokenizer・学習／評価基盤はBと共用する。今回の初期値はBのCOCO学習済み重みであり、公開の事前学習済みLMは使用しない。画像encoderと初期projectorを固定し、新設SeR-Connector（学習率3e-4）と共有LM（3e-5）を更新する。実効batch 32、384px、最大77 tokens、FP32重み＋BF16演算、毎epoch val評価・patience 5、testは5 epochsごととする。
 
-**修正用の学習データ**はtrainの各caption annotationに対応する初期文をJSONで与える。原論文はGPT-4o-miniで物体・属性・関係に小さな変更を加える。teacherや規則による生成方法は`source`に記録し、規則で代用する場合は原条件との差分として扱う。モデル内で正解captionを自動的に初期文へ流用するfallbackは設けない。
+**修正用の学習データ**はtrainの各caption annotationに対応する初期文をJSONで与える。原論文はGPT-4o-miniで物体・属性・関係に小さな変更を加える。teacherや規則による生成方法は`source`に記録し、原条件との差分として扱う。今回のCは、COCOでスクラッチ学習したBのepoch 8 checkpointで共通train 20,000画像から生成した初期文を使用する。同じ画像の全caption annotationへ初期文を対応付け、100,054ペアを作る。B自身のtrain内予測であることを記録し、GPTによる参照文の改変は行わない。モデル内で正解captionを自動的に初期文へ流用するfallbackは設けない。
 
 | JSONのfield | 内容・検証 |
 |---|---|
@@ -312,20 +390,26 @@ LMも固定する場合は`--freeze-lm`。その場合もprojectorは学習す�
 
 重複・不足・余分なannotation、異なる画像との対応、val/test画像の混入、空の初期文を拒否する。ペアファイルのSHA-256と生成元、B初期化checkpointのSHA-256はCのmetadataに保存する。val/test Datasetにはこのペアを渡さない。
 
-実行例（B checkpointとtrain用ペアを準備してから実行）：
+実行例（初期文生成後にCを学習）：
 
 ```bash
+.venv/bin/python vision_language/101_image_captioning/exp10104_arch_comparison/run.py prepare-refinement-pairs \
+  --checkpoint vision_language/101_image_captioning/exp10104_arch_comparison/runs/b_384_clip_backbone_frozen_opt125m_scratch_trainable/best.pt \
+  --output vision_language/101_image_captioning/exp10104_arch_comparison/runs/c_384_clip_backbone_frozen_opt125m_scratch_ser_trainable/refinement_pairs.json \
+  --batch-size 4 --max-vram-gib 5 --cpu-threads 2 --image-workers 1
+
 .venv/bin/python vision_language/101_image_captioning/exp10104_arch_comparison/run.py train \
-  --model C --name c_clip384_opt125m_ser \
+  --model C --name c_384_clip_backbone_frozen_opt125m_scratch_ser_trainable \
   --backbone vit_base_patch16_clip_224.openai --freeze-backbone \
-  --lm-name facebook/opt-125m --train-lm --max-length 77 \
+  --lm-name facebook/opt-125m --no-pretrained-lm --train-lm --lm-lr 3e-5 --max-length 77 \
   --feature-layers 5 8 11 --connector-dim 768 --connector-heads 8 --connector-layers 2 \
-  --init-checkpoint vision_language/101_image_captioning/exp10104_arch_comparison/runs/b_clip384_frozen_opt125m_trainable/best.pt \
-  --refinement-pairs vision_language/101_image_captioning/exp10104_arch_comparison/data/refinement_pairs.json \
-  --final-test
+  --init-checkpoint vision_language/101_image_captioning/exp10104_arch_comparison/runs/b_384_clip_backbone_frozen_opt125m_scratch_trainable/best.pt \
+  --refinement-pairs vision_language/101_image_captioning/exp10104_arch_comparison/runs/c_384_clip_backbone_frozen_opt125m_scratch_ser_trainable/refinement_pairs.json \
+  --batch-size 4 --max-vram-gib 5 --cpu-threads 2 --image-workers 1 \
+  --early-stopping-patience 5 --test-every-epochs 5 --final-test
 ```
 
-構成・データ検証・小さなrandom OPTによるCPUテストまで実装済み。Bの学習済みcheckpointと実際の修正用ペアを用いた学習・精度比較は未実施。参照文の単純な再入力や、captionを2回生成するだけの方式とは区別する。
+初期文は画像だけを入力して生成し、正解参照文を初期文として流用しない。val/testでは画像から2段階とも生成し、学習用ペアや参照文を入力しない。
 
 </details>
 
@@ -336,28 +420,33 @@ LMも固定する場合は`--freeze-lm`。その場合もprojectorは学習す�
 
 | 項目 | 設定・動作 |
 |---|---|
-| 標準モデル | `openai/clip-vit-base-patch32`と`gpt2`。両方を凍結し、追加cross-attentionとそのLayerNormだけを学習。モデル・tokenizerは標準ライブラリの既定cacheを使用 |
+| 標準モデル | CLIP ViT-B/32の画像encoderのみ事前学習済み・凍結。GPT-2の構造・tokenizerを利用し、LM重みはランダム初期化。decoder全体と追加cross-attention・LayerNormを学習。CLIPテキストencoderは不使用 |
 | 視覚特徴 | 1回のCLIP画像encoder実行からCLS/patch特徴と検索用のprojected image embeddingを取得。入力384×384、CLIPの位置embeddingを補間 |
-| 検索 | 共通train 20,000画像・100,054 captionのみをCLIP text encoderで索引化。画像embeddingとcaption embeddingのcosine類似度で上位4 captionを検索。学習時は同一image IDの全captionを除外 |
+| 検索 | 共通train 20,000画像のCLIP画像特徴を索引化し、cosine類似度で上位4画像を検索。各画像の最初のannotationのcaptionを1文ずつ採用。100,054 captionとの対応を保存し、学習時は同一image IDを検索対象から除外。val/testの画像・参照文は索引に含めない |
 | Prompt | `Similar images show:`に検索captionを連結し、`This image shows `に続けて生成。各検索captionはGPT-2 tokenizerで最大25 token。`--retrieval-k 0`で検索なしの対照条件に切り替え |
-| Cross-attention | GPT-2各層に画像特徴へのattentionを追加。query/key/valueの内部幅を元のhidden幅の1/4に縮小。標準GPT-2のself-attention・MLPは変更せず凍結 |
+| Cross-attention | GPT-2各層に画像特徴へのattentionを追加。query/key/valueの内部幅を元のhidden幅の1/4に縮小。標準GPT-2のself-attention・MLP・単語embeddingもスクラッチ学習 |
 | 学習・生成 | native tokenizerの全語彙を使用。lossは正解captionの次tokenとEOSのみで計算し、検索prompt・PADは除外。生成は標準GPT-2のself-attention KV cacheを利用し、promptを除いたcaptionを返す |
 | 索引の検証 | 共通split identity・annotation ID・image ID・captionの完全一致、CLIP/tokenizerの一致を確認。学習時は選択したsplit setとの一致も確認し、checkpointには索引pathとSHA-256を保存 |
-| 保存容量 | 索引は複数runで共有し、checkpointへ複製しない。凍結したpretrained CLIP/GPT-2もcheckpointから省き、新設層だけを保存。512次元のFP16 caption特徴は約98 MiBで、caption・token ID等のmetadataは別途加算 |
+| 保存容量 | 索引は複数runで共有し、checkpointへ複製しない。凍結したCLIP画像encoderのみcheckpointから省き、学習したGPT-2と新設層は保持。画像ごとに1本だけ保存する512次元FP16特徴は約19.5 MiBで、caption・token ID等のmetadataは別途加算 |
 
-原著の検索用CLIP RN50x64を、captionerと共通のViT-B/32へ変更し、FAISSの代わりにPyTorchのcosine類似度とtop-kを使用する。原論文の完全再現ではなく、共通20k split・384入力・greedy生成を使う比較用派生実装。検索対象は画像ではなく**train captionのtext embedding**。CLIP/GPT-2の事前学習データとCOCOの重複は未確認であり、train限定索引による評価文の混入防止とは分けて扱う。実装と小さなrandom CLIP/GPT-2によるCPU検証まで完了し、実データ索引・学習・精度評価は未実施。
+原論文の完全再現ではなく、画像backbone以外をスクラッチ学習する派生条件。画像間検索で類似train画像のcaptionを参照し、外部の事前学習済みLM・テキストencoderは使わない。共通20k split・384入力・最大77 tokens・greedy生成、実効batch 32（micro-batch 4）、学習率3e-4、FP32重み＋BF16演算、val毎epoch・patience 5、testは5 epochsごとで比較する。
 
-実行例（repository rootから。索引は最初の1回だけ作成）：
+実行例（索引を作成してから学習）：
 
 ```bash
 .venv/bin/python vision_language/101_image_captioning/exp10104_arch_comparison/run.py build-retrieval-index \
-  --clip-name openai/clip-vit-base-patch32 --lm-name gpt2 \
-  --output vision_language/101_image_captioning/exp10104_arch_comparison/data/train_clip_b32_gpt2_index.pt
+  --embedding-modality image --image-size 384 --clip-name openai/clip-vit-base-patch32 --lm-name gpt2 \
+  --output vision_language/101_image_captioning/exp10104_arch_comparison/runs/d0_384_clip_backbone_frozen_gpt2_scratch_retrieval_trainable/train_image_index.pt \
+  --batch-size 32 --max-vram-gib 5 --cpu-threads 2 --image-workers 1
 
 .venv/bin/python vision_language/101_image_captioning/exp10104_arch_comparison/run.py train \
-  --model D0 --name d0_clip384_frozen_gpt2_frozen_retrieval4 \
-  --retrieval-index vision_language/101_image_captioning/exp10104_arch_comparison/data/train_clip_b32_gpt2_index.pt \
-  --retrieval-k 4 --cross-attention-reduction 4 --final-test
+  --model D0 --name d0_384_clip_backbone_frozen_gpt2_scratch_retrieval_trainable \
+  --clip-name openai/clip-vit-base-patch32 --freeze-backbone \
+  --lm-name gpt2 --no-pretrained-lm --train-lm --image-size 384 --max-length 77 \
+  --retrieval-index vision_language/101_image_captioning/exp10104_arch_comparison/runs/d0_384_clip_backbone_frozen_gpt2_scratch_retrieval_trainable/train_image_index.pt \
+  --retrieval-k 4 --cross-attention-reduction 4 \
+  --batch-size 4 --max-vram-gib 5 --cpu-threads 2 --image-workers 1 \
+  --early-stopping-patience 5 --test-every-epochs 5 --final-test
 ```
 
 検索なし条件は別run名で`--retrieval-k 0`を指定する（索引指定不要）。共通の学習上限・early stopping・val/test評価間隔・VRAM上限はA〜Cと同じ。索引作成も共通のVRAM上限設定を適用する。
@@ -372,27 +461,30 @@ LMも固定する場合は`--freeze-lm`。その場合もprojectorは学習す�
 | 項目 | 実装・比較条件 |
 |---|---|
 | D0との共通条件 | 同じCLIP ViT-B/32・GPT-2・train索引・検索k=4・テキストprompt・入力384・共通splitを使用。1回の検索結果を、LMへのpromptとViPへの入力の両方で使用 |
-| テキスト特徴 | 検索した元captionを順位順に空白で連結し、同じCLIP checkpointの凍結text encoderでencode。native BOS/EOS込み77 tokenで切り詰める。個別captionの索引embeddingの平均では代用しない |
+| テキスト特徴 | 今回の①ではCLIP text encoderを使わない。D0と同じ検索captionを各25 tokensまで採用し、スクラッチ学習するGPT-2のtoken embeddingをPAD除外で平均し、学習可能なLinearで512次元へ射影。ViPとLMへ勾配を流す |
 | Gaussian sampling | 2つの2層GELU MLPから`μ = Hμ(text) + αω`、`σ = softplus(Hσ(text)) + 1e-6`を計算。`ω`は学習するゼロ初期化vector、α=5。`g = μ + σε`（εは標準正規乱数）をM=200個生成 |
 | Patch retrieval | 各画像patchと候補gのcosine類似度を計算し、最大の候補を1つ選択。選択された候補への勾配を保持し、分布MLPもcaption lossで学習 |
 | Fusion | 1 blockのself-attention・縮小cross-attention・feed-forwardを使用。画像patchをquery、選択したsemantic特徴をkey/valueとして融合し、`V′ = V + Z`をGPT-2へ渡す。CLS tokenはD0のまま保持 |
-| 学習対象 | ViPとD0と同じ新設cross-attention／LayerNorm。CLIP画像・text encoderとGPT-2の既存重みは凍結。検索prompt・PADはloss対象外で、正解captionとEOSを学習 |
+| 学習対象 | GPT-2全体・新設cross-attention／LayerNorm・検索文の射影・ViP。CLIP画像encoderだけを事前学習済み・凍結とし、その他はランダム初期化。D0の学習済み重みは引き継がない。検索prompt・PADはloss対象外で、正解captionとEOSを学習 |
 | 評価時の乱数 | 学習中は画像ごとに再sample。評価中はseed=42から生成した共通の正規乱数を固定し、batch分割や評価順序によるsamplingの差を除く。特徴の生成は生成tokenごとではなく画像ごとに1回 |
-| 保存 | D0の索引をそのまま共有。ViP・cross-attentionだけをcheckpointへ追加し、凍結pretrained text encoderも複製しない。標準モデルは既定cacheを使用 |
+| 保存 | D0の画像検索索引をそのまま共有し、複製しない。学習するGPT-2・cross-attention・検索文の射影・ViPをcheckpointへ保存。外部の事前学習済みLM・text encoderは不使用 |
 
-**原条件との差分・未指定部分**：[著者リポジトリ](https://github.com/taewhankim/VIPCAP)はコード公開予定のため、公式実装と同一とはしない。論文のk=3・RN50x64検索に対し、D0との比較用にk=4・ViT-B/32検索を維持する。MLPの幅は画像特徴と同じ768、fusionは12 heads・内部cross-attention幅1/4・feed-forward幅3072・post-norm・dropout 0.1を採用。softplus、ωの初期値、captionの連結方法、CLSの扱い、固定評価乱数も本実装の選択。パラメータ数は実モデルから集計し、論文の14Mとは同一としない。
+**原条件との差分・互換性**：画像backbone以外をスクラッチ学習するため、原ViPCapの事前学習済みCLIP text特徴を、GPT-2のtoken embedding平均＋学習可能な射影に置き換える。原論文の意味空間や精度を再現する条件ではない。D0と同じ画像encoder・画像検索索引・k=4・GPT-2・語彙・prompt・384入力・最大77 tokens・seed 42で比較し、新設ViP側の幅768・12 heads・内部幅1/4・feed-forward幅3072・dropout 0.1・M=200・α=5を使用する。実効batch 32（micro-batch 4）、学習率3e-4、FP32重み＋BF16演算、val毎epoch・patience 5・min_delta 0.005、testは5 epochsごと。旧CLIP text encoder方式は`text_feature_source`指定のない既存checkpoint用に保持し、今回の設定は`lm_embeddings`として区別する。
 
-実行例（D0と同じ索引を準備した後、repository rootから）：
+実行例（D0の既存索引を共有）：
 
 ```bash
 .venv/bin/python vision_language/101_image_captioning/exp10104_arch_comparison/run.py train \
-  --model D --name d_vip_clip384_frozen_gpt2_frozen_retrieval4_m200 \
-  --retrieval-index vision_language/101_image_captioning/exp10104_arch_comparison/data/train_clip_b32_gpt2_index.pt \
-  --retrieval-k 4 --vip-samples 200 --vip-alpha 5 --vip-heads 12 \
-  --cross-attention-reduction 4 --final-test
+  --model D --name d_384_clip_backbone_frozen_gpt2_scratch_vip_trainable \
+  --clip-name openai/clip-vit-base-patch32 --freeze-backbone \
+  --lm-name gpt2 --no-pretrained-lm --train-lm --image-size 384 --max-length 77 \
+  --retrieval-index vision_language/101_image_captioning/exp10104_arch_comparison/runs/d0_384_clip_backbone_frozen_gpt2_scratch_retrieval_trainable/train_image_index.pt \
+  --retrieval-k 4 --vip-text-feature-source lm_embeddings --vip-samples 200 --vip-alpha 5 --vip-heads 12 \
+  --cross-attention-reduction 4 --batch-size 4 --max-vram-gib 5 --cpu-threads 2 --image-workers 1 \
+  --early-stopping-patience 5 --test-every-epochs 5 --final-test
 ```
 
-実装と小さなrandom CLIP/GPT-2によるCPU検証まで完了。実データの索引作成・学習・精度比較は未実施。
+旧方式と今回の方式は設定・checkpointで区別し、既存runの保存済み構成を新しいデフォルトで置き換えない。
 
 </details>
 
@@ -602,7 +694,7 @@ CLIPから流用するのは画像encoderとtokenizerで、text encoderの重み
 
 ImageNet条件は[公式モデルカード](https://huggingface.co/timm/vit_base_patch16_224.augreg_in1k)でImageNet-1k学習を確認したAugReg版を使用する。両backboneとも224の位置embeddingを384へ補間し、checkpoint指定の正規化を適用する。encoderの規模はほぼ同じだが、入力LayerNorm・patch bias・LayerNorm eps・正規化・事前学習手順には差があるため、事前学習データだけの効果を厳密に分離した比較とはしない。
 
-現在の共通protocolは最大100 epochs・val CIDEr-Dのearly stopping（patience 20、raw min_delta 0.005）とし、valは毎epoch、定期testは5 epochsごとに評価する。最終testはval最良checkpointを用いる。ImageNet凍結runはmicro-batch 4／実効batch 32、VRAM上限1.5 GiBで実行し、最大allocatedは0.517 GiB、reservedは0.592 GiB。CLIP凍結runはmicro-batch 32／実効batch 32、上限4 GiBで実行した。条件の定義は [conditions.json](conditions.json)。
+今後の基本設定は最大100 epochs・val CIDEr-Dのearly stopping（毎epoch評価ではpatience 5、raw min_delta 0.005）とし、valは毎epoch、定期testは5 epochsごとに評価する。最終testはval最良checkpointを用いる。既存Aのearly stopping使用runはpatience 20で実行した。ImageNet凍結runはmicro-batch 4／実効batch 32、VRAM上限1.5 GiBで実行し、最大allocatedは0.517 GiB、reservedは0.592 GiB。ImageNet非凍結runはmicro-batch 4／実効batch 32、上限6 GiB、最大allocated 2.405 GiB／reserved 2.604 GiBで実行した。CLIP凍結runはmicro-batch 32／実効batch 32、上限4 GiBで実行した。条件の定義は [conditions.json](conditions.json)。
 
 </details>
 

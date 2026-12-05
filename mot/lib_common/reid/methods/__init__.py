@@ -4,11 +4,19 @@
 """
 from mot.lib_common.reid.methods.base import MethodDefaults, ReIDMethod
 from mot.lib_common.reid.methods.frozen_feature_triplet import FrozenFeatureTriplet
+from mot.lib_common.reid.methods.clip_reid import CLIPReIDMethod
+from mot.lib_common.reid.methods.cluster_contrast import ClusterContrast
+from mot.lib_common.reid.methods.echo_bid import EchoBID
+from mot.lib_common.reid.methods.fastreid_sbs import FastReIDSBS
 from mot.lib_common.reid.methods.samevideo_infonce import SameVideoInfoNCE
 
 METHODS: dict[str, type[ReIDMethod]] = {
     "frozen_feature_triplet": FrozenFeatureTriplet,  # L0a
     "samevideo_infonce": SameVideoInfoNCE,  # L0b
+    "fastreid_sbs": FastReIDSBS,  # L1
+    "clip_reid": CLIPReIDMethod,  # L5
+    "cluster_contrast": ClusterContrast,  # L6
+    "echo_bid": EchoBID,  # L10
 }
 
 __all__ = ["METHODS", "MethodDefaults", "ReIDMethod"]

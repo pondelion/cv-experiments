@@ -23,7 +23,7 @@ TOP_K = 100
 
 @torch.no_grad()
 def to_predictions(logits: torch.Tensor, masks: torch.Tensor, metas: list[dict], size: int,
-                   quality: torch.Tensor | None = None) -> list[dict]:
+                   quality: torch.Tensor | None = None, with_query: bool = False) -> list[dict]:
     """モデルの最終の予測を、COCO の結果の形式の予測の並びにする。
 
     Args:
@@ -33,9 +33,10 @@ def to_predictions(logits: torch.Tensor, masks: torch.Tensor, metas: list[dict],
         size: 入力の一辺の画素数 S。
         quality: マスクの質の値 (B, Q)(sigmoid の前。iFAN)。あれば、クラスの確率の代わりに (質 × クラスの確率)^2 を使う
             (iFAN の推論の点数。γ = 2)。
+        with_query: True なら各予測に、それを出したクエリの番号 "query" を付ける(既定は付けない)。
 
     Returns:
-        予測の並び。各要素は {"image_id", "category_id"(1 始まり), "segmentation"(RLE), "score"}。
+        予測の並び。各要素は {"image_id", "category_id"(1 始まり), "segmentation"(RLE), "score"}(with_query なら "query" も)。
     """
     preds = []
     for i, meta in enumerate(metas):
@@ -57,9 +58,10 @@ def to_predictions(logits: torch.Tensor, masks: torch.Tensor, metas: list[dict],
         inside = rearrange(m.sigmoid() * binary, "r h w -> r (h w)").sum(1)  # (R,) マスクの内側の確率の和
         mask_score = inside / rearrange(binary, "r h w -> r (h w)").sum(1).clamp(min=1)  # (R,)
         final = scores * mask_score  # (R,)
-        for b, s, c in zip(binary.cpu().numpy(), final.tolist(), labels.tolist()):
+        for b, s, c, q in zip(binary.cpu().numpy(), final.tolist(), labels.tolist(), qi.tolist()):
             if b.any():
-                preds.append({"image_id": meta["image_id"], "category_id": c + 1, "segmentation": mask_to_rle(b), "score": s})
+                preds.append({"image_id": meta["image_id"], "category_id": c + 1, "segmentation": mask_to_rle(b), "score": s,
+                              **({"query": q} if with_query else {})})
     return preds
 
 
@@ -143,7 +145,8 @@ def yolo_to_predictions(logits: torch.Tensor, boxes: torch.Tensor, coef: torch.T
 
 @torch.no_grad()
 def rfdetr_to_predictions(logits: torch.Tensor, boxes: torch.Tensor, masks: torch.Tensor, metas: list[dict],
-                          pad_size: int | None = None, crop_to_box: bool = False, min_score: float = 0.0) -> list[dict]:
+                          pad_size: int | None = None, crop_to_box: bool = False, min_score: float = 0.0,
+                          with_query: bool = False) -> list[dict]:
     """RF-DETR 系(クラスが sigmoid)の最終の予測を、COCO の結果の形式にする(公式の PostProcess と同じ手順)。
 
     1. クラスの確率(sigmoid)を Q × K 個並べ、上位 TOP_K 個(クエリ, クラス)を選ぶ。スコア = その確率
@@ -161,9 +164,11 @@ def rfdetr_to_predictions(logits: torch.Tensor, boxes: torch.Tensor, masks: torc
             損失を掛ける学習(GTR 系の mask_loss="box_crop")では、枠の外を学習しないため)。
         min_score: この点数より低い予測を、マスクを元の大きさにする前に捨てる(既定 0 は捨てない。画像の評価は捨てない。
             mot/ の検出の保存で、点数の低い予測のマスクの計算を省くため)。
+        with_query: True なら各予測に、それを出したクエリの番号 "query" を付ける(mot/exp00201 の F3・F4 で、検出ごとのクエリの
+            特徴を取り出すため。既定は付けない)。
 
     Returns:
-        予測の並び。各要素は {"image_id", "category_id"(1 始まり), "segmentation"(RLE), "score", "bbox"}。
+        予測の並び。各要素は {"image_id", "category_id"(1 始まり), "segmentation"(RLE), "score", "bbox"}(with_query なら "query" も)。
     """
     preds = []
     for i, meta in enumerate(metas):
@@ -196,7 +201,7 @@ def rfdetr_to_predictions(logits: torch.Tensor, boxes: torch.Tensor, masks: torc
             x0, y0 = xywh[:, 0, None, None], xywh[:, 1, None, None]
             x1, y1 = x0 + xywh[:, 2, None, None], y0 + xywh[:, 3, None, None]
             binary = binary & (xs >= x0) & (xs < x1) & (ys >= y0) & (ys < y1)
-        for b, s, c, bb in zip(binary.cpu().numpy(), scores.tolist(), labels.tolist(), xywh.tolist()):
+        for b, s, c, bb, q in zip(binary.cpu().numpy(), scores.tolist(), labels.tolist(), xywh.tolist(), qi.tolist()):
             preds.append({"image_id": meta["image_id"], "category_id": c + 1, "segmentation": mask_to_rle(b),
-                          "score": s, "bbox": bb})
+                          "score": s, "bbox": bb, **({"query": q} if with_query else {})})
     return preds

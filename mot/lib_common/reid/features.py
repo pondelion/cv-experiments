@@ -92,6 +92,41 @@ def cached_features(model: torch.nn.Module, set_name: str, stride: int, path: Pa
 
 
 @torch.no_grad()
+@torch.no_grad()
+def extract_with_method(method, items: list[tuple[Path, tuple[float, float, float, float]]], batch: int = 128,
+                        device: str = "cuda") -> np.ndarray:
+    """学習した方式(methods の ReIDMethod)で、切り出しの並びの特徴をまとめて計算する。
+
+    切り出しは枠を画像の内側に切り詰めた元の大きさの画像(crops.save_crops の size=None と同じ切り方)で、方式の評価の前処理
+    (crop_transform)と特徴の計算(features)をそのまま使う。
+
+    Args:
+        method: eval にした方式。
+        items: (フレームの画像のパス, 枠 (左, 上, 幅, 高さ)) の並び。
+        batch: まとめて通す切り出しの数。
+        device: 計算する装置。
+
+    Returns:
+        特徴 (N, D) の float32(items と同じ順)。
+    """
+    tf = method.crop_transform()
+    feats, buf, cache = [], [], {}
+    for path, (x, y, w, h) in items:
+        if path not in cache:
+            cache = {path: Image.open(path).convert("RGB")}
+        img = cache[path]
+        x0, y0, x1, y1 = max(0.0, x), max(0.0, y), min(float(img.width), x + w), min(float(img.height), y + h)
+        if x1 - x0 < 1 or y1 - y0 < 1:  # 画像の外の枠(crops._crop_frame と同じ扱い)
+            x0, y0, x1, y1 = 0.0, 0.0, 1.0, 1.0
+        buf.append(tf(img.crop((x0, y0, x1, y1))))
+        if len(buf) == batch:
+            feats.append(method.features(torch.stack(buf).to(device)).float().cpu().numpy())
+            buf = []
+    if buf:
+        feats.append(method.features(torch.stack(buf).to(device)).float().cpu().numpy())
+    return np.concatenate(feats) if feats else np.zeros((0, 1), dtype=np.float32)
+
+
 def extract(model: torch.nn.Module, items: list[tuple[Path, tuple[float, float, float, float]]], crop_size: tuple[int, int],
             batch: int = 64, device: str = "cuda") -> np.ndarray:
     """切り出しの並びの特徴をまとめて計算する(同じ画像の切り出しは画像を 1 回だけ読む)。

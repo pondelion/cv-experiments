@@ -50,6 +50,35 @@ def load_coco_caption_split(annotation: Path, limit: int = 0, seed: int = 42,
     return images, captions
 
 
+def build_refinement_pairs(annotation: Path, predictions: list[dict],
+                           definition: dict, source: dict) -> dict:
+    """Associate image-only drafts with every training annotation, without copying targets.
+
+    Args:
+        annotation: COCO training annotations used only for image/annotation IDs.
+        predictions: One independently generated caption per fixed training image.
+        definition: Common train/val/test split manifest.
+        source: Generation method and checkpoint provenance.
+
+    Returns:
+        Annotation-aligned refinement document containing training images only.
+
+    Raises:
+        ValueError: Drafts are missing, duplicated, empty or outside the training split.
+    """
+    drafts = {row["image_id"]: row["caption"] for row in predictions}
+    selected = set(definition["image_ids"]["train"])
+    if (len(drafts) != len(predictions) or set(drafts) != selected
+            or any(not isinstance(text, str) or not text.strip() for text in drafts.values())):
+        raise ValueError("Drafts must cover every training image exactly once with nonempty text")
+    pairs = [{"annotation_id": row["id"], "image_id": row["image_id"],
+              "initial_caption": drafts[row["image_id"]]}
+             for row in iter_coco_json_records(annotation, "annotations")
+             if row["image_id"] in selected]
+    return {"schema_version": 1, "split_set": provenance(definition),
+            "source": source, "pairs": pairs}
+
+
 def load_refinement_pairs(path: Path, definition: dict) -> tuple[dict, dict]:
     """Validate external pseudo-initial captions against the fixed training split.
 

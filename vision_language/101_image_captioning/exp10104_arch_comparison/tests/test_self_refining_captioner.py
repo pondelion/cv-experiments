@@ -243,6 +243,66 @@ class RefinementDataTests(unittest.TestCase):
                          "pairs": [{"annotation_id": 10, "image_id": 1, "initial_caption": "a dog"},
                                    {"annotation_id": 11, "image_id": 1, "initial_caption": "a bird"}]}
 
+    def test_generated_drafts_cover_only_train_and_never_copy_targets(self) -> None:
+        """Map image-only B predictions to annotations and reject leakage/missing drafts."""
+        from captioning.data.dataset import build_refinement_pairs
+
+        with tempfile.TemporaryDirectory() as directory:
+            reference = Path(directory) / "captions_train.json"
+            reference.write_text(json.dumps({"annotations": [
+                {"id": 10, "image_id": 1, "caption": "SECRET TARGET"},
+                {"id": 11, "image_id": 1, "caption": "ANOTHER TARGET"},
+                {"id": 12, "image_id": 2, "caption": "EVALUATION TARGET"}]}))
+            draft = {"image_id": 1, "caption": "B generated draft"}
+            result = build_refinement_pairs(reference, [draft], self.definition,
+                                            {"method": "B image-only generation"})
+            self.assertEqual([row["annotation_id"] for row in result["pairs"]], [10, 11])
+            self.assertTrue(all(row["initial_caption"] == draft["caption"]
+                                for row in result["pairs"]))
+            for predictions in ([], [draft, draft], [{"image_id": 2, "caption": "leak"}],
+                                [{"image_id": 1, "caption": ""}]):
+                with self.assertRaises(ValueError):
+                    build_refinement_pairs(reference, predictions, self.definition,
+                                           {"method": "fixture"})
+
+    def test_preparation_dispatches_train_prediction_and_validates_pairs(self) -> None:
+        """Prepare annotation-aligned pairs through the real orchestration without inference."""
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from captioning.engine.inference import prepare_refinement_pairs
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            reference = root / "captions_train.json"
+            reference.write_text(json.dumps({"annotations": [
+                {"id": 10, "image_id": 1, "caption": "unseen target"}]}))
+            definition = copy.deepcopy(self.definition)
+            definition["splits"]["train"]["reference"] = str(reference)
+            options = SimpleNamespace(checkpoint=root / "best.pt", output=root / "pairs.json",
+                                      split_set="fixture")
+
+            def generate(args):
+                """Write image-only fixture predictions and their provenance.
+
+                Args:
+                    args: Normalized prediction options from preparation.
+                """
+                self.assertEqual((args.command, args.split), ("predict", "train"))
+                args.output.write_text(json.dumps([{"image_id": 1, "caption": "B draft"}]))
+                args.output.with_suffix(".provenance.json").write_text(
+                    json.dumps({"checkpoint_sha256": "fixture"}),
+                )
+
+            checkpoint = {"metadata": {"candidate": "B", "model_config": {"pretrained_lm": False}}}
+            with patch("captioning.engine.inference.read_checkpoint", return_value=checkpoint), \
+                    patch("captioning.engine.inference.load_split_set", return_value=definition), \
+                    patch("captioning.engine.inference.run_prediction", side_effect=generate), \
+                    patch("captioning.engine.inference.log_event"):
+                prepare_refinement_pairs(options)
+            result = json.loads(options.output.read_text())
+            self.assertEqual(result["pairs"][0]["initial_caption"], "B draft")
+            self.assertEqual(result["source"]["generation"]["checkpoint_sha256"], "fixture")
+
     def test_annotation_aligned_drafts_and_target_only_normalizer(self) -> None:
         """Each target annotation receives its own independently supplied draft."""
         vocabulary = Vocabulary.build(["a cat", "a dog", "a bird"], min_count=1)

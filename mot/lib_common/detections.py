@@ -86,16 +86,49 @@ def _mask2former_predictions(logits: torch.Tensor, masks: torch.Tensor, out_hw: 
     Returns:
         {"category_id"(1 始まり), "segmentation"(RLE), "score", "bbox"(out_hw の画素の左・上・幅・高さ)} の並び。
     """
-    preds = to_predictions(logits, masks, [{"image_id": 0, "orig_size": out_hw}], size)
+    preds = to_predictions(logits, masks, [{"image_id": 0, "orig_size": out_hw}], size, with_query=True)
     for p in preds:
         rle = {"size": p["segmentation"]["size"], "counts": p["segmentation"]["counts"].encode("ascii")}
         p["bbox"] = mask_utils.toBbox(rle).tolist()
     return preds
 
 
+def mask_pooled(spatial: torch.Tensor, mask: torch.Tensor, valid_hw: tuple[int, int], box: torch.Tensor | None) -> torch.Tensor:
+    """F4: 画素の特徴を、1 つの予測のマスクの中で平均する(mot/exp00201 の F4)。
+
+    マスクの head の解像度で、マスクの値 > 0 の画素(埋めた部分を除く。box があればその枠の中だけ。GTR 系の box_crop の後処理と同じ)。
+    そういう画素がなければ枠の中、それもなければ枠の中心の画素。
+
+    Args:
+        spatial: 画素の特徴 (C, mh, mw)。
+        mask: マスクの値 (mh, mw)。
+        valid_hw: 埋めた部分を除いた画像の部分の (縦, 横)(マスクの解像度の画素)。
+        box: 枠 (cx, cy, w, h)(0〜1、入力の正方形の中)か None。
+
+    Returns:
+        (C,) の float32。
+    """
+    mh, mw = mask.shape
+    ys, xs = torch.arange(mh, device=mask.device)[:, None], torch.arange(mw, device=mask.device)[None, :]
+    region = (ys < valid_hw[0]) & (xs < valid_hw[1])
+    inbox = torch.ones_like(region)
+    if box is not None:  # 画素の中心 (x + 0.5) / mw が枠の中
+        cx, cy, w, h = box.tolist()
+        inbox = ((xs + 0.5) / mw >= cx - w / 2) & ((xs + 0.5) / mw < cx + w / 2) & ((ys + 0.5) / mh >= cy - h / 2) & \
+                ((ys + 0.5) / mh < cy + h / 2)
+    sel = (mask > 0) & region & inbox
+    if not sel.any():
+        sel = region & inbox
+    if not sel.any():
+        cx, cy = (box[0].item(), box[1].item()) if box is not None else (0.5, 0.5)
+        sel = torch.zeros_like(region)
+        sel[min(int(cy * mh), mh - 1), min(int(cx * mw), mw - 1)] = True
+    return spatial[:, sel].float().mean(1)
+
+
 @torch.no_grad()
 def detect_video(seg: ImageSegmenter, cfg: dict, paths: list[Path], labels: list[int], min_score: float = 0.05,
-                 batch_size: int = 4, workers: int = 4, mask_res: str = "orig") -> list[list[dict]]:
+                 batch_size: int = 4, workers: int = 4, mask_res: str = "orig", with_features: bool = False) -> list[list[dict]]:
     """1 本の動画の全フレームの検出を作る。
 
     Args:
@@ -109,6 +142,9 @@ def detect_video(seg: ImageSegmenter, cfg: dict, paths: list[Path], labels: list
         mask_res: マスクの解像度。"orig" = 元の画像の大きさ(画像の評価と同じ)/ "input" = 入力の中の画像の部分の大きさ
             (長い辺 S。1920×1080 なら 640×360)。マスクを評価しないデータ(枠の追跡)で、マスクを元の大きさにして RLE にする
             時間(1080p で 1 枚 約 4 ms × 1 フレーム約 85 個)を省くため。枠はどちらでも元の画像の画素で保存する。
+        with_features: True なら各検出に、それを出したクエリの最後の層の埋め込み "f3"(GTR 系は decoder の出力、Mask2Former は
+            LayerNorm の後のクエリ)と、画素の特徴のマスクの中の平均 "f4"(mask_pooled)を numpy で付ける(mot/exp00201 の F3・F4。
+            保存の形には入れない)。
 
     Returns:
         フレームごとの検出の並び(保存の形の "frames")。
@@ -134,12 +170,26 @@ def detect_video(seg: ImageSegmenter, cfg: dict, paths: list[Path], labels: list
             if seg.arch == "gtr_seg":
                 preds = rfdetr_to_predictions(last["logits"][i:i + 1], last["boxes"][i:i + 1], masks[i:i + 1],
                                               [{"image_id": 0, "orig_size": out_hw}], pad_size=pad, crop_to_box=crop,
-                                              min_score=min_score)
+                                              min_score=min_score, with_query=True)
             else:
                 preds = _mask2former_predictions(last["logits"][i:i + 1], masks[i:i + 1], out_hw, size)
-            frames.append([{"bbox": [round(v / scale, 2) for v in p["bbox"]], "score": round(p["score"], 4),
-                            "label": p["category_id"] - 1, "segmentation": p["segmentation"]}
-                           for p in preds if p["category_id"] - 1 in labels and p["score"] >= min_score])
+            dets = [{"bbox": [round(v / scale, 2) for v in p["bbox"]], "score": round(p["score"], 4),
+                     "label": p["category_id"] - 1, "segmentation": p["segmentation"], "query": p["query"]}
+                    for p in preds if p["category_id"] - 1 in labels and p["score"] >= min_score]
+            if with_features:
+                mh, mw = masks.shape[-2:]
+                k = size / max(h, w)
+                valid = (round(h * k * mh / size), round(w * k * mw / size))  # 埋めた部分を除いた画像の部分(マスクの画素)
+                hid = last["hidden"] if seg.arch == "gtr_seg" else out[-1]["embeds"]  # (B, Q, C)
+                spatial = last["mask_parts"]["spatial"] if seg.arch == "gtr_seg" else out[-1]["mask_feat"]  # (B, C, mh, mw)
+                for d in dets:
+                    q = d["query"]
+                    d["f3"] = hid[i, q].float().cpu().numpy()
+                    d["f4"] = mask_pooled(spatial[i], masks[i, q].float(), valid,
+                                          last["boxes"][i, q].float() if crop else None).cpu().numpy()
+            for d in dets:
+                del d["query"]
+            frames.append(dets)
     return frames
 
 

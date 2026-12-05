@@ -49,6 +49,19 @@ class VisualPromptTests(unittest.TestCase):
         block.train()
         self.assertFalse(torch.equal(block.sample_semantics(self.text), block.sample_semantics(self.text)))
 
+    def test_scratch_retrieval_projection_excludes_padding(self):
+        """Pool only retrieved token embeddings, keeping padding out of text features."""
+        from captioning.models.blocks.encoder.visual_prompt import RetrievedTextProjection
+
+        block = RetrievedTextProjection(4, 3)
+        embeddings = torch.randn(2, 3, 4, requires_grad=True)
+        mask = torch.tensor([[True, True, False], [True, False, False]])
+        expected = torch.stack((embeddings[0, :2].mean(0), embeddings[1, 0]))
+        actual = block(embeddings, mask)
+        torch.testing.assert_close(actual, block.projection(expected))
+        actual.sum().backward()
+        self.assertTrue(embeddings.grad[~mask].eq(0).all())
+
     def test_patch_matching_selects_cosine_maximum_and_preserves_selected_gradients(self):
         """Select one candidate per patch using direction rather than vector magnitude."""
         visual = torch.tensor([[[1., 0.], [0., 1.]]])
@@ -134,6 +147,48 @@ class VisualPromptCaptionerTests(unittest.TestCase):
         self.assertFalse(model.text_encoder.training)
         self.assertFalse(model.text_encoder.encoder.training)
 
+    def test_scratch_text_path_loads_no_external_text_encoder(self):
+        """Train the LM embedding/projection and ViP without constructing a CLIP text tower."""
+        with patch("captioning.models.visual_prompt_captioner.CLIPTextEncoder", side_effect=AssertionError):
+            model = self.model(text_feature_source="lm_embeddings", train_lm=True).train()
+        self.assertIsNone(model.text_encoder)
+        outputs = model.forward_train(self.batch)
+        loss = F.cross_entropy(outputs["logits"].flatten(0, 1),
+                               outputs["targets"].flatten(), ignore_index=0)
+        loss.backward()
+        projection = model.retrieval_projection.projection.weight
+        self.assertGreater(projection.grad.abs().sum().item(), 0)
+        self.assertGreater(model.language_model.get_input_embeddings().weight.grad.abs().sum().item(), 0)
+        self.assertTrue(all(p.grad is None for p in model.backbone.parameters()))
+        self.assertEqual(model.configuration["text_feature_source"], "lm_embeddings")
+
+    def test_scratch_visual_prompt_preserves_d0_initial_weights(self):
+        """Adding ViP must not alter the baseline decoder's seeded initialization."""
+        base_options = {key: value for key, value in self.settings.items()
+                        if not key.startswith("vip_") and key != "clip_text_config"}
+        torch.manual_seed(42)
+        baseline = retrieval_fixtures.RetrievalCaptioner(
+            **base_options, index=CaptionIndex(self.payload), train_lm=True,
+        )
+        torch.manual_seed(42)
+        model = self.model(text_feature_source="lm_embeddings", train_lm=True)
+        actual = model.state_dict()
+        for name, weight in baseline.state_dict().items():
+            torch.testing.assert_close(weight, actual[name], rtol=0, atol=0)
+
+    def test_legacy_and_scratch_text_checkpoints_keep_their_own_paths(self):
+        """Omitted legacy configuration keys retain their old meaning and exact predictions."""
+        for source in ("clip", "lm_embeddings"):
+            model = self.model(text_feature_source=source).eval()
+            config = copy.deepcopy(model.configuration)
+            self.assertEqual("text_feature_source" in config, source != "clip")
+            state = {"model": copy.deepcopy(model.checkpoint_state()),
+                     "metadata": {"model_config": config}}
+            with patch("transformers.AutoTokenizer.from_pretrained", return_value=self.tokenizer):
+                restored = build_model("D", {**config, "index": CaptionIndex(self.payload)}).eval()
+            restored.load_weights(state)
+            torch.testing.assert_close(model.forward_train(self.batch)["logits"],
+                                       restored.forward_train(self.batch)["logits"])
     def test_caption_loss_updates_vip_and_cross_attention_only(self):
         """Next-token loss reaches Gaussian MLPs and fusion through hard patch selection."""
         model = self.model().train()
@@ -254,9 +309,10 @@ class VisualPromptCaptionerTests(unittest.TestCase):
             options = train.call_args.args[0]
         self.assertEqual(options.lm_name, "gpt2")
         self.assertFalse(options.train_backbone)
-        self.assertFalse(options.train_lm)
+        self.assertTrue(options.train_lm)
         self.assertEqual(options.vip_samples, 200)
         self.assertEqual(options.vip_alpha, 5)
+        self.assertEqual(options.vip_text_feature_source, "lm_embeddings")
         options.token_ids = self.settings["token_ids"]
         options.tokenizer_instance = SimpleNamespace(configuration=self.settings["tokenizer_config"], backend=self.tokenizer)
         options.model_options = {**self.settings, "index": CaptionIndex(self.payload), "clip_tokenizer": self.tokenizer}

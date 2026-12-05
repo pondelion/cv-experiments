@@ -17,7 +17,7 @@ from .models import MODEL_BUILDERS
 from .models.transformer_captioner import DEFAULT_BACKBONE
 from .reporting import render_results
 from .engine.trainer import train
-from .engine.inference import run_prediction
+from .engine.inference import run_prediction, prepare_refinement_pairs
 
 
 def run_conditions(args: argparse.Namespace) -> None:
@@ -149,8 +149,11 @@ def arguments() -> argparse.Namespace:
     lm_policy.add_argument("--train-lm", dest="train_lm", action="store_true")
     lm_policy.add_argument("--freeze-lm", dest="train_lm", action="store_false")
     parser.set_defaults(train_lm=None)
-    parser.add_argument("--no-pretrained-lm", dest="pretrained_lm", action="store_false")
-    parser.set_defaults(pretrained_lm=True)
+    lm_initialization = parser.add_mutually_exclusive_group()
+    lm_initialization.add_argument("--no-pretrained-lm", dest="pretrained_lm", action="store_false")
+    lm_initialization.add_argument("--pretrained-lm", dest="pretrained_lm", action="store_true",
+                                   help="Use pretrained language weights only outside the scratch category")
+    parser.set_defaults(pretrained_lm=False)
     parser.add_argument("--projector-hidden-dim", type=int)
     parser.add_argument("--projector-depth", type=int, default=4)
     parser.add_argument("--num-queries", type=int, default=32)
@@ -192,6 +195,8 @@ def arguments() -> argparse.Namespace:
     parser.add_argument("--vip-heads", type=int, default=12)
     parser.add_argument("--vip-dropout", type=float, default=0.1)
     parser.add_argument("--vip-evaluation-seed", type=int, default=42)
+    parser.add_argument("--vip-text-feature-source", choices=("lm_embeddings", "clip"),
+                        default="lm_embeddings", help="Scratch text features by default; clip preserves legacy models")
     parser.add_argument("--loss", choices=tuple(LOSS_BUILDERS), default=None)
     parser.add_argument("--loss-options", type=json.loads, default={},
                         help='Loss constructor options as a JSON object')
@@ -200,6 +205,8 @@ def arguments() -> argparse.Namespace:
         type=int,
         help='Maximum epochs from the shared protocol; validation early stopping may finish sooner',
     )
+    parser.add_argument("--early-stopping-patience", type=int, default=5,
+                        help="Epochs without validation improvement (default: 5 for validation every epoch)")
     parser.add_argument("--batch-size", type=int, help="Default: fixed split-set training protocol")
     parser.add_argument("--image-size", type=int, choices=(224, 384, 512), default=384)
     update_policy = parser.add_mutually_exclusive_group()
@@ -236,7 +243,7 @@ def arguments() -> argparse.Namespace:
         action='store_true',
         help='After training, evaluate best.pt on fixed test and update report',
     )
-    for command in ("predict", "evaluate"):
+    for command in ("predict", "evaluate", "prepare-refinement-pairs"):
         inference = commands.add_parser(
             command,
             parents=[resources],
@@ -253,14 +260,17 @@ def arguments() -> argparse.Namespace:
         if command == "evaluate":
             inference.add_argument("--metrics", nargs="+", choices=METRICS, default=list(METRICS))
     index_parser = commands.add_parser("build-retrieval-index", parents=[resources],
-                                       help="Encode only fixed train captions with CLIP")
+                                       help="Build a train-only index; image features are the scratch-category default")
     index_parser.add_argument("--clip-name", default="openai/clip-vit-base-patch32")
     index_parser.add_argument("--lm-name", default="gpt2")
     index_parser.add_argument("--batch-size", type=int, default=64)
+    index_parser.add_argument("--embedding-modality", choices=("image", "text"), default="image")
+    index_parser.add_argument("--image-size", type=int, default=384)
     index_parser.add_argument("--output", type=Path, required=True)
     args = root_parser.parse_args()
-    if args.command in ("predict", "evaluate"):
-        reference = DATASET / f"captions_{args.split}.json"
+    if args.command in ("predict", "evaluate", "prepare-refinement-pairs"):
+        split = "train" if args.command == "prepare-refinement-pairs" else args.split
+        reference = DATASET / f"captions_{split}.json"
         if args.batch_size < 1 or args.output.resolve() in {args.checkpoint.resolve(), reference.resolve()}:
             inference.error("Invalid batch size or output overwrites checkpoint/references")
         return args
@@ -275,6 +285,7 @@ def arguments() -> argparse.Namespace:
     ) or (args.batch_size is not None and args.batch_size < 1)
             or (args.epochs is not None and args.epochs < 1) or args.test_every_epochs < 0 or args.warmup_steps < 0
             or not math.isfinite(args.log_interval_seconds) or args.log_interval_seconds < 1
+            or (args.early_stopping_patience is not None and args.early_stopping_patience < 1)
             or args.image_workers < 1 or args.backbone_lr <= 0 or not math.isfinite(
                 args.backbone_lr,
             )
@@ -323,6 +334,8 @@ def main(experiment: Path) -> None:
             run_prediction(evaluation)
     elif args.command in ("predict", "evaluate"):
         run_prediction(args)
+    elif args.command == "prepare-refinement-pairs":
+        prepare_refinement_pairs(args)
     elif args.command == "compare":
         run_conditions(args)
     elif args.command == "build-retrieval-index":

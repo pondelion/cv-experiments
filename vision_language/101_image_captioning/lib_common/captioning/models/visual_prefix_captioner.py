@@ -1,4 +1,4 @@
-"""Image encoder + custom visual projector + standard pretrained causal LM."""
+"""Image encoder + custom visual projector + standard causal LM."""
 
 from collections.abc import Callable
 
@@ -67,7 +67,8 @@ class VisualPrefixCaptioner(CaptionModel):
             backbone_name, image_size, train_backbone, pretrained, backbone_kwargs,
         )
         if pretrained_lm:
-            self.language_model = AutoModelForCausalLM.from_pretrained(lm_name)
+            # AMP controls compute precision; keep weights/AdamW moments in FP32.
+            self.language_model = AutoModelForCausalLM.from_pretrained(lm_name, dtype=torch.float32)
         else:
             if lm_config is None:
                 config = AutoConfig.from_pretrained(lm_name)
@@ -75,7 +76,7 @@ class VisualPrefixCaptioner(CaptionModel):
                 settings = dict(lm_config)
                 model_type = settings.pop("model_type")
                 config = AutoConfig.for_model(model_type, **settings)
-            self.language_model = AutoModelForCausalLM.from_config(config)
+            self.language_model = AutoModelForCausalLM.from_config(config, dtype=torch.float32)
         self._lm_reconstructible = (pretrained_lm and vocabulary_size <=
                                     self.language_model.get_input_embeddings().num_embeddings)
         # Align unused/padded LM vocabulary rows and any appended dedicated PAD.
@@ -187,9 +188,10 @@ class VisualPrefixCaptioner(CaptionModel):
         output = self.language_model(
             inputs_embeds=torch.cat((context, text), dim=1),
             attention_mask=torch.cat((context_mask, text_mask), dim=1),
-            use_cache=False, return_dict=True,
+            # Image/draft positions are context only; skip their full-vocabulary projection.
+            logits_to_keep=tokens.shape[1], use_cache=False, return_dict=True,
         )
-        return output.logits[:, context.shape[1]:]
+        return output.logits
 
     def forward_train(self, batch: dict) -> dict:
         """Shift caption targets and exclude padding from the common loss.
@@ -284,12 +286,14 @@ class VisualPrefixCaptioner(CaptionModel):
             "backbone": self.configuration["backbone_name"],
             "train_backbone": self.configuration["train_backbone"],
             "lm_name": self.configuration["lm_name"], "train_lm": self.configuration["train_lm"],
+            "pretrained_lm": self.configuration["pretrained_lm"],
         }
         image_policy = "非凍結" if self.configuration["train_backbone"] else "凍結"
         lm_policy = "更新" if self.configuration["train_lm"] else "凍結"
+        lm_initialization = "事前学習済み" if self.configuration["pretrained_lm"] else "ランダム初期化"
         result["condition"]["description"] = (
             f'{self.configuration["backbone_name"]}＋{self.configuration["lm_name"]}＋MLP prefix'
-            f'（画像encoder{image_policy}、LM{lm_policy}、{self.configuration["image_size"]}×'
+            f'（画像encoder{image_policy}、LM{lm_initialization}・{lm_policy}、{self.configuration["image_size"]}×'
             f'{self.configuration["image_size"]}。事前学習の利用範囲はmodel_config参照）'
         )
         result["language_model"] = {"model": self.configuration["lm_name"],
@@ -297,7 +301,9 @@ class VisualPrefixCaptioner(CaptionModel):
                                     "revision": getattr(self.language_model.config, "_commit_hash", None)}
         result["backbone"] = {"model": self.configuration["backbone_name"],
                               "pretrained": self.configuration["pretrained"]}
-        result["initialization"] = "random MLP projector; standard causal LM; see model_config for pretrained flags"
+        result["initialization"] = ("random MLP projector; " +
+                                    ("pretrained causal LM" if self.configuration["pretrained_lm"]
+                                     else "randomly initialized causal LM"))
         result["pretraining_overlap"] = "Pretrained image/LM overlap with COCO is unverified"
         return result
 

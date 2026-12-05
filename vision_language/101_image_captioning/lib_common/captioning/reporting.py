@@ -73,7 +73,7 @@ def render_results(experiment: Path, definition: dict) -> None:
                          **record.get("condition", {})}
             description = condition.get("description", condition.get("backbone", "—"))
             description = html.escape(description).replace("|", "\\|").replace("\n", " ")
-            text += f'| {record["candidate"]} / {record["run"]} | {description} | {epochs:g} | {record["selected_epoch"]:g} | '+' | '.join(
+            text += f'| {record["candidate"]} / {record["run"].replace("_", " ")} | {description} | {epochs:g} | {record["selected_epoch"]:g} | '+' | '.join(
                 values,
             )+" |\n"
     else:
@@ -135,13 +135,29 @@ def plot_validation(records: list[dict], experiment: Path) -> None:
                                 if point["epoch"] == record["selected_epoch"])
                 axis.scatter(selected["epoch"], selected["scores"][metric] * 100,
                              marker="*", s=110, color="black", zorder=4)
-        axis.set(xlabel="Epoch", ylabel=f"{metric} x100")
+        axis.set(xlabel="Epoch", ylabel=f"{metric} x100", xlim=(0, 50))
         axis.grid(alpha=0.25)
         axis.legend(loc="upper left", bbox_to_anchor=(1.02, 1), fontsize=8)
         figure.tight_layout()
         figure.savefig(destination / filename, dpi=150, bbox_inches="tight")
         plt.close(figure)
     (destination / "validation_metrics.png").unlink(missing_ok=True)
+
+
+def grammar_mark(judgments: dict, sample: str, run: str, caption: str) -> str:
+    """Show a reviewed grammar mark only when its exact prediction text matches.
+
+    Args:
+        judgments: Review annotations indexed by sample and run.
+        sample: Stable test-image or Web-image identifier.
+        run: Stored run identifier, before display formatting.
+        caption: Exact generated text currently being displayed.
+
+    Returns:
+        Reviewed mark, or 未判定 when the prediction is new or has changed.
+    """
+    item = judgments.get((sample, run))
+    return item["mark"] if item and item["caption"] == caption else "未判定"
 
 
 def preview_predictions(records: list[dict], experiment: Path, definition: dict) -> str:
@@ -164,7 +180,16 @@ def preview_predictions(records: list[dict], experiment: Path, definition: dict)
                     )} for record in records]
     destination = experiment / "results/samples"
     destination.mkdir(parents=True, exist_ok=True)
-    text = ""
+    grammar_path = experiment / "results/caption_grammar.json"
+    grammar = json.loads(grammar_path.read_text()) if grammar_path.exists() else {}
+    judgments = {(item["sample"], item["run"]): item for item in grammar.get("judgments", [])}
+    text = ("文法正誤は生成文ごとの定性判定で、画像との一致・意味の妥当性は評価しない。"
+            "captionの名詞句・分詞句は許容し、文頭の大文字・終止符の有無は問わない。"
+            "明確な文法誤りや`<unk>`を含む未完成の英語表現を×とする。"
+            "〇は表現の自然さを保証しない。\n\n"
+            if grammar else "")
+    header = ("| モデル・run | 予測文 | 文法正誤 |\n|---|---|:---:|\n" if grammar else
+              "| モデル・run | 予測文 |\n|---|---|\n")
     for image_id in ids:
         with Image.open(reference.parent.parent / images[image_id]) as image:
             image = image.convert("RGB")
@@ -173,16 +198,19 @@ def preview_predictions(records: list[dict], experiment: Path, definition: dict)
         text += f"#### image_id={image_id}\n\n![test image {image_id}](results/samples/{image_id}.jpg)\n\n"
         reference_caption = html.escape(references[image_id][0]).replace("|", "\\|")
         text += f"参照文の例: {reference_caption}\n\n"
-        text += "| モデル・run | 予測文 |\n|---|---|\n"
+        text += header
         for record, values in zip(records, predictions):
             caption = html.escape(values[image_id]).replace("|", "\\|").replace("\n", " ")
-            text += f'| {record["candidate"]} / {record["run"]} | {caption} |\n'
+            mark = grammar_mark(judgments, f"test:{image_id}", record["run"], values[image_id])
+            suffix = f" {mark} |" if grammar else ""
+            text += f'| {record["candidate"]} / {record["run"].replace("_", " ")} | {caption} |{suffix}\n'
         text += "\n"
     web_samples = experiment / "results/web_samples.json"
     if web_samples.exists():
         examples = json.loads(web_samples.read_text())
         text += "#### Web画像の予測例（参照文なし）\n\n"
-        text += examples["selection"] + " 参照文・精度指標は付けず、生成文のみを掲載する。\n\n"
+        text += examples["selection"] + (" 参照文や画像内容との一致を測る指標は付けず、生成文と文法判定を掲載する。\n\n"
+                                         if grammar else " 参照文・精度指標は付けず、生成文のみを掲載する。\n\n")
         for sample in examples["samples"]:
             text += f'##### {sample["title"]}\n\n![{sample["title"]}]({sample["image"]})\n\n'
             text += (f'[出典]({sample["source_url"]})：{sample["author"]}、'
@@ -190,9 +218,11 @@ def preview_predictions(records: list[dict], experiment: Path, definition: dict)
                      "配布元の縮小画像を使用。\n\n")
             if sample.get("note"):
                 text += sample["note"] + "\n\n"
-            text += "| モデル・run | 予測文 |\n|---|---|\n"
+            text += header
             for prediction in sample["predictions"]:
                 caption = html.escape(prediction["caption"]).replace("|", "\\|").replace("\n", " ")
-                text += f'| {prediction["candidate"]} / {prediction["run"]} | {caption} |\n'
+                mark = grammar_mark(judgments, "web:" + sample["id"], prediction["run"], prediction["caption"])
+                suffix = f" {mark} |" if grammar else ""
+                text += f'| {prediction["candidate"]} / {prediction["run"].replace("_", " ")} | {caption} |{suffix}\n'
             text += "\n"
     return text

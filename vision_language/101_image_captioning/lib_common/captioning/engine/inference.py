@@ -17,7 +17,10 @@ from vision_language.lib_common.runtime import (
 )
 from .. import ROOT
 from ..data.io import portable, save_json, sha256
-from ..data.dataset import CaptionDataset, collate_captions, load_coco_caption_split
+from ..data.dataset import (
+    CaptionDataset, collate_captions, load_coco_caption_split,
+    build_refinement_pairs, load_refinement_pairs,
+)
 from ..data.tokenizer import Vocabulary, PretrainedTokenizer, tokenizer_from_metadata
 from ..data.splits import load_split_set, provenance
 from ..models import build_model, model_config_from_metadata
@@ -96,6 +99,41 @@ def evaluate_split(model, dataset, vocabulary, batch_size: int,
                                               ROOT / "datasets/coco/annotations/instances_train2017.json"],
                               java_heap_mb=java_heap_mb, timeout=timeout)
     return result
+
+
+def prepare_refinement_pairs(args: argparse.Namespace) -> None:
+    """Generate B drafts from training images and align them with training annotations.
+
+    Args:
+        args: B checkpoint, output pair file and bounded inference resources.
+
+    Raises:
+        ValueError: The checkpoint is not the scratch-trained B or drafts are incomplete.
+    """
+    state = read_checkpoint(args.checkpoint)
+    if (state["metadata"]["candidate"] not in ("B", "visual_prefix_captioner")
+            or state["metadata"]["model_config"]["pretrained_lm"]):
+        raise ValueError("Refinement preparation requires the scratch-trained B checkpoint")
+    del state
+    generated = args.output.with_name(args.output.stem + ".predictions.json")
+    inference = argparse.Namespace(**vars(args))
+    inference.command, inference.split, inference.output = "predict", "train", generated
+    log_event({"event": "refinement_pairs_preparation_started",
+               "checkpoint": portable(args.checkpoint, ROOT),
+               "output": portable(args.output, ROOT)})
+    run_prediction(inference)
+    definition = load_split_set(args.split_set)
+    source = {"method": "B greedy drafts from fixed training images; no target text input",
+              "training_overlap": "B was trained on the same training split",
+              "generation": json.loads(generated.with_suffix(".provenance.json").read_text())}
+    document = build_refinement_pairs(
+        ROOT / definition["splits"]["train"]["reference"],
+        json.loads(generated.read_text()), definition, source,
+    )
+    save_json(args.output, document)
+    load_refinement_pairs(args.output, definition)
+    log_event({"event": "refinement_pairs_prepared", "pairs": len(document["pairs"]),
+               "output": portable(args.output, ROOT)})
 
 
 def run_prediction(args: argparse.Namespace) -> None:

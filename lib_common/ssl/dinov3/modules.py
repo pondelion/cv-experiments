@@ -61,13 +61,15 @@ class MaskableViT(nn.Module):
             k = rearrange(attn.k_proj(x), "b n (h d) -> b h n d", h=attn.num_heads)
         return attn.q_norm(q), attn.k_norm(k)
 
-    def forward(self, x: torch.Tensor, masks: torch.Tensor | None = None, return_last_qk: bool = False) -> dict:
+    def forward(self, x: torch.Tensor, masks: torch.Tensor | None = None, return_last_qk: bool = False, local: bool = False) -> dict:
         """ViT に通し、[CLS]・register・パッチのトークンを分けて返す。
 
         Args:
             x: (B, 3, H, W)。
             masks: (B, N) の bool(True のパッチを mask token に置き換える。None なら置き換えない)。
             return_last_qk: 最後の層の q・k と [CLS] からの注意も返す(DoRA が物体を見つけ・追うのに使う)。
+            local: 小さい切り抜きか。local_cls_norm があれば、先頭のトークンにはその LayerNorm を使う(公式の
+                untie_global_and_local_cls_norm。パッチのトークンは同じ最後の LayerNorm)。
 
         Returns:
             {"cls": (B, C), "storage": (B, P − 1, C)(register のトークン), "patch": (B, N, C)}(どれも最後の LayerNorm の後)。
@@ -95,7 +97,10 @@ class MaskableViT(nn.Module):
                 extra = {"q": rearrange(q[:, :, p:], "b h n d -> b n (h d)"), "k": rearrange(k[:, :, p:], "b h n d -> b n (h d)"),
                          "cls_attn": attn[:, :, 0, p:]}
             t = blk(t, rope=rope) if rope is not None else blk(t)
-        t = v.norm(t)
+        if local and hasattr(self, "local_cls_norm"):
+            t = torch.cat([self.local_cls_norm(t[:, : self.num_prefix]), v.norm(t[:, self.num_prefix:])], dim=1)
+        else:
+            t = v.norm(t)
         return {"cls": t[:, 0], "storage": t[:, 1: self.num_prefix], "patch": t[:, self.num_prefix:], **extra}
 
 

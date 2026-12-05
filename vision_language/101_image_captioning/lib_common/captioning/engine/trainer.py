@@ -201,7 +201,10 @@ def train(args: argparse.Namespace) -> dict:
                              if resume_state else None)
     args.epochs = args.epochs or definition["training_protocol"]["max_epochs"]
     args.batch_size = args.batch_size or definition["training_protocol"]["effective_batch_size"]
-    protocol = definition["training_protocol"]
+    protocol = {**definition["training_protocol"],
+                "early_stopping": dict(definition["training_protocol"]["early_stopping"])}
+    if getattr(args, "early_stopping_patience", None) is not None:
+        protocol["early_stopping"]["patience_epochs"] = args.early_stopping_patience
     if args.epochs != protocol["max_epochs"] or protocol["effective_batch_size"] % args.batch_size:
         raise ValueError(
             'Use the fixed epoch budget and a micro-batch dividing its effective batch size',

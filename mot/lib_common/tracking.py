@@ -23,7 +23,7 @@ def dataset_of(set_name: str) -> str:
     return next(d for d in ("mot17", "dancetrack", "kitti_mots") if set_name.startswith(d))
 
 
-def track_boxes(tracker_cls: type, cfg, seq: Sequence, frames: list[list[dict]], label: int) -> list[tuple]:
+def track_boxes(tracker_cls: type, cfg, seq: Sequence, frames: list[list[dict]], label: int, **tracker_kwargs) -> list[tuple]:
     """1 本の動画の 1 つのクラスを、指定した追跡の手法で追跡する。
 
     Args:
@@ -32,11 +32,12 @@ def track_boxes(tracker_cls: type, cfg, seq: Sequence, frames: list[list[dict]],
         seq: 動画(セットの範囲)。
         frames: 動画の全部のフレームの検出(exp00003 の形。見た目の特徴を使うときは各検出に "feat")。
         label: 追跡するクラス。
+        **tracker_kwargs: 追跡の型に渡す追加の引数(例 カメラの動きの affines)。
 
     Returns:
         (フレーム(セットの中の番号、1 始まり), ID, 左, 上, 幅, 高さ, 確信度, マスクの RLE) の並び。
     """
-    tracker = tracker_cls(cfg, seq.fps)
+    tracker = tracker_cls(cfg, seq.fps, **tracker_kwargs)
     out = []
     for t in range(seq.num_frames):
         dets = [d for d in frames[seq.first_frame - 1 + t] if d["label"] == label]

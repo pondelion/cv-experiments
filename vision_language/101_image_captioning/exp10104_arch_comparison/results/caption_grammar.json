@@ -1,0 +1,448 @@
+{
+  "schema_version": 1,
+  "method": "qualitative grammar review by assistant",
+  "policy": "画像内容との一致や意味の妥当性は評価しない。captionの名詞句・分詞句は許容し、文頭の大文字や終止符の有無は判定に含めない。明確な冠詞・可算性・一致・語順の誤り、または<unk>を含む未完成の英語表現を×とする。〇は自然さや画像との整合性を保証しない。",
+  "judgments": [
+    {
+      "sample": "test:520482",
+      "run": "a_384_clip_backbone_frozen",
+      "caption": "a couple of birds are standing in a cage",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "test:68864",
+      "run": "a_384_clip_backbone_frozen",
+      "caption": "a classroom with students and kids watching tv",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "test:308894",
+      "run": "a_384_clip_backbone_frozen",
+      "caption": "a yellow and blue train is coming down the tracks.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "test:142346",
+      "run": "a_384_clip_backbone_frozen",
+      "caption": "a man skiing down a snow covered ski slope.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "test:321195",
+      "run": "a_384_clip_backbone_frozen",
+      "caption": "a car is parked in front of a parking lot.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "test:249131",
+      "run": "a_384_clip_backbone_frozen",
+      "caption": "a person sitting at a table next to a laptop.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "test:520482",
+      "run": "a_384_clip_backbone_trainable",
+      "caption": "a bird that is standing in a fence.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "test:68864",
+      "run": "a_384_clip_backbone_trainable",
+      "caption": "a group of people sitting in front of a tv.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "test:308894",
+      "run": "a_384_clip_backbone_trainable",
+      "caption": "a yellow and black train is coming down the tracks.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "test:142346",
+      "run": "a_384_clip_backbone_trainable",
+      "caption": "a man and child are skiing down a snowy slope.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "test:321195",
+      "run": "a_384_clip_backbone_trainable",
+      "caption": "a car is parked in front of a parking lot.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "test:249131",
+      "run": "a_384_clip_backbone_trainable",
+      "caption": "a couple of food sitting on a train.",
+      "mark": "×",
+      "reason": "不可算名詞foodをa couple ofで数えている。"
+    },
+    {
+      "sample": "test:520482",
+      "run": "a_384_imagenet1k_backbone_frozen",
+      "caption": "a bird is standing on a fence near a fence.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "test:68864",
+      "run": "a_384_imagenet1k_backbone_frozen",
+      "caption": "a woman sitting at a table with a child on her lap.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "test:308894",
+      "run": "a_384_imagenet1k_backbone_frozen",
+      "caption": "a train is traveling down the tracks near a building.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "test:142346",
+      "run": "a_384_imagenet1k_backbone_frozen",
+      "caption": "a man on skis in the snow on a sunny day.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "test:321195",
+      "run": "a_384_imagenet1k_backbone_frozen",
+      "caption": "a car parked in front of a parking meter.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "test:249131",
+      "run": "a_384_imagenet1k_backbone_frozen",
+      "caption": "a coffee mug sitting on a counter top.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "test:520482",
+      "run": "a_384_imagenet1k_backbone_trainable",
+      "caption": "a bird standing on top of a fence.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "test:68864",
+      "run": "a_384_imagenet1k_backbone_trainable",
+      "caption": "a woman is sitting in front of a woman in a room.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "test:308894",
+      "run": "a_384_imagenet1k_backbone_trainable",
+      "caption": "a train traveling down a track next to a platform.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "test:142346",
+      "run": "a_384_imagenet1k_backbone_trainable",
+      "caption": "a group of people skiing down a slope.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "test:321195",
+      "run": "a_384_imagenet1k_backbone_trainable",
+      "caption": "a car parked in front of a car parked in front of a tree.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "test:249131",
+      "run": "a_384_imagenet1k_backbone_trainable",
+      "caption": "a person sitting in front of a laptop computer.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "test:520482",
+      "run": "b_384_clip_backbone_frozen_opt125m_scratch_trainable",
+      "caption": "A group of birds standing on top of a fence.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "test:68864",
+      "run": "b_384_clip_backbone_frozen_opt125m_scratch_trainable",
+      "caption": "A group of children watching a video game system.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "test:308894",
+      "run": "b_384_clip_backbone_frozen_opt125m_scratch_trainable",
+      "caption": "A train on a track near a train station.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "test:142346",
+      "run": "b_384_clip_backbone_frozen_opt125m_scratch_trainable",
+      "caption": "A group of people on a snow covered slope.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "test:321195",
+      "run": "b_384_clip_backbone_frozen_opt125m_scratch_trainable",
+      "caption": "A car parked next to a parking lot.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "test:249131",
+      "run": "b_384_clip_backbone_frozen_opt125m_scratch_trainable",
+      "caption": "A laptop computer sitting on top of a table.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "test:520482",
+      "run": "c_384_clip_backbone_frozen_opt125m_scratch_ser_trainable",
+      "caption": "Two large black and white birds standing next to each other.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "test:68864",
+      "run": "c_384_clip_backbone_frozen_opt125m_scratch_ser_trainable",
+      "caption": "A group of children sitting around a table with a laptop.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "test:308894",
+      "run": "c_384_clip_backbone_frozen_opt125m_scratch_ser_trainable",
+      "caption": "A train traveling down tracks near a train track.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "test:142346",
+      "run": "c_384_clip_backbone_frozen_opt125m_scratch_ser_trainable",
+      "caption": "A group of people on skis in the snow.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "test:321195",
+      "run": "c_384_clip_backbone_frozen_opt125m_scratch_ser_trainable",
+      "caption": "A car is parked in front of a building.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "test:249131",
+      "run": "c_384_clip_backbone_frozen_opt125m_scratch_ser_trainable",
+      "caption": "A table with a laptop computer and a plate of food.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "test:520482",
+      "run": "d0_384_clip_backbone_frozen_gpt2_scratch_retrieval_trainable",
+      "caption": "A bird standing on top of a wire fence.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "test:68864",
+      "run": "d0_384_clip_backbone_frozen_gpt2_scratch_retrieval_trainable",
+      "caption": "A group of people sitting in a room watching a projection screen.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "test:308894",
+      "run": "d0_384_clip_backbone_frozen_gpt2_scratch_retrieval_trainable",
+      "caption": "A yellow train traveling down train tracks next to a grass covered in grass.",
+      "mark": "×",
+      "reason": "通常の草・草地の用法ではgrassは不可算名詞で、a grassは不適切。"
+    },
+    {
+      "sample": "test:142346",
+      "run": "d0_384_clip_backbone_frozen_gpt2_scratch_retrieval_trainable",
+      "caption": "A group of people on skis on a snowy day.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "test:321195",
+      "run": "d0_384_clip_backbone_frozen_gpt2_scratch_retrieval_trainable",
+      "caption": "A car is parked at the curb near a fence.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "test:249131",
+      "run": "d0_384_clip_backbone_frozen_gpt2_scratch_retrieval_trainable",
+      "caption": "A man holding a cup of coffee and a computer.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "web:cat_2025",
+      "run": "a_384_clip_backbone_trainable",
+      "caption": "a cat standing on the floor in a house.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "web:cat_2025",
+      "run": "a_384_clip_backbone_frozen",
+      "caption": "a cat sitting on a couch next to a door.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "web:cat_2025",
+      "run": "a_384_imagenet1k_backbone_frozen",
+      "caption": "a cat is standing on a chair in the sun",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "web:cat_2025",
+      "run": "a_384_imagenet1k_backbone_trainable",
+      "caption": "a cat is sitting on the floor in a house.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "web:cat_2025",
+      "run": "b_384_clip_backbone_frozen_opt125m_scratch_trainable",
+      "caption": "A cat is standing on the sidewalk with a cat in the background.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "web:cat_2025",
+      "run": "c_384_clip_backbone_frozen_opt125m_scratch_ser_trainable",
+      "caption": "A cat sitting on a chair in front of a mirror.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "web:cat_2025",
+      "run": "d0_384_clip_backbone_frozen_gpt2_scratch_retrieval_trainable",
+      "caption": "A cat standing on a floor next to a door.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "web:bicycle_2024",
+      "run": "a_384_clip_backbone_trainable",
+      "caption": "a man riding a bike down a street.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "web:bicycle_2024",
+      "run": "a_384_clip_backbone_frozen",
+      "caption": "a man riding a bike down a road with trees in the background.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "web:bicycle_2024",
+      "run": "a_384_imagenet1k_backbone_frozen",
+      "caption": "a man riding a bike down a road.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "web:bicycle_2024",
+      "run": "a_384_imagenet1k_backbone_trainable",
+      "caption": "a man riding a bike down a road.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "web:bicycle_2024",
+      "run": "b_384_clip_backbone_frozen_opt125m_scratch_trainable",
+      "caption": "A man riding a bike down a road.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "web:bicycle_2024",
+      "run": "c_384_clip_backbone_frozen_opt125m_scratch_ser_trainable",
+      "caption": "A man riding a bike on the back of a road.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "web:bicycle_2024",
+      "run": "d0_384_clip_backbone_frozen_gpt2_scratch_retrieval_trainable",
+      "caption": "A man riding a bike down a street.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "web:mushroom_2025",
+      "run": "a_384_clip_backbone_trainable",
+      "caption": "a small white <unk> is in the middle of a field.",
+      "mark": "×",
+      "reason": "<unk>を含み、完成した英語表現になっていない。"
+    },
+    {
+      "sample": "web:mushroom_2025",
+      "run": "a_384_clip_backbone_frozen",
+      "caption": "a black and white photo of a person in a <unk>.",
+      "mark": "×",
+      "reason": "<unk>を含み、完成した英語表現になっていない。"
+    },
+    {
+      "sample": "web:mushroom_2025",
+      "run": "a_384_imagenet1k_backbone_frozen",
+      "caption": "a white and blue bird is in the middle of a patch of dirt.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "web:mushroom_2025",
+      "run": "a_384_imagenet1k_backbone_trainable",
+      "caption": "a <unk> <unk> <unk> with a <unk> in the background.",
+      "mark": "×",
+      "reason": "<unk>を含み、完成した英語表現になっていない。"
+    },
+    {
+      "sample": "web:mushroom_2025",
+      "run": "b_384_clip_backbone_frozen_opt125m_scratch_trainable",
+      "caption": "A yellow and white fire hydrant sitting on a lush green field.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "web:mushroom_2025",
+      "run": "c_384_clip_backbone_frozen_opt125m_scratch_ser_trainable",
+      "caption": "A a red and white fire hydrant with a black and red ribbon on top.",
+      "mark": "×",
+      "reason": "不定冠詞A aが重複している。"
+    },
+    {
+      "sample": "web:mushroom_2025",
+      "run": "d0_384_clip_backbone_frozen_gpt2_scratch_retrieval_trainable",
+      "caption": "A lone elephant stands in the grass near the bushes.",
+      "mark": "〇",
+      "reason": ""
+    }
+  ]
+}

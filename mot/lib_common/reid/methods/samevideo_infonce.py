@@ -75,6 +75,17 @@ class SameVideoInfoNCE(ReIDMethod):
             e = self.model(x).float()  # (B, C)
         return frame_infonce(e, frame, is_pos, self.args.temperature), {}
 
+    def crop_transform(self):
+        """評価の前処理(crops.read_crop と同じ: bilinear で 384 × 128、ImageNet の正規化)。"""
+        import torchvision.transforms as T
+        from mot.lib_common.reid.crops import MEAN, STD
+        return T.Compose([T.Resize(SBS.crop_size), T.ToTensor(), T.Normalize(MEAN.tolist(), STD.tolist())])
+
+    def features(self, x: torch.Tensor) -> torch.Tensor:
+        """SBS の特徴(crops.crop_features と同じく bf16 で計算して fp32 に)。"""
+        with torch.autocast("cuda", dtype=torch.bfloat16):
+            return self.model(x).float()
+
     def embed(self, names: list[str]) -> dict:
         """評価のセットの特徴。
 

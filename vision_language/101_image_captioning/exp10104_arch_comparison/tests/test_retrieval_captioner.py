@@ -1,6 +1,7 @@
 """CPU-only D0 tests using tiny random CLIP/GPT-2 and synthetic train captions."""
 
 import copy
+import json
 from pathlib import Path
 import sys
 import tempfile
@@ -114,6 +115,34 @@ class RetrievalCaptionerTests(unittest.TestCase):
         grouped = [p for g in model.optimizer_groups(1e-4, 1e-5) for p in g["params"]]
         self.assertEqual({id(p) for p in grouped}, {id(p) for p in model.parameters() if p.requires_grad})
 
+    def test_scratch_lm_is_trainable_fp32_and_retained_in_checkpoints(self):
+        """Train the full random decoder while retaining a frozen vision encoder."""
+        model = self.model(train_lm=True).train()
+        outputs = model.forward_train(self.batch)
+        F.cross_entropy(outputs["logits"].flatten(0, 1),
+                        outputs["targets"].flatten(), ignore_index=0).backward()
+        embedding = model.language_model.get_input_embeddings().weight
+        self.assertEqual(embedding.dtype, torch.float32)
+        self.assertIsNotNone(embedding.grad)
+        self.assertTrue(model.language_model.training)
+        self.assertFalse(model.backbone.training)
+        model.configuration["pretrained_lm"] = True
+        self.assertTrue(any(key.endswith("wte.weight") for key in model.checkpoint_state()))
+
+    def test_image_index_retrieves_distinct_images_and_excludes_query(self):
+        """Store one visual vector per image while retaining every train annotation."""
+        payload = copy.deepcopy(self.payload)
+        ids = list(dict.fromkeys(row["image_id"] for row in payload["records"]))
+        first = [next(i for i, row in enumerate(payload["records"]) if row["image_id"] == image_id)
+                 for image_id in ids]
+        payload["embeddings"] = payload["embeddings"][first]
+        payload["embedding_image_ids"] = ids
+        index = CaptionIndex(payload)
+        neighbors = index.search_records(torch.tensor([[1., 0., 0., 0.]]), 2, [10])[0]
+        self.assertEqual(len({row["image_id"] for row in neighbors}), 2)
+        self.assertNotIn(10, {row["image_id"] for row in neighbors})
+        self.assertEqual(len(index.records), len(self.payload["records"]))
+
     def test_generation_uses_cache_and_returns_no_prompt_or_reference(self):
         """Compare cached and uncached greedy generation with varying prompt lengths."""
         model = self.model().eval()
@@ -191,7 +220,8 @@ class RetrievalCaptionerTests(unittest.TestCase):
                 main(Path("fixture"))
                 options = train.call_args.args[0]
                 self.assertEqual(options.lm_name, lm)
-                self.assertEqual(options.train_lm, not frozen)
+                self.assertTrue(options.train_lm)
+                self.assertFalse(options.pretrained_lm)
                 self.assertEqual(options.train_backbone, not frozen)
                 if candidate == "D0":
                     self.assertEqual(options.tokenizer, "hf")
@@ -234,6 +264,48 @@ class RetrievalCaptionerTests(unittest.TestCase):
                 self.assertEqual([r["annotation_id"] for r in index.records], [0, 1, 2, 3])
                 with self.assertRaises(FileExistsError):
                     build_caption_index(args)
+
+    def test_image_index_builder_never_loads_a_text_encoder(self):
+        """Build one vector per train image and preserve all train caption records."""
+        from PIL import Image
+        from captioning.data.retrieval import build_caption_index
+        from captioning.models.blocks.backbone.clip_backbone import CLIPBackbone
+
+        rows = [{"id": r["annotation_id"], "image_id": r["image_id"], "caption": r["caption"]}
+                for r in self.payload["records"]]
+        image_ids = sorted({row["image_id"] for row in rows})
+        backbone = CLIPBackbone("fixture", 16, False, self.settings["clip_config"])
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            reference = root / "datasets/coco/annotations/captions_train.json"
+            reference.parent.mkdir(parents=True)
+            image_rows = []
+            for image_id in image_ids:
+                name = f"{image_id}.png"
+                Image.new("RGB", (16, 16), color=(image_id, 0, 0)).save(reference.parent.parent / name)
+                image_rows.append({"id": image_id, "file_name": name})
+            reference.write_text(json.dumps({"images": image_rows, "annotations": rows}))
+            definition = {"name": "fixture", "image_ids": {"train": image_ids},
+                          "splits": {"train": {"reference": str(reference.relative_to(root))}}}
+            args = SimpleNamespace(output=Path("vision_language/101_image_captioning/index.pt"),
+                                   embedding_modality="image", image_size=16, image_workers=0,
+                                   batch_size=2, split_set="fixture", lm_name="fixture", clip_name="fixture",
+                                   device="cpu", max_vram_gib=1, reserve_free_gib=0, cpu_threads=1)
+            tokenizer = SimpleNamespace(configuration=self.tokenizer, pad_token_id=0,
+                                        encode=lambda text, length: [1, 3, 2],
+                                        backend=SimpleNamespace(encode=lambda text, **kwargs: [3]))
+            with patch("captioning.data.retrieval.ROOT", root), \
+                    patch("captioning.data.retrieval.load_split_set", return_value=definition), \
+                    patch("captioning.data.retrieval.provenance", return_value={"name": "fixture"}), \
+                    patch("captioning.data.retrieval.PretrainedTokenizer", return_value=tokenizer), \
+                    patch("captioning.models.blocks.backbone.clip_backbone.CLIPBackbone", return_value=backbone), \
+                    patch("transformers.CLIPTextModelWithProjection.from_pretrained", side_effect=AssertionError), \
+                    patch("vision_language.lib_common.runtime.log_event"):
+                build_caption_index(args)
+            payload = torch.load(root / args.output, weights_only=True)
+            self.assertEqual(len(payload["embeddings"]), len(image_ids))
+            self.assertEqual(len(payload["records"]), len(rows))
+            self.assertEqual(payload["metadata"]["embedding_modality"], "image")
 
     def test_index_loader_rejects_changed_or_nontraining_annotations(self):
         """Require exact train coverage and matching split/model/tokenizer provenance."""

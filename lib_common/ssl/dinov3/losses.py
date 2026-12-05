@@ -8,8 +8,8 @@
         出力(温度 0.1 の softmax)との交差エントロピー。学生の切り抜き × 先生の切り抜きの全部の組(同じ切り抜きどうしは除ける)
     iBOT の損失: 隠したパッチだけについて、先生(隠さない入力)のパッチの head の出力を Sinkhorn-Knopp で確率にし、学生(隠した入力)
         のパッチの head の出力との交差エントロピー。切り抜きごとに、隠したパッチの数で平均する
-    KoLeo の正則化: 学生の [CLS] の特徴(L2 正規化)の、まとめの中の最も近い別の特徴までの距離の対数の平均に、負の符号を付けたもの
-        (特徴が一か所に固まらないようにする)
+    KoLeo の正則化: 同じ batch の中の画像ごとに、学生の [CLS] の特徴(L2 正規化)から、batch の中で最も近いほかの画像の特徴までの
+        距離を求め、その対数の平均に負の符号を付けたもの(batch の中の画像の特徴が互いに離れるようにし、一か所に固まるのを防ぐ)
     Gram の損失(Gram anchoring): 学生と Gram の先生のパッチの特徴の、パッチどうしの似かたの表(L2 正規化した特徴の内積)の二乗誤差
 """
 import torch
@@ -36,6 +36,53 @@ def sinkhorn_knopp(logits: torch.Tensor, temp: float, n_iter: int = 3) -> torch.
         q /= q.sum(dim=1, keepdim=True) * k  # 各 prototype の総量を 1 / K に
         q /= q.sum(dim=0, keepdim=True) * m  # 各サンプルの総量を 1 / M に
     return (q * m).t()
+
+
+class ChunkedSinkhorn:
+    """sinkhorn_knopp と同じ計算を、いくつかの塊(勾配累積の batch)に分かれたサンプル全部に対して、全体の表を持たずに行う。
+
+    公式は GPU ごとに表を持ち、全部の GPU で合わせるのは和(全体の和と prototype ごとの和)だけ(all_reduce)。ここでも同じく、
+    塊ごとに logits を計算し直して和だけを足し合わせる。表は Q = exp(logits / temp) × r(prototype ごと)× c(サンプルごと)と
+    書けるので、r(K 個)を全体の和から決め、c は塊の中だけで決まる。3 回くり返すと、logits を塊ごとに 3 回計算し直す
+    (最後に使うときにもう 1 回)。
+
+    Args:
+        logits_fn: 塊の番号 i から、その塊の logits (M_i, K) を返す関数(勾配なしで呼ぶ)。
+        n_chunks: 塊の数。
+        temp: 先生の温度。
+        n_iter: 行と列の正規化を交互にする回数(公式は 3)。
+    """
+
+    @torch.no_grad()
+    def __init__(self, logits_fn, n_chunks: int, temp: float, n_iter: int = 3):
+        self.fn, self.temp = logits_fn, temp
+        exp = lambda i: torch.exp(self.fn(i).float() / temp)  # (M_i, K)
+        self.r, self.m = None, 0  # r: prototype ごとの倍率 (K,)。None は 1(最初の全体の和での割り算は、次の行の正規化で消える)
+        for it in range(n_iter):
+            row = 0
+            for i in range(n_chunks):
+                e = exp(i)
+                if it == 0:
+                    self.m += len(e)
+                    row = row + e.sum(0)
+                else:
+                    q = e * self.r  # (M_i, K)
+                    row = row + (q / (q.sum(1, keepdim=True) * self.m)).sum(0)  # 前の回の列(サンプル)の正規化をしてから和を取る
+            k = row.shape[0]
+            self.r = (1 if self.r is None else self.r) / (row * k)  # 各 prototype の総量を 1 / K に
+
+    @torch.no_grad()
+    def __call__(self, i: int) -> torch.Tensor:
+        """i 番目の塊の正規化した割り当て。
+
+        Args:
+            i: 塊の番号。
+
+        Returns:
+            (M_i, K)。各行の和が 1(sinkhorn_knopp の出力と同じ)。
+        """
+        q = torch.exp(self.fn(i).float() / self.temp) * self.r
+        return q / q.sum(1, keepdim=True)  # 最後の列(サンプル)の正規化(和 1 / M に揃えて M 倍したものと同じ)
 
 
 def dino_loss(student_logits: torch.Tensor, teacher_probs: torch.Tensor, student_temp: float = 0.1,
@@ -81,11 +128,13 @@ def ibot_loss(student_logits: torch.Tensor, teacher_probs: torch.Tensor, masks_w
     return (ce * masks_weight).sum() / n_crops
 
 
-def koleo_loss(x: torch.Tensor, eps: float = 1e-8) -> torch.Tensor:
+def koleo_loss(x: torch.Tensor, others: torch.Tensor | None = None, eps: float = 1e-8) -> torch.Tensor:
     """KoLeo の正則化(Sablayrolles ら 2018)。
 
     Args:
         x: (B, C) の特徴(内側で L2 正規化する)。
+        others: 最も近い特徴を探す相手に加える、ほかの画像の特徴 (M, C)(勾配なし)。公式の段階 3 の、GPU をまたいだ 16 枚ずつの
+            KoLeo の代わり(勾配累積のほかの batch の画像)。公式はほかの GPU の特徴にも勾配を通すが、ここでは通さない。
         eps: 距離に足す小さい値(log の 0 を防ぐ)。
 
     Returns:
@@ -93,11 +142,12 @@ def koleo_loss(x: torch.Tensor, eps: float = 1e-8) -> torch.Tensor:
     """
     with torch.autocast("cuda", enabled=False):
         x = F.normalize(x.float(), dim=-1, eps=eps)
+        cand = x if others is None else torch.cat([x, F.normalize(others.float(), dim=-1, eps=eps).detach()])  # (B + M, C)
         with torch.no_grad():
-            dots = x @ x.t()
-            dots.fill_diagonal_(-1)  # 自分自身を除く
+            dots = x @ cand.t()  # (B, B + M)
+            dots[:, : len(x)].fill_diagonal_(-1)  # 自分自身を除く
             nn_idx = dots.argmax(dim=1)
-        dist = F.pairwise_distance(x, x[nn_idx], eps=eps)
+        dist = F.pairwise_distance(x, cand[nn_idx], eps=eps)
         return -torch.log(dist + eps).mean()
 
 
@@ -106,7 +156,7 @@ class GramLoss(nn.Module):
 
     Args:
         normalize: 特徴を L2 正規化してから内積を取る(公式の既定は True)。
-        img_level: 似かたの表を画像ごとに作る(False なら、まとめの全部のパッチで 1 つの表。公式の既定は False、
+        img_level: 似かたの表を画像ごとに作る(False なら、batch の全部の画像のパッチで 1 つの表。公式の既定は False、
             ViT-7B の Gram anchoring の設定は True)。
         remove_neg: 学生・先生の両方の負の似かたを 0 にする。
         remove_only_teacher_neg: 先生の負の似かただけを 0 にする(公式のコードは先生を先に 0 にしてから「両方が負」の学生を
@@ -140,7 +190,7 @@ class GramLoss(nn.Module):
         """学生と先生の似かたの表の二乗誤差。
 
         Args:
-            student: 学生のパッチの特徴 (B, N, C)(img_level)か (M, C)(まとめ全体)。
+            student: 学生のパッチの特徴 (B, N, C)(img_level)か (M, C)(batch の全部の画像のパッチ)。
             teacher: 先生のパッチの特徴(student と同じ形)。
 
         Returns:
