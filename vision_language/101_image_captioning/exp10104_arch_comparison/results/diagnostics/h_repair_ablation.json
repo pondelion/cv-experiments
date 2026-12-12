@@ -1,0 +1,758 @@
+{
+  "purpose": "controlled training-side diagnosis, not final comparison",
+  "seed": 42,
+  "split_set": {
+    "name": "coco_caption_karpathy_20k_v1",
+    "manifest_sha256": "c322f18742ebea035bddc52b5c6412a17b915417e9955db8b89085fed705c56c",
+    "image_ids_sha256": {
+      "train": "367330450b85586088b7068be541e83309d6082466f2c6e8a206a6bee13db6d6",
+      "val": "31e0d1abaf69d5c91281d3cea8d6ad9d8ad180186e946a97ff43be5c2ba60197",
+      "test": "eece8acf56ea42d1967a01a2a000092b69d99255c7183a874a2c50c0eaf06c6f"
+    }
+  },
+  "train_images": 20000,
+  "train_pairs": 100054,
+  "val_ids": [
+    5124,
+    6012,
+    9186,
+    10012,
+    10440,
+    11727,
+    13774,
+    16161,
+    17484,
+    21592,
+    21764,
+    21889,
+    24021,
+    25005,
+    29833,
+    32708,
+    33377,
+    36487,
+    36768,
+    38531,
+    38753,
+    44263,
+    48153,
+    49567,
+    50124,
+    55524,
+    67886,
+    70334,
+    71145,
+    91615,
+    93686,
+    94926,
+    99026,
+    107468,
+    111909,
+    119402,
+    122588,
+    131494,
+    137954,
+    147675,
+    159774,
+    172279,
+    173161,
+    175136,
+    177258,
+    190441,
+    190637,
+    191280,
+    203345,
+    208844,
+    211743,
+    213592,
+    215170,
+    229601,
+    233164,
+    252929,
+    268247,
+    274606,
+    274779,
+    281353,
+    281573,
+    282591,
+    283222,
+    286591,
+    287649,
+    288933,
+    291394,
+    293452,
+    295426,
+    302760,
+    303556,
+    308545,
+    311327,
+    317595,
+    324155,
+    331282,
+    339761,
+    340658,
+    344154,
+    356337,
+    362023,
+    364703,
+    372070,
+    377326,
+    380913,
+    391774,
+    395364,
+    398220,
+    399542,
+    401320,
+    402333,
+    403315,
+    404297,
+    404479,
+    407097,
+    416337,
+    428218,
+    431479,
+    461953,
+    463174,
+    465877,
+    470545,
+    470832,
+    472034,
+    472960,
+    485628,
+    485896,
+    494122,
+    502163,
+    505709,
+    509826,
+    510643,
+    511241,
+    514979,
+    526446,
+    528936,
+    531070,
+    543497,
+    548209,
+    550432,
+    562818,
+    562994,
+    565395,
+    571029,
+    572907,
+    575032,
+    576398,
+    581157
+  ],
+  "epochs_per_condition": 4,
+  "cached_image_features": "frozen CLIP mean-patch features, RAM only",
+  "conditions": [
+    {
+      "name": "legacy_std002",
+      "embedding_std": 0.02,
+      "objective": "legacy",
+      "history": [
+        {
+          "epoch": 1,
+          "train_loss": 2.7656712532043457,
+          "train_seconds": 45.8179675739957,
+          "generation": {
+            "none": {
+              "CIDEr_D_x100": 10.663570109703162,
+              "BLEU_4_x100": 0.00013589492932582288,
+              "examples": [
+                "a batter men players playing hit court hit pitch park",
+                "several different display fruits fruit from water display market.",
+                "the display full on the paper of there fruits them.",
+                "some person up in a pitch played pitch and hit.",
+                "several airplanes jet going off on a runway tree runway.",
+                "the clean and clean shower been paper tub.",
+                "many birds people skiers jumping going on a mountains.",
+                "there display and bears like some fruits display them"
+              ]
+            },
+            "head": {
+              "CIDEr_D_x100": 38.14609756886085,
+              "BLEU_4_x100": 6.841591914606683,
+              "examples": [
+                "a group of player playing playing a field.",
+                "a small of fruits of in a small.",
+                "a group of with a sitting in a it..",
+                "a baseball player in a bat the grass in field.",
+                "a airplane flying flying the the the through a sky",
+                "a bathroom bathroom a bathroom bathroom in bathroom.",
+                "a people is a are on the a snowboard.",
+                "a of of with with a on of."
+              ]
+            },
+            "nearest": {
+              "CIDEr_D_x100": 9.486173929285641,
+              "BLEU_4_x100": 1.4802134242721467e-08,
+              "examples": [
+                "professional players players swings soccer players soccer catcher match pitch",
+                "various fresh fresh fruits fruits been apples fresh fruits muffins",
+                "several fruits filled surrounded fruits fruits pots bottles fruits apples",
+                "professional professional players swings catcher others catcher pitch game catcher.",
+                "several commercial jet jet landing landing landing landing landing landing",
+                "this modern tub bathtub tiled bathtub bathtub bathtub shower walls",
+                "kites cross people surfers flies flies for gear gear slope him",
+                "six fruits muffins fruits fruits fruits fruits fruits apples"
+              ]
+            }
+          }
+        },
+        {
+          "epoch": 2,
+          "train_loss": 0.8756077289581299,
+          "train_seconds": 44.61756158201024,
+          "generation": {
+            "none": {
+              "CIDEr_D_x100": 15.643275878109486,
+              "BLEU_4_x100": 1.918646360320321e-08,
+              "examples": [
+                "two baseball players playing green around to hit court park",
+                "apples are plant apples \" be orange which leaves, orange, be be other, as be basket plants them, it",
+                "table meal vases above multiple apples, pots including orange cups top it them",
+                "little baseball baseball standing beside bat ball grass green ball",
+                "jumbo fighter airliner jet landing off some land clouds sky",
+                "two bathroom tub, no been side, window walls by, says \" it",
+                "multiple sun people clouds sits through some cloudy low water",
+                "six orange, sticking like apples down apples plants."
+              ]
+            },
+            "head": {
+              "CIDEr_D_x100": 48.63734098577502,
+              "BLEU_4_x100": 6.313268583968363,
+              "examples": [
+                "a group of a soccer in a tennis.",
+                "a picture of apples next to a black plant.",
+                "a table filled with a of a table building.",
+                "a baseball player in a baseball the ball in.",
+                "a plane flying flying air flying a small runway.",
+                "a bathroom with a toilet above a bathroom mirror.",
+                "a boat is a kite in the a lake.",
+                "a bowl of bananas on a on a."
+              ]
+            },
+            "nearest": {
+              "CIDEr_D_x100": 4.38596244627671,
+              "BLEU_4_x100": 1.2424470294137177e-12,
+              "examples": [
+                "professional league league pitching kicking uniforms glove league first umpire snowman",
+                "apples includes ripe growing growing including ripe dead growing those candies leaf which growing among far produce decorations",
+                "five vases arrangement beneath potted roses roses towels roses assorted papers",
+                "professional league league pitching pitching first mitt glove league glove mound",
+                "jumbo fighter airlines airliner flight planes flight landing planes clouds numerals",
+                "we urinals vanity commode marble bunk towels tiles curtain towels among towels curtain",
+                "sunset birds seagulls flown flown flown its shallow low mountains clouds",
+                "ripe ripe growing growing growing growing growing onions greens"
+              ]
+            }
+          }
+        },
+        {
+          "epoch": 3,
+          "train_loss": 0.6312060356140137,
+          "train_seconds": 45.28418581999722,
+          "generation": {
+            "none": {
+              "CIDEr_D_x100": 11.302655157934446,
+              "BLEU_4_x100": 1.1704861032744734e-08,
+              "examples": [
+                "young young players teams soccer as strike racquets to blue racquets over out for",
+                "two old basket apples, to one bananas apples one, sit, be jars \" carrots growing to be their",
+                "small patio fashioned stacked potted jars jars jars hanging boxes things as it",
+                "little little player swings league after kick ball out blue",
+                "jumbo jumbo airliner jet spinach over one smoke one spinach person out over as \" wing being clouds thru as be air",
+                "two simple tub tissue tiled right each soap side tub corner space steel",
+                "many line many canoes windsurfing along some waters along board",
+                "pears orange, oranges bananas to greens vegetables side"
+              ]
+            },
+            "head": {
+              "CIDEr_D_x100": 47.88626457190519,
+              "BLEU_4_x100": 10.218817464859338,
+              "examples": [
+                "a group of a soccer a a field.",
+                "a bunch of bananas are to a to a.",
+                "a vase filled with a vase in a a table",
+                "a man swinging a a baseball ball ball in..",
+                "a airplane is flying a a a in a sky.",
+                "a bathroom bathroom a toilet toilet in bathroom and a toilet",
+                "a person is a beach and a a river.",
+                "a pile of fruit on a pile of a"
+              ]
+            },
+            "nearest": {
+              "CIDEr_D_x100": 1.0210961511311678,
+              "BLEU_4_x100": 3.5007203325422113e-09,
+              "examples": [
+                "athletic teams teams league hits shaking incoming return strike strike shake follows hitting ( best return practice strike strike strike",
+                "fresh ripe ripe lemons lemons include sweet leafy dried unripe bits such include include which leafy such sweet fry: leafy garlic more leafy brocolli garlic peas needle stay less",
+                "spacious bouquet arrangement arrangement roses roses themed except roses / than what themed stocked figures themed / themed themed / \"",
+                "doesn't hitter winding stretching first t return outfield league winding league opposing winding hits opposing opposing catchers link winding will swung diamond",
+                "united helicopter airlines airliner flight jets airliner washington army cloud took jets airliner th \" british \" american war: weather jets cloudless takeoff cloud",
+                "entry simple wash tissue wash cleaning needs except tiles cleaned turning handicap handicap / wash / matching",
+                "kites american fishing sails sails flown sailboats sails thru parachute waters cloud",
+                "sweet ripe hummingbird unripe growing lemons lemons garlic leafy garlic cherry sweet steamed grapes grapes"
+              ]
+            }
+          }
+        },
+        {
+          "epoch": 4,
+          "train_loss": 0.5206267237663269,
+          "train_seconds": 45.69743272100459,
+          "generation": {
+            "none": {
+              "CIDEr_D_x100": 5.0360893363796775,
+              "BLEU_4_x100": 8.313983312411432e-09,
+              "examples": [
+                "opponent doubles returns returning play hit returning returning opponent others opposing winds",
+                "2 passenger - picked \" \" \" \" st enter \", th \" him st",
+                "figures vases scene including outdoor racks figures figures kept here",
+                "outfielder winding - stretched than \" th position \" \" st st than \" st st st \" him \"",
+                "war war airways th th \" th::: sky: viewed: \" st \" \" viewed \" below",
+                "entry toilet vanity tissue towels tiled tiled wash parking cabinet \"",
+                "sunset low flies soaring th fly for extended when watch sky",
+                "there's plastic hydrants exotic plastic carved garlic"
+              ]
+            },
+            "head": {
+              "CIDEr_D_x100": 51.9092551482737,
+              "BLEU_4_x100": 9.073431547146932,
+              "examples": [
+                "a group of people soccer on a tennis.",
+                "a picture of bananas are on a banana.",
+                "a bunch filled on a table of on building..",
+                "a baseball player in a on the ball a ball.",
+                "a plane flying flying air and on in a sky.",
+                "a bathroom with a toilet toilet with bathroom.",
+                "a couple of on are on on a beach.",
+                "a pair of bananas on a pile of."
+              ]
+            },
+            "nearest": {
+              "CIDEr_D_x100": 0.5073555925061057,
+              "BLEU_4_x100": 4.786791917470229e-13,
+              "examples": [
+                "athletic winds when doubles doubles shaking doubles backhand strike strike dropping follows dropping th dropping than dropping curly second player athlete d",
+                "extra than blood garlic blood within blood 5 blood blood less printed sweet within which garlic than printed 20 5",
+                "brass elegant figures than than holiday year figures th; than 11 themed 5 20 th / than patterns ceilings ceilings ceilings",
+                "than hitter winding stretched winding will link bunt winds 11 second 11 th th than 20 20 than opposing will viewed poised player second player second",
+                "canada airline airways airways airways viewed airways washington prop airways canada 20 airways th \" airline \" too airways viewed weather",
+                "we entry tissue separated wash cleaning than walled privacy needs letting doesn't entry / 20 11 word love letting stripped order except love michigan ceilings",
+                "weather when 5 glides th when printed sails ridding capped starting? printed th 20 20 reflects",
+                "holiday rear exotic unripe onion within within within blood printed less less printed th curly 20 less would would money"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "std1",
+      "embedding_std": 1.0,
+      "objective": "legacy",
+      "history": [
+        {
+          "epoch": 1,
+          "train_loss": 0.7086732983589172,
+          "train_seconds": 44.705635143007385,
+          "generation": {
+            "none": {
+              "CIDEr_D_x100": 1.325084008986895,
+              "BLEU_4_x100": 9.447735899426999e-09,
+              "examples": [
+                "some man standing skateboard standing room skateboard giraffes product and and piano tanker is",
+                "there writing and for standing room and and furniture and sitting and during there gear lamps and opposite collie ultimate sneakers buddha,",
+                "there small is sitting sitting dog and man furniture and and with strip and features lamps and opposite collie brown sneakers",
+                "man posing and baseball sitting posing posing giraffes furniture and sitting man during job gear lamps and opposite collie ramp tennis view buddha unused pieces",
+                "and man lunch and black standing and giraffes man and town piano during writing gear lamps and opposite collie skiiers tennis",
+                "there writing of room view sheep's desk writing and and pizzeria opposite during and lamps and opposite collie brown obama room",
+                "and writing concrete over standing and and giraffes man and man piano during and gear lamps and opposite skiiers bear",
+                "there writing with and sitting zebras and giraffes man over man and during sheep's camera lamps and opposite brown bear"
+              ]
+            },
+            "head": {
+              "CIDEr_D_x100": 10.14178265052738,
+              "BLEU_4_x100": 0.00029649888855530124,
+              "examples": [
+                "a man a a a tennis a a..",
+                "a a of a of of a of..",
+                "a small of a a with of in a a. a",
+                "a baseball a a a the a a in a.",
+                "a black is a a a a the a...",
+                "a woman of a a of a with a",
+                "a two of in the a a a the..",
+                "a of of a sitting a a of."
+              ]
+            },
+            "nearest": {
+              "CIDEr_D_x100": 0.0,
+              "BLEU_4_x100": 4.3204481967728595e-17,
+              "examples": [
+                "hugs hugs tractors hugs juggling hugs juggling hugs hugs juggling hugs hugs hugs hugs",
+                "within describe hugs within hugs hugs juggling within juggling hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs",
+                "juggling juggling hugs hugs hugs hugs hugs juggling juggling hugs hugs hugs hugs juggling hugs hugs hugs hugs hugs hugs hugs",
+                "hugs juggling hugs juggling hugs juggling hugs juggling juggling hugs hugs hugs hugs juggling hugs hugs hugs hugs juggling hugs hugs",
+                "hugs within hugs hugs hugs hugs hugs within within hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs",
+                "within within pillars within hugs juggling juggling hugs hugs juggling hugs hugs hugs hugs hugs hugs hugs juggling hugs hugs",
+                "hugs within hugs hugs hugs within within hugs hugs hugs hugs hugs hugs hugs hugs hugs",
+                "hugs within hugs hugs hugs juggling hugs hugs juggling hugs hugs hugs juggling hugs hugs hugs hugs hugs"
+              ]
+            }
+          }
+        },
+        {
+          "epoch": 2,
+          "train_loss": 0.46824994683265686,
+          "train_seconds": 45.404545395984314,
+          "generation": {
+            "none": {
+              "CIDEr_D_x100": 1.9615004342143318,
+              "BLEU_4_x100": 8.490142357546534e-09,
+              "examples": [
+                "some man down bowl an two the woman standing standing and mountain standing tub is tall tall beach",
+                "several desk small pizza some white table zone ball train tomatoes and are is it tall tall pad beach glass potato up tree,,",
+                "several small small sitting train waiting sitting plane red small sitting and laptop tub it tall tub and cake glass potato",
+                "several baseball down land an standing are table small sitting metal and laptop tub it tall rooms it beach glass heads",
+                "several man parked light rose and front at ball some small and laptop tub it tall tall hydrant ocean glass potato cars up doorway the",
+                "several little woman famous blue down cooker small this and sitting tub are and blue tub tub and ocean glass potato cars tree overgrown the",
+                "some man are plane white and and front an, people flying some is a are some",
+                "several red small train sitting are sitting filled photo table table driving laptop tub it pizza showing wildlife glass setup potato"
+              ]
+            },
+            "head": {
+              "CIDEr_D_x100": 19.18380412416805,
+              "BLEU_4_x100": 0.0003894819612993443,
+              "examples": [
+                "a tennis playing to a to to a..",
+                "a on of some of a of,. covered",
+                "a woman of with a in of a a a. a",
+                "a baseball in a a baseball a a baseball..",
+                "a black is in on in a the.. grinding",
+                "a bathroom is a a and a with a a.",
+                "a people of in some and a a",
+                "a of of in on a a a. table chocolate pizza"
+              ]
+            },
+            "nearest": {
+              "CIDEr_D_x100": 0.0,
+              "BLEU_4_x100": 4.0752686918647384e-17,
+              "examples": [
+                "juggling hugs juggling hugs hugs juggling hugs hugs hugs juggling hugs hugs hugs hugs hugs hugs hugs",
+                "ford juggling hugs juggling hugs hugs juggling hugs hugs hugs juggling hugs juggling hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs describe",
+                "juggling juggling juggling hugs hugs juggling hugs juggling juggling hugs hugs hugs hugs juggling hugs juggling hugs hugs hugs hugs hugs hugs juggling",
+                "hugs juggling tractors juggling hugs juggling hugs hugs juggling juggling hugs juggling hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs",
+                "hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs",
+                "hugs hugs hugs hugs hugs juggling juggling hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs juggling hugs hugs hugs hugs",
+                "hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs",
+                "juggling juggling juggling hugs juggling juggling hugs hugs juggling hugs hugs hugs hugs hugs juggling juggling hugs hugs hugs"
+              ]
+            }
+          }
+        },
+        {
+          "epoch": 3,
+          "train_loss": 0.4306487441062927,
+          "train_seconds": 45.53590706299292,
+          "generation": {
+            "none": {
+              "CIDEr_D_x100": 1.5875009931053632,
+              "BLEU_4_x100": 6.9142516585755285e-09,
+              "examples": [
+                "large person riding down people tennis large woman up boxes day each the blue is give park cord.",
+                "three mac topped knife decker stylized stairway mattress up up into talk tricks cub forehand give large cord dirt third patterned real wonderful fake skateboard, hangs large by large pile something",
+                "doughnuts beautiful standing suitcases up glasses bananas boulder up up stairway sleeps tricks cub forehand give wonder cord owl melted patterned real wonderful fake skateboard snow, hangs a snow horse pile boxes sign the",
+                ", player player up up stylized up stylized up up place array rice cub forehand give wonder cord behind melted patterned real wonderful fake bat, baseball phone large rocky horse baseball the",
+                "this black view up up tricks rug into up up person lie rice cub blue give park cord dirt melted patterned real wonderful skateboard, pile boxes the",
+                "three road stylized topped up stylized made what up what stairway lie tricks cub forehand give wonder cord dirt melted patterned real wonderful polo, snow hangs by large horse pile boxes something",
+                "people black is that people street large up person, person to the is dirt",
+                "this black topped oven up into tattoos up up up into array tricks cub forehand give wonder cord dirt desks patterned real wonderful fake skateboard snow snow large snow"
+              ]
+            },
+            "head": {
+              "CIDEr_D_x100": 17.49611799949113,
+              "BLEU_4_x100": 3.6149548189758423,
+              "examples": [
+                "a playing playing a a the playing field.",
+                "a on of filled of in in of..",
+                "a people of people a in of in.",
+                "a baseball baseball a a the the ball in..",
+                "a airplane is in a a the the a side.",
+                "a couple of a a a in.",
+                "a people of in down standing the in the..",
+                "a of of a with a in of."
+              ]
+            },
+            "nearest": {
+              "CIDEr_D_x100": 0.0,
+              "BLEU_4_x100": 3.4632674936732123e-13,
+              "examples": [
+                "hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs",
+                "hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs",
+                "hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs juggling hugs",
+                "hugs juggling hugs describe hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs",
+                "hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs",
+                "hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs",
+                "hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs",
+                "hugs hugs hugs hugs hugs describe hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs describe hugs hugs hugs hugs hugs hugs hugs"
+              ]
+            }
+          }
+        },
+        {
+          "epoch": 4,
+          "train_loss": 0.4137285351753235,
+          "train_seconds": 45.001651104015764,
+          "generation": {
+            "none": {
+              "CIDEr_D_x100": 1.0627274946385021,
+              "BLEU_4_x100": 4.092429335999553e-09,
+              "examples": [
+                "woman group purses topped its shows broccoli piece his, and shoulders his oven antelope its pastries off",
+                "south dancing peeking filled product san gaming cargo rapid pause shadow countryside reading hitter 7 its way rooftop boarded below wandering real laying polo illuminated design hangs ugly oven hangs french windshield device eat breakfast laying the church",
+                "kitchen dancing purses fat up up white attempting mouse fat and a men's markings 7 its pastries rooftop bowl group group real smelling basketball illuminated ugly the french polo panels the",
+                "motorboat player purses pedestal its san peeking gaming grouping sparse caged countryside reading cellar rooms its way rooftop television ugly swinging real blooming ugly blowing ugly real the ugly oven ball ball throwing eat breakfast pitching the",
+                "sugared south purses up shapes grouping tracks attempting trees vehicles pause countryside reading markings 7 its pastries rooftop bowl group below real grapes illuminated ugly design the ugly windshield device road breakfast the",
+                "three purple purses tiled its its ' attempting skier design delicious countryside reading markings antelope its way rooftop smartphone group group real wonderful basketball ugly ugly the a images breakfast",
+                "field background green, white standing white soaked holding, water books",
+                "sugared couple self gaming sitting island ' its topper pause caged countryside reading hitter bushel eyes pastries rooftop boarded halter obama real smelling ugly illuminated ugly hangs ugly oven protesters french windshield device eat breakfast panels the"
+              ]
+            },
+            "head": {
+              "CIDEr_D_x100": 27.426886611339597,
+              "BLEU_4_x100": 4.13993849089241,
+              "examples": [
+                "two group playing on are ball ball...",
+                "a on of some are of and,..",
+                "a small of on on on of,. of. a",
+                "a baseball on is a standing the ball field.",
+                "an an is in on an on the a",
+                "a bathroom bathroom bathroom bathroom bathroom with bathroom.",
+                "a group of on on and on on the..",
+                "a bowl of with on some on of."
+              ]
+            },
+            "nearest": {
+              "CIDEr_D_x100": 0.00013387411377779876,
+              "BLEU_4_x100": 4.0495361334295513e-13,
+              "examples": [
+                "hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs and hugs hugs hugs hugs hugs hugs",
+                "hugs describe hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs pause hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs",
+                "hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs a hugs hugs hugs hugs hugs hugs hugs hugs hugs",
+                "hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs pause hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs",
+                "hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs",
+                "hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs a",
+                "hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs",
+                "hugs pause hugs hugs hugs hugs hugs hugs hugs pause hugs hugs hugs hugs hugs pause hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs hugs"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "std1_reference_loss",
+      "embedding_std": 1.0,
+      "objective": "reference",
+      "history": [
+        {
+          "epoch": 1,
+          "train_loss": 0.11913607269525528,
+          "train_seconds": 45.25123921301565,
+          "generation": {
+            "none": {
+              "CIDEr_D_x100": 9.561612795309808,
+              "BLEU_4_x100": 3.240308327822639e-08,
+              "examples": [
+                "a of player on a the tree in..",
+                "a on of filled are side covered, background workspace",
+                "a small of on the with of, red of. a",
+                "a man on person a flying the white in..",
+                "a girl at in tennis and their young a their.",
+                "a couple of food up beach with with.",
+                "a baseball of men down and a while",
+                "a of clock many the dog, of."
+              ]
+            },
+            "head": {
+              "CIDEr_D_x100": 6.64051763653081,
+              "BLEU_4_x100": 0.00029498734706743883,
+              "examples": [
+                "a of of on a the of a.",
+                "a on of standing of a a a.",
+                "a of of on a with of in.",
+                "a man on a a on the a",
+                "a man is in a on a a.",
+                "a woman of a a a with with.",
+                "a baseball of of are a a a",
+                "a of of with with a a of."
+              ]
+            },
+            "nearest": {
+              "CIDEr_D_x100": 4.488550594107455,
+              "BLEU_4_x100": 3.624753702692394e-08,
+              "examples": [
+                "a of the on a the of woman..",
+                "a on of dog and dog and,..",
+                "a dog of on a dog of, a",
+                "a man on a a the the white",
+                "a dog at in dog on a at. dog",
+                "a dog of a a dog with small.",
+                "a baseball of for are and a a",
+                "a of dog for the dog on of."
+              ]
+            }
+          }
+        },
+        {
+          "epoch": 2,
+          "train_loss": 0.05724099278450012,
+          "train_seconds": 45.08992758500972,
+          "generation": {
+            "none": {
+              "CIDEr_D_x100": 13.848631061074451,
+              "BLEU_4_x100": 0.00025246958072031825,
+              "examples": [
+                "a group player on a together green in player.",
+                "a with of standing are her area together field.",
+                "a view that from a with sitting road a.",
+                "a baseball bird a a standing the near in.",
+                "a black surfboard in tennis airplane red young a skateboard.",
+                "a bunch bathroom a a eating each bathroom.",
+                "a baseball wearing, down and a a man..",
+                "a background bowl many with sitting, of red car decorated into"
+              ]
+            },
+            "head": {
+              "CIDEr_D_x100": 19.091714323413747,
+              "BLEU_4_x100": 3.5609396159214253,
+              "examples": [
+                "a group in on a in of in.",
+                "a an of filled are a a a",
+                "a person of with a with in in a",
+                "a baseball baseball a a baseball the near",
+                "a black is in tennis a a a a.",
+                "a bathroom bathroom a a bill in bathroom.",
+                "a baseball of in down and a a the.",
+                "a of with with with a, of."
+              ]
+            },
+            "nearest": {
+              "CIDEr_D_x100": 14.300550007834723,
+              "BLEU_4_x100": 1.7717784280495974,
+              "examples": [
+                "a group a a a a a a a.",
+                "a a of standing are a a a a.",
+                "a a of a a with a a a.",
+                "a baseball a a a standing a a a.",
+                "a black a a a a a a a.",
+                "a bathroom bathroom a a a a bathroom.",
+                "a baseball a a a and a a the.",
+                "a a a a with a, of a a"
+              ]
+            }
+          }
+        },
+        {
+          "epoch": 3,
+          "train_loss": 0.037834715098142624,
+          "train_seconds": 46.108201944996836,
+          "generation": {
+            "none": {
+              "CIDEr_D_x100": 17.526958617075,
+              "BLEU_4_x100": 0.0003846331951632085,
+              "examples": [
+                "a group of on a of of woman.",
+                "a a beside has are computer and eating display.",
+                "a small of, a men bunch, suit of.",
+                "a baseball on a a standing two table field.",
+                "a man is up snowy on ocean at a counter.",
+                "a bathroom bathroom a up head dirt bathroom a.",
+                "a baseball of, sidewalk face a of man..",
+                "a of full many sitting bed, of next up ground airport."
+              ]
+            },
+            "head": {
+              "CIDEr_D_x100": 24.111519412121645,
+              "BLEU_4_x100": 2.988547925101574,
+              "examples": [
+                "a group of on a a of tennis",
+                "a a of filled are a and together",
+                "a bunch of a a with a,.",
+                "a baseball on a a standing game game",
+                "a man is a warning on a a",
+                "a bathroom bathroom a a bathroom toilet bathroom.",
+                "a couple of architectural a a a a",
+                "a of with a sitting a, of."
+              ]
+            },
+            "nearest": {
+              "CIDEr_D_x100": 14.933842358918703,
+              "BLEU_4_x100": 3.2036754848957134,
+              "examples": [
+                "a of a on a the of tennis..",
+                "a a of has are a and a a.",
+                "a person of a a with a, a of.",
+                "a baseball on a a standing a a a.",
+                "a a a on a on a the a counter.",
+                "a bathroom bathroom a a and a bathroom a.",
+                "a on of on a a a a the..",
+                "a of with a with a, of next a a."
+              ]
+            }
+          }
+        },
+        {
+          "epoch": 4,
+          "train_loss": 0.026359032839536667,
+          "train_seconds": 48.80571752702235,
+          "generation": {
+            "none": {
+              "CIDEr_D_x100": 27.67108368190544,
+              "BLEU_4_x100": 0.0004471586881452318,
+              "examples": [
+                "a group bowl on a game desk upon.",
+                "a on up filled are together and together fruit.",
+                "a person of on top next and, building orange.",
+                "a baseball on is a wave player a field.",
+                "a that standing on snowy on a at a bike.",
+                "a bathroom bathroom toilet a head toilet bathroom a sink",
+                "a horses of beach over face a a man top.",
+                "a of full in sitting sitting, of."
+              ]
+            },
+            "head": {
+              "CIDEr_D_x100": 31.375826450971147,
+              "BLEU_4_x100": 4.009118880690996,
+              "examples": [
+                "a group of on a of a a.",
+                "a a of filled are a a a",
+                "a person of on a next a,.",
+                "a baseball on a a on a a a.",
+                "a plane a on a on a a a sky.",
+                "a bathroom bathroom a a head a bathroom.",
+                "a group of on down on a a man.",
+                "a of full a sitting a a of."
+              ]
+            },
+            "nearest": {
+              "CIDEr_D_x100": 25.27729798249103,
+              "BLEU_4_x100": 3.9498192499913314,
+              "examples": [
+                "a group of on a a of a.",
+                "a on of filled are a a a wooden.",
+                "a person of on a next a, a.",
+                "a baseball on a a on a a field.",
+                "a black is on a on a a a..",
+                "a bathroom bathroom a a a in with a.",
+                "a group of on down on a a the..",
+                "a of of a on a a of."
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

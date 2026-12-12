@@ -171,9 +171,15 @@ def arguments() -> argparse.Namespace:
     parser.add_argument("--disable-rfi", dest="rfi_enabled", action="store_false")
     parser.set_defaults(rfi_enabled=True)
     parser.add_argument("--diffusion-steps", type=int, default=2000)
+    parser.add_argument("--diffusion-schedule", choices=("cosine", "sqrt"), default=None,
+                        help="H noise schedule (new runs: cosine; resume: saved setting)")
     parser.add_argument("--sampling-steps", type=int, default=None)
     parser.add_argument("--diffusion-sampler", choices=("ddim", "ddpm"), default="ddim")
     parser.add_argument("--sampling-seed", type=int, default=42)
+    parser.add_argument("--diffusion-embedding-std", type=float, default=None,
+                        help="H token initialization std (new runs: 0.02; resume: saved setting)")
+    parser.add_argument("--diffusion-projection", choices=("none", "head", "nearest"), default=None,
+                        help="H x0 projection (new runs: head; resume: saved setting)")
     parser.add_argument("--mask-schedule-shift", type=float, default=1 / 3)
     parser.add_argument("--minimum-mask-rate", type=float, default=0.01)
     parser.add_argument("--feature-layers", type=int, nargs="+", default=[5, 8, 11])
@@ -207,6 +213,8 @@ def arguments() -> argparse.Namespace:
     )
     parser.add_argument("--early-stopping-patience", type=int, default=5,
                         help="Epochs without validation improvement (default: 5 for validation every epoch)")
+    parser.add_argument("--lr-scheduler-patience", type=int, default=None,
+                        help="Plateau scheduler patience; default uses the protocol or saved run")
     parser.add_argument("--batch-size", type=int, help="Default: fixed split-set training protocol")
     parser.add_argument("--image-size", type=int, choices=(224, 384, 512), default=384)
     update_policy = parser.add_mutually_exclusive_group()
@@ -286,6 +294,7 @@ def arguments() -> argparse.Namespace:
             or (args.epochs is not None and args.epochs < 1) or args.test_every_epochs < 0 or args.warmup_steps < 0
             or not math.isfinite(args.log_interval_seconds) or args.log_interval_seconds < 1
             or (args.early_stopping_patience is not None and args.early_stopping_patience < 1)
+            or (args.lr_scheduler_patience is not None and args.lr_scheduler_patience < 0)
             or args.image_workers < 1 or args.backbone_lr <= 0 or not math.isfinite(
                 args.backbone_lr,
             )

@@ -16,7 +16,9 @@ class ContinuousDiffusionDecoder(ImageConditionedDenoiser):
 
     def __init__(self, config: DecoderConfig, diffusion_steps: int = 2000,
                  sampling_steps: int = 100, sampler: str = "ddim", sampling_seed: int = 42,
-                 pad_token_id: int = 0, bos_token_id: int = 1, eos_token_id: int = 2):
+                 pad_token_id: int = 0, bos_token_id: int = 1, eos_token_id: int = 2,
+                 embedding_std: float = 0.02, sampling_projection: str = "none",
+                 noise_schedule: str = "cosine"):
         """Build trainable token geometry, image prefix, timestep MLP and denoiser.
 
         Args:
@@ -28,6 +30,10 @@ class ContinuousDiffusionDecoder(ImageConditionedDenoiser):
             pad_token_id: Trainable padding token ID for fixed-length caption targets.
             bos_token_id: Known start token clamped during training and sampling.
             eos_token_id: Learned caption termination token ID.
+            embedding_std: Initial token-coordinate scale relative to unit diffusion noise.
+            sampling_projection: Project each x0 estimate to a token embedding using
+                the learned head or Euclidean nearest neighbor; none preserves old runs.
+            noise_schedule: Forward cumulative signal schedule, cosine or sqrt.
 
         Raises:
             ValueError: Architecture, special tokens or sampling settings are invalid.
@@ -36,9 +42,15 @@ class ContinuousDiffusionDecoder(ImageConditionedDenoiser):
                 or config.layers < 1 or config.max_length < 3 or config.vocabulary_size < 5
                 or config.visual_dim < 1 or config.ff_mult < 1 or not 0 <= config.dropout < 1
                 or sampler not in ("ddim", "ddpm") or not 1 <= sampling_steps <= diffusion_steps
-                or (sampler == "ddpm" and sampling_steps != diffusion_steps)):
+                or (sampler == "ddpm" and sampling_steps != diffusion_steps)
+                or not math.isfinite(embedding_std) or embedding_std <= 0
+                or sampling_projection not in ("none", "head", "nearest")):
             raise ValueError("Invalid continuous diffusion architecture or sampling configuration")
         super().__init__(config, pad_token_id, bos_token_id, eos_token_id)
+        # Scale the existing draw to preserve the legacy RNG sequence and tied head.
+        with torch.no_grad():
+            self.embedding.weight.mul_(embedding_std / 0.02)
+        self.sampling_projection = sampling_projection
         self.sampler = sampler
         self.sampling_steps, self.sampling_seed = sampling_steps, sampling_seed
         self.time = nn.Sequential(nn.Linear(config.dim, config.dim * 4), nn.SiLU(),
@@ -47,7 +59,7 @@ class ContinuousDiffusionDecoder(ImageConditionedDenoiser):
         frequencies = torch.exp(-math.log(10000) * torch.arange(config.dim // 2,
                                  dtype=torch.float32) / (config.dim // 2))
         self.register_buffer("time_frequencies", frequencies, persistent=False)
-        self.diffusion = GaussianDiffusion(diffusion_steps)
+        self.diffusion = GaussianDiffusion(diffusion_steps, noise_schedule)
 
     def denoise(self, noisy: torch.Tensor, timesteps: torch.Tensor,
                 condition: torch.Tensor) -> torch.Tensor:
@@ -104,6 +116,27 @@ class ContinuousDiffusionDecoder(ImageConditionedDenoiser):
         """
         return torch.stack([torch.randn(shape, device=device, generator=rng) for rng in generators])
 
+    def project_embeddings(self, prediction: torch.Tensor) -> torch.Tensor:
+        """Map an x0 estimate to the declared token geometry before a reverse step.
+
+        Args:
+            prediction: Predicted clean caption embeddings B,L,D.
+
+        Returns:
+            Selected token embeddings, or unchanged predictions for legacy sampling.
+        """
+        if self.sampling_projection == "none":
+            return prediction
+        if self.sampling_projection == "head":
+            token_ids = self.head(prediction).argmax(dim=-1)
+        else:
+            # The common ||x||² term does not affect the nearest-token index.
+            with torch.autocast(prediction.device.type, enabled=False):
+                weight = self.embedding.weight.float()
+                distance = weight.square().sum(-1) - 2 * F.linear(prediction.float(), weight)
+                token_ids = distance.argmin(dim=-1)
+        return self.embedding(token_ids)
+
     @torch.no_grad()
     def generate(self, features: torch.Tensor, image_ids=None) -> torch.Tensor:
         """Denoise every position iteratively, then stop decoding at the first predicted EOS.
@@ -136,6 +169,7 @@ class ContinuousDiffusionDecoder(ImageConditionedDenoiser):
         for offset, step in enumerate(indices):
             times = torch.full((len(features),), step, device=device, dtype=torch.long)
             prediction = self.denoise(noisy, times, condition)
+            prediction = self.project_embeddings(prediction)
             if self.sampler == "ddim":
                 previous = indices[offset + 1] if offset + 1 < len(indices) else -1
                 noisy = self.diffusion.ddim_step(noisy, prediction, step, previous)

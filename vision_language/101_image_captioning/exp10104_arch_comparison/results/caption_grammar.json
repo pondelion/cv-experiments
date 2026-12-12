@@ -443,6 +443,573 @@
       "caption": "A lone elephant stands in the grass near the bushes.",
       "mark": "〇",
       "reason": ""
+    },
+    {
+      "sample": "test:520482",
+      "run": "d_384_clip_backbone_frozen_gpt2_scratch_vip_trainable",
+      "caption": "A bird standing in front of a wire fence.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "test:68864",
+      "run": "d_384_clip_backbone_frozen_gpt2_scratch_vip_trainable",
+      "caption": "A group of people watching a projection screen tv.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "test:308894",
+      "run": "d_384_clip_backbone_frozen_gpt2_scratch_vip_trainable",
+      "caption": "A yellow train is parked on the tracks.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "test:142346",
+      "run": "d_384_clip_backbone_frozen_gpt2_scratch_vip_trainable",
+      "caption": "A group of people riding skis down a snow covered slope.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "test:321195",
+      "run": "d_384_clip_backbone_frozen_gpt2_scratch_vip_trainable",
+      "caption": "A car parked on the side of a road.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "test:249131",
+      "run": "d_384_clip_backbone_frozen_gpt2_scratch_vip_trainable",
+      "caption": "A person sitting at a counter with a plate of food.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "web:cat_2025",
+      "run": "d_384_clip_backbone_frozen_gpt2_scratch_vip_trainable",
+      "caption": "A cat standing on the floor in front of a mirror.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "web:bicycle_2024",
+      "run": "d_384_clip_backbone_frozen_gpt2_scratch_vip_trainable",
+      "caption": "A man riding a bike down a street.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "web:mushroom_2025",
+      "run": "d_384_clip_backbone_frozen_gpt2_scratch_vip_trainable",
+      "caption": "A small, old looking down at a small, old, old, old, old, old, old, brownish and whiteish brownish brownish brownish brownish brownish brownish brownish brownish brownish brownish brownish brownish, whiteish brownishapeish brownish, white, white and whiteish brown.",
+      "mark": "×",
+      "reason": "中心となる名詞が欠落し、形容詞などの反復と語の崩れで英語表現が完成していない。"
+    },
+    {
+      "sample": "test:520482",
+      "run": "e_384_clip_backbone_frozen_opt125m_scratch_query32_trainable",
+      "caption": "A crane standing on a fence with birds nearby.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "test:68864",
+      "run": "e_384_clip_backbone_frozen_opt125m_scratch_query32_trainable",
+      "caption": "A group of children are sitting in front of a TV.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "test:308894",
+      "run": "e_384_clip_backbone_frozen_opt125m_scratch_query32_trainable",
+      "caption": "A train traveling down a track next to a lush green forest.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "test:142346",
+      "run": "e_384_clip_backbone_frozen_opt125m_scratch_query32_trainable",
+      "caption": "Three people are skiing down a hill covered hill.",
+      "mark": "〇",
+      "reason": "hill-covered hillという複合修飾語を含む名詞句として構文上は成立する。反復の不自然さは文法判定の対象外。"
+    },
+    {
+      "sample": "test:321195",
+      "run": "e_384_clip_backbone_frozen_opt125m_scratch_query32_trainable",
+      "caption": "A row of cars parked in front of a building.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "test:249131",
+      "run": "e_384_clip_backbone_frozen_opt125m_scratch_query32_trainable",
+      "caption": "A laptop computer sitting on top of a counter.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "web:cat_2025",
+      "run": "e_384_clip_backbone_frozen_opt125m_scratch_query32_trainable",
+      "caption": "A cat sitting on top of a rug next to a window.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "web:bicycle_2024",
+      "run": "e_384_clip_backbone_frozen_opt125m_scratch_query32_trainable",
+      "caption": "A man riding a motorcycle down a road next to trees.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "web:mushroom_2025",
+      "run": "e_384_clip_backbone_frozen_opt125m_scratch_query32_trainable",
+      "caption": "A large piece of bread sitting on top of a dirt field.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "test:68864",
+      "run": "f_384_clip_backbone_frozen_coca_caption_contrastive",
+      "caption": "a group of children playing a video game.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "test:142346",
+      "run": "f_384_clip_backbone_frozen_coca_caption_contrastive",
+      "caption": "a couple of people riding skis down a snow covered slope.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "test:249131",
+      "run": "f_384_clip_backbone_frozen_coca_caption_contrastive",
+      "caption": "a computer sitting on a desk with a plate of food and a cup of coffee.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "test:308894",
+      "run": "f_384_clip_backbone_frozen_coca_caption_contrastive",
+      "caption": "a train is coming down the tracks near a grassy field.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "test:321195",
+      "run": "f_384_clip_backbone_frozen_coca_caption_contrastive",
+      "caption": "a car parked on the side of the road.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "test:520482",
+      "run": "f_384_clip_backbone_frozen_coca_caption_contrastive",
+      "caption": "a couple of birds standing next to each other.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "web:cat_2025",
+      "run": "f_384_clip_backbone_frozen_coca_caption_contrastive",
+      "caption": "a cat is standing on a rug by a sign.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "web:bicycle_2024",
+      "run": "f_384_clip_backbone_frozen_coca_caption_contrastive",
+      "caption": "a man riding a bike down a street.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "web:mushroom_2025",
+      "run": "f_384_clip_backbone_frozen_coca_caption_contrastive",
+      "caption": "a man in a hat is kneeling down in the field.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "test:68864",
+      "run": "f_384_clip_backbone_frozen_coca_caption_only",
+      "caption": "a group of children watching a television screen.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "test:142346",
+      "run": "f_384_clip_backbone_frozen_coca_caption_only",
+      "caption": "two people skiing down a snow covered slope.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "test:249131",
+      "run": "f_384_clip_backbone_frozen_coca_caption_only",
+      "caption": "a person sitting in a chair in a room.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "test:308894",
+      "run": "f_384_clip_backbone_frozen_coca_caption_only",
+      "caption": "a train is stopped at a train station.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "test:321195",
+      "run": "f_384_clip_backbone_frozen_coca_caption_only",
+      "caption": "a black car parked in a parking lot.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "test:520482",
+      "run": "f_384_clip_backbone_frozen_coca_caption_only",
+      "caption": "two birds are standing behind a wire fence.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "web:cat_2025",
+      "run": "f_384_clip_backbone_frozen_coca_caption_only",
+      "caption": "a cat standing on a floor next to a building.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "web:bicycle_2024",
+      "run": "f_384_clip_backbone_frozen_coca_caption_only",
+      "caption": "a man riding a bike down a road next to trees.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "web:mushroom_2025",
+      "run": "f_384_clip_backbone_frozen_coca_caption_only",
+      "caption": "a man is standing in the grass with a large tree.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "test:68864",
+      "run": "g_384_clip_backbone_frozen_rfi_keep070_trainable",
+      "caption": "a group of children watching a tv screen.",
+      "mark": "〇",
+      "reason": "名詞句・分詞修飾を許容。反復や内容の誤りは文法判定の対象外。"
+    },
+    {
+      "sample": "test:142346",
+      "run": "g_384_clip_backbone_frozen_rfi_keep070_trainable",
+      "caption": "a man riding skis down a snow covered slope.",
+      "mark": "〇",
+      "reason": "名詞句・分詞修飾を許容。反復や内容の誤りは文法判定の対象外。"
+    },
+    {
+      "sample": "test:249131",
+      "run": "g_384_clip_backbone_frozen_rfi_keep070_trainable",
+      "caption": "a man sitting in a chair with a coffee cup and a coffee cup.",
+      "mark": "〇",
+      "reason": "名詞句・分詞修飾を許容。反復や内容の誤りは文法判定の対象外。"
+    },
+    {
+      "sample": "test:308894",
+      "run": "g_384_clip_backbone_frozen_rfi_keep070_trainable",
+      "caption": "a train traveling down tracks next to a loading platform.",
+      "mark": "〇",
+      "reason": "名詞句・分詞修飾を許容。反復や内容の誤りは文法判定の対象外。"
+    },
+    {
+      "sample": "test:321195",
+      "run": "g_384_clip_backbone_frozen_rfi_keep070_trainable",
+      "caption": "a car with a car parked in front of it",
+      "mark": "〇",
+      "reason": "名詞句・分詞修飾を許容。反復や内容の誤りは文法判定の対象外。"
+    },
+    {
+      "sample": "test:520482",
+      "run": "g_384_clip_backbone_frozen_rfi_keep070_trainable",
+      "caption": "a bird standing on a wire fence next to a cage.",
+      "mark": "〇",
+      "reason": "名詞句・分詞修飾を許容。反復や内容の誤りは文法判定の対象外。"
+    },
+    {
+      "sample": "web:cat_2025",
+      "run": "g_384_clip_backbone_frozen_rfi_keep070_trainable",
+      "caption": "a cat with a backpack on its back and sitting on a carpet.",
+      "mark": "〇",
+      "reason": "名詞句・分詞修飾を許容。反復や内容の誤りは文法判定の対象外。"
+    },
+    {
+      "sample": "web:bicycle_2024",
+      "run": "g_384_clip_backbone_frozen_rfi_keep070_trainable",
+      "caption": "a man riding a bike down a street.",
+      "mark": "〇",
+      "reason": "名詞句・分詞修飾を許容。反復や内容の誤りは文法判定の対象外。"
+    },
+    {
+      "sample": "web:mushroom_2025",
+      "run": "g_384_clip_backbone_frozen_rfi_keep070_trainable",
+      "caption": "a close up of a person holding a plant",
+      "mark": "〇",
+      "reason": "名詞句・分詞修飾を許容。反復や内容の誤りは文法判定の対象外。"
+    },
+    {
+      "sample": "test:68864",
+      "run": "h_384_clip_backbone_frozen_continuous_diffusion_ddim100",
+      "caption": "four people two people hold wii phones glasses phones other",
+      "mark": "×",
+      "reason": "冠詞・前置詞の重複、未完成の句、または単語列の接続不良により通常の英文として不成立。"
+    },
+    {
+      "sample": "test:142346",
+      "run": "h_384_clip_backbone_frozen_continuous_diffusion_ddim100",
+      "caption": "three skiers people flying skis skiers skies while run run sky other",
+      "mark": "×",
+      "reason": "冠詞・前置詞の重複、未完成の句、または単語列の接続不良により通常の英文として不成立。"
+    },
+    {
+      "sample": "test:249131",
+      "run": "h_384_clip_backbone_frozen_continuous_diffusion_ddim100",
+      "caption": "someone is that are at plates at table there plates computers table",
+      "mark": "×",
+      "reason": "冠詞・前置詞の重複、未完成の句、または単語列の接続不良により通常の英文として不成立。"
+    },
+    {
+      "sample": "test:308894",
+      "run": "h_384_clip_backbone_frozen_continuous_diffusion_ddim100",
+      "caption": "two are that there line traveling passengers bright town",
+      "mark": "×",
+      "reason": "同一名詞の不適切な連続重複により、通常の英語の名詞句として不成立。"
+    },
+    {
+      "sample": "test:321195",
+      "run": "h_384_clip_backbone_frozen_continuous_diffusion_ddim100",
+      "caption": "graffiti pedestrians trucks vehicles vehicles parked moving red vehicles.",
+      "mark": "×",
+      "reason": "同一名詞の不適切な連続重複により、通常の英語の名詞句として不成立。"
+    },
+    {
+      "sample": "test:520482",
+      "run": "h_384_clip_backbone_frozen_continuous_diffusion_ddim100",
+      "caption": "three graze the pen that are hay pen tree",
+      "mark": "×",
+      "reason": "冠詞・前置詞の重複、未完成の句、または単語列の接続不良により通常の英文として不成立。"
+    },
+    {
+      "sample": "web:cat_2025",
+      "run": "h_384_clip_backbone_frozen_continuous_diffusion_ddim100",
+      "caption": "grey cat its eyes silver cat cat looks one",
+      "mark": "×",
+      "reason": "冠詞・前置詞の重複、未完成の句、または単語列の接続不良により通常の英文として不成立。"
+    },
+    {
+      "sample": "web:bicycle_2024",
+      "run": "h_384_clip_backbone_frozen_continuous_diffusion_ddim100",
+      "caption": "someone man riding through motor motor road night light blue",
+      "mark": "×",
+      "reason": "冠詞・前置詞の重複、未完成の句、または単語列の接続不良により通常の英文として不成立。"
+    },
+    {
+      "sample": "web:mushroom_2025",
+      "run": "h_384_clip_backbone_frozen_continuous_diffusion_ddim100",
+      "caption": "there are playing branches rocks field field colored one",
+      "mark": "×",
+      "reason": "冠詞・前置詞の重複、未完成の句、または単語列の接続不良により通常の英文として不成立。"
+    },
+    {
+      "sample": "test:68864",
+      "run": "h_384_clip_backbone_frozen_diffusion_head_ddim100",
+      "caption": "a group of people at a a video a.",
+      "mark": "×",
+      "reason": "冠詞・前置詞の重複、未完成の句、または単語列の接続不良により通常の英文として不成立。"
+    },
+    {
+      "sample": "test:142346",
+      "run": "h_384_clip_backbone_frozen_diffusion_head_ddim100",
+      "caption": "a couple of is standing on ski skis.",
+      "mark": "×",
+      "reason": "冠詞・前置詞の重複、未完成の句、または単語列の接続不良により通常の英文として不成立。"
+    },
+    {
+      "sample": "test:249131",
+      "run": "h_384_clip_backbone_frozen_diffusion_head_ddim100",
+      "caption": "a view of a laptop a table a a",
+      "mark": "×",
+      "reason": "冠詞・前置詞の重複、未完成の句、または単語列の接続不良により通常の英文として不成立。"
+    },
+    {
+      "sample": "test:308894",
+      "run": "h_384_clip_backbone_frozen_diffusion_head_ddim100",
+      "caption": "a large train down train train tracks tracks",
+      "mark": "×",
+      "reason": "同一名詞の不適切な連続重複により、通常の英語の名詞句として不成立。"
+    },
+    {
+      "sample": "test:321195",
+      "run": "h_384_clip_backbone_frozen_diffusion_head_ddim100",
+      "caption": "a red blue car parked across a road. a",
+      "mark": "×",
+      "reason": "同一名詞の不適切な連続重複により、通常の英語の名詞句として不成立。"
+    },
+    {
+      "sample": "test:520482",
+      "run": "h_384_clip_backbone_frozen_diffusion_head_ddim100",
+      "caption": "a view of a a person a a tree.",
+      "mark": "×",
+      "reason": "冠詞・前置詞の重複、未完成の句、または単語列の接続不良により通常の英文として不成立。"
+    },
+    {
+      "sample": "web:cat_2025",
+      "run": "h_384_clip_backbone_frozen_diffusion_head_ddim100",
+      "caption": "a cat cat is on standing on a sidewalk.",
+      "mark": "×",
+      "reason": "冠詞・前置詞の重複、未完成の句、または単語列の接続不良により通常の英文として不成立。"
+    },
+    {
+      "sample": "web:bicycle_2024",
+      "run": "h_384_clip_backbone_frozen_diffusion_head_ddim100",
+      "caption": "a man riding down on sidewalk on street down a",
+      "mark": "×",
+      "reason": "冠詞・前置詞の重複、未完成の句、または単語列の接続不良により通常の英文として不成立。"
+    },
+    {
+      "sample": "web:mushroom_2025",
+      "run": "h_384_clip_backbone_frozen_diffusion_head_ddim100",
+      "caption": "a dog growing with a pile of a field.",
+      "mark": "〇",
+      "reason": "画像との不一致や意味の不自然さは文法判定に含めない。"
+    },
+    {
+      "sample": "test:68864",
+      "run": "h_384_clip_backbone_frozen_diffusion_head_ddim100_lrplateau_p2",
+      "caption": "a group of people in a a wooden room.",
+      "mark": "×",
+      "reason": "冠詞・前置詞の重複、未完成の句、または単語列の接続不良により通常の英文として不成立。"
+    },
+    {
+      "sample": "test:142346",
+      "run": "h_384_clip_backbone_frozen_diffusion_head_ddim100_lrplateau_p2",
+      "caption": "a couple of is down a ski hill.",
+      "mark": "×",
+      "reason": "冠詞・前置詞の重複、未完成の句、または単語列の接続不良により通常の英文として不成立。"
+    },
+    {
+      "sample": "test:249131",
+      "run": "h_384_clip_backbone_frozen_diffusion_head_ddim100_lrplateau_p2",
+      "caption": "a person of a laptop a table on a laptop computer.",
+      "mark": "×",
+      "reason": "冠詞・前置詞の重複、未完成の句、または単語列の接続不良により通常の英文として不成立。"
+    },
+    {
+      "sample": "test:308894",
+      "run": "h_384_clip_backbone_frozen_diffusion_head_ddim100_lrplateau_p2",
+      "caption": "a train train train train down a track",
+      "mark": "×",
+      "reason": "同一名詞の不適切な連続重複により、通常の英語の名詞句として不成立。"
+    },
+    {
+      "sample": "test:321195",
+      "run": "h_384_clip_backbone_frozen_diffusion_head_ddim100_lrplateau_p2",
+      "caption": "a large car car parked on a red lot.",
+      "mark": "×",
+      "reason": "同一名詞の不適切な連続重複により、通常の英語の名詞句として不成立。"
+    },
+    {
+      "sample": "test:520482",
+      "run": "h_384_clip_backbone_frozen_diffusion_head_ddim100_lrplateau_p2",
+      "caption": "a couple of of a of a feeder.",
+      "mark": "×",
+      "reason": "冠詞・前置詞の重複、未完成の句、または単語列の接続不良により通常の英文として不成立。"
+    },
+    {
+      "sample": "web:cat_2025",
+      "run": "h_384_clip_backbone_frozen_diffusion_head_ddim100_lrplateau_p2",
+      "caption": "a cat cat on on top of a",
+      "mark": "×",
+      "reason": "冠詞・前置詞の重複、未完成の句、または単語列の接続不良により通常の英文として不成立。"
+    },
+    {
+      "sample": "web:bicycle_2024",
+      "run": "h_384_clip_backbone_frozen_diffusion_head_ddim100_lrplateau_p2",
+      "caption": "a man riding down a bike on a road.",
+      "mark": "〇",
+      "reason": "captionの名詞句・分詞句として許容。"
+    },
+    {
+      "sample": "web:mushroom_2025",
+      "run": "h_384_clip_backbone_frozen_diffusion_head_ddim100_lrplateau_p2",
+      "caption": "a horse up in a field of a.",
+      "mark": "×",
+      "reason": "冠詞・前置詞の重複、未完成の句、または単語列の接続不良により通常の英文として不成立。"
+    },
+    {
+      "sample": "test:68864",
+      "run": "i_384_clip_backbone_frozen_masked_diffusion16_shift0333_lrplateau_p2",
+      "caption": "a group of people sitting at a table.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "test:142346",
+      "run": "i_384_clip_backbone_frozen_masked_diffusion16_shift0333_lrplateau_p2",
+      "caption": "three people on skis on a snowy surface.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "test:249131",
+      "run": "i_384_clip_backbone_frozen_masked_diffusion16_shift0333_lrplateau_p2",
+      "caption": "a laptop sitting on a table with a laptop.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "test:308894",
+      "run": "i_384_clip_backbone_frozen_masked_diffusion16_shift0333_lrplateau_p2",
+      "caption": "a train that is sitting on the tracks.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "test:321195",
+      "run": "i_384_clip_backbone_frozen_masked_diffusion16_shift0333_lrplateau_p2",
+      "caption": "a police car parked next to a car.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "test:520482",
+      "run": "i_384_clip_backbone_frozen_masked_diffusion16_shift0333_lrplateau_p2",
+      "caption": "a bird standing on top of a fence.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "web:cat_2025",
+      "run": "i_384_clip_backbone_frozen_masked_diffusion16_shift0333_lrplateau_p2",
+      "caption": "a cat laying on top of a bench.",
+      "mark": "×",
+      "reason": "横たわる意味ではlieの現在分詞lyingが必要。layingは他動詞layの分詞で、この文には目的語がない。"
+    },
+    {
+      "sample": "web:bicycle_2024",
+      "run": "i_384_clip_backbone_frozen_masked_diffusion16_shift0333_lrplateau_p2",
+      "caption": "a man riding a bike going down the road.",
+      "mark": "〇",
+      "reason": ""
+    },
+    {
+      "sample": "web:mushroom_2025",
+      "run": "i_384_clip_backbone_frozen_masked_diffusion16_shift0333_lrplateau_p2",
+      "caption": "a small cow standing in a grassy field.",
+      "mark": "〇",
+      "reason": ""
     }
   ]
 }

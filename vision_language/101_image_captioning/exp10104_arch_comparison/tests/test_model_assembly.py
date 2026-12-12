@@ -151,6 +151,7 @@ class TrainerAssemblyIntegrationTests(unittest.TestCase):
                         model="A", loss="cross_entropy", loss_options={}, lr=0.001,
                         backbone_lr=0.0001, warmup_steps=0, log_interval_seconds=300,
                         eval_metrics=["bleu", "rouge", "cider"],
+                        lr_scheduler_patience=2 if tokenizer_kind == "word" else None,
                     )
                     with patch("captioning.engine.trainer.DATASET", annotations), \
                             patch(
@@ -178,6 +179,13 @@ class TrainerAssemblyIntegrationTests(unittest.TestCase):
                     best = read_checkpoint(root / "experiment/runs/fixture/best.pt")
                     self.assertEqual(best["format_version"], 2)
                     self.assertIn("model_config", best["metadata"])
+                    last = read_checkpoint(root / "experiment/runs/fixture/last.pt")
+                    if tokenizer_kind == "word":
+                        self.assertEqual(best["metadata"]["training"]["lr_scheduler"]["patience_epochs"], 2)
+                        self.assertEqual(last["scheduler"]["patience"], 2)
+                    else:
+                        self.assertNotIn("lr_scheduler", best["metadata"]["training"])
+                        self.assertEqual(last["scheduler"]["patience"], 5)
                     self.assertTrue(any(key.startswith("decoder.") for key in best["model"]))
                     self.assertTrue(any(key.startswith("backbone.") for key in best["model"]))
 

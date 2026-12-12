@@ -15,6 +15,9 @@ runs/gmc/ に保存する(mot/lib_common/gmc.py)。クラス・KITTI MOTS のマ
     ../../.venv/bin/python -u run_tracker.py --feature dinov3_vitb --sets mot17_val dancetrack_val kitti_mots_val \
         --thresh 0.2 0.3 0.4 0.5 0.6
     ../../.venv/bin/python -u run_tracker.py --tracker deep_ocsort --feature dinov3_vitb_grid --sets mot17_val --thresh 0.3 0.4 0.5
+    ../../.venv/bin/python -u run_tracker.py --tracker path_consistency --pc-model l8_path_consistency --sets mot17_val \
+        --thresh 0.1 0.2 0.3 0.4 0.5 0.6
+L8(Path Consistency)は特徴のファイルを使わず、学習したモデルの照合の確率で、公式の追跡(trackers/path_consistency.py)をする。
 """
 import argparse
 import json
@@ -30,12 +33,16 @@ from mot.lib_common.sets import load_sequences
 from mot.lib_common.trackers.bytetrack import ByteTrackConfig, ByteTracker
 from mot.lib_common.trackers.deep_ocsort import DeepOCSortConfig, DeepOCSortTracker
 from mot.lib_common.trackers.hat_reid import HATReIDConfig, HATReIDTracker
+from mot.lib_common.trackers.path_consistency import AlignSource, PathConsistencyConfig, PathConsistencyTracker
 from mot.lib_common.trackers.tracktrack import TrackTrackConfig, TrackTrackTracker
 from mot.lib_common.tracking import dataset_of, kitti_rows, track_boxes
 
 DETECTIONS_DIR = common.EXP_DIR.parent / "exp00003_detections" / "runs"
-# README の特徴の使い方(U): U1 = bytetrack_reid、U2 = deep_ocsort、U3 = hat_reid、U4 = tracktrack
-TRACKERS = {"bytetrack_reid": ByteTracker, "deep_ocsort": DeepOCSortTracker, "hat_reid": HATReIDTracker, "tracktrack": TrackTrackTracker}
+# README の特徴の使い方(U): U1 = bytetrack_reid、U2 = deep_ocsort、U3 = hat_reid、U4 = tracktrack。
+# path_consistency は L8(Path Consistency)の公式の追跡(学習したモデルの照合の確率を使う。特徴のファイルは使わない)
+TRACKERS = {"bytetrack_reid": ByteTracker, "deep_ocsort": DeepOCSortTracker, "hat_reid": HATReIDTracker, "tracktrack": TrackTrackTracker,
+            "path_consistency": PathConsistencyTracker}
+_ALIGN: dict = {}  # L8 の照合の確率の元((セット, 動画, クラス) ごと。閾値を変えても同じなので 1 回だけ作る)
 
 
 def attach_features(frames: list[list[dict]], first_frame: int, path) -> None:
@@ -66,6 +73,8 @@ def make_config(tracker: str, th: float, ds: str):
         return ByteTrackConfig(track_thresh=th, with_reid=True)
     if tracker == "deep_ocsort":
         return DeepOCSortConfig(det_thresh=th)
+    if tracker == "path_consistency":  # 公式の input_filter_func(確信度 ≤ th の検出を追跡に使わない)。ほかは公式の値
+        return PathConsistencyConfig(det_thr=th)
     if tracker == "hat_reid":
         # 新しい ID の確信度の下限は、公式の既定(det 0.7・newborn 0.9)の差 0.2 を保つ(検出器が違い、確信度の尺度が違うため)
         return HATReIDConfig(det_thresh=th, newborn_thresh=min(th + 0.2, 0.99))
@@ -77,7 +86,8 @@ def make_config(tracker: str, th: float, ds: str):
                             dance=ds == "dancetrack")
 
 
-def run(detector: str, feature: str, set_name: str, tracker: str, th: float, name: str) -> tuple[dict, dict]:
+def run(detector: str, feature: str, set_name: str, tracker: str, th: float, name: str,
+        set_relative=None, pc_model=None) -> tuple[dict, dict]:
     """1 つのセットを 1 つの設定で追跡し、評価する。
 
     Args:
@@ -87,6 +97,8 @@ def run(detector: str, feature: str, set_name: str, tracker: str, th: float, nam
         tracker: 追跡の手法の名前。
         th: val で選ぶ閾値。
         name: 結果のフォルダの名前(runs/tracks/{detector}/{セット}/{name}/)。
+        set_relative: L11(VLA-ReID)の見た目の類似度の関数(tracktrack だけ。None なら使わない)。
+        pc_model: L8(Path Consistency)の学習したモデル(path_consistency だけ)。
 
     Returns:
         (evaluate_mot・evaluate_kitti_mots の返り値, 設定)。
@@ -94,42 +106,74 @@ def run(detector: str, feature: str, set_name: str, tracker: str, th: float, nam
     ds = dataset_of(set_name)
     tracker_cls = TRACKERS[tracker]
     cfg = make_config(tracker, th, ds)
+    if set_relative is not None:
+        cfg = replace(cfg, set_relative=set_relative)
     out_dir = common.RUNS_DIR / "tracks" / detector / set_name
     for seq in load_sequences(set_name):
         det = load_detections(DETECTIONS_DIR / detector / ds / f"{seq.name}.json.gz")
         label = dict(zip(["person", "car"], det["labels"]))
         frames = det["frames"]
-        attach_features(frames, seq.first_frame, common.RUNS_DIR / "features" / feature / detector / set_name / f"{seq.name}.npz")
+        if pc_model is None:
+            attach_features(frames, seq.first_frame, common.RUNS_DIR / "features" / feature / detector / set_name / f"{seq.name}.npz")
         kw = {}
         if getattr(tracker_cls, "needs_affines", False):  # カメラの動き(セットの範囲のフレーム。動画ごとに 1 回だけ計算して保存)
             kw["affines"] = cached_affines(seq.image_paths(), common.RUNS_DIR / "gmc" / set_name / f"{seq.name}.npy")
+
+        def cls_kw(c: str) -> dict:
+            """クラスごとの追加の引数(L8 はそのクラスの検出で作った照合の確率の元)。"""
+            if pc_model is None:
+                return kw
+            key = (set_name, seq.name, c)
+            if key not in _ALIGN:
+                fr = [[d for d in frames[seq.first_frame - 1 + t] if d["label"] == label[c]] for t in range(seq.num_frames)]
+                _ALIGN[key] = AlignSource(pc_model, seq.image_paths(), [(np.array([d["bbox"] for d in f], float).reshape(-1, 4),
+                                                                        np.array([d["score"] for d in f], float)) for f in fr],
+                                          seq.height, seq.width)
+            return kw | {"align": _ALIGN[key]}
+
         if ds == "kitti_mots":
             cls_cfg = lambda c: replace(cfg, max_aspect=cfg.max_aspect if c == "person" else None) \
                 if hasattr(cfg, "max_aspect") else cfg  # noqa: E731
-            per_class = {c: track_boxes(tracker_cls, cls_cfg(c), seq, frames, label[c], **kw) for c in ("car", "person")}
+            per_class = {c: track_boxes(tracker_cls, cls_cfg(c), seq, frames, label[c], **cls_kw(c)) for c in ("car", "person")}
             write_kitti_mots_results(out_dir / name / f"{seq.name}.txt", kitti_rows(per_class, seq.height, seq.width))
         else:
-            rows = track_boxes(tracker_cls, cfg, seq, frames, label["person"], **kw)
+            rows = track_boxes(tracker_cls, cfg, seq, frames, label["person"], **cls_kw("person"))
             write_mot_results(out_dir / name / f"{seq.name}.txt", [r[:7] for r in rows])
-    return (evaluate_kitti_mots if ds == "kitti_mots" else evaluate_mot)(set_name, out_dir, name), asdict(cfg)
+    rec = {k: v for k, v in asdict(cfg).items() if k != "set_relative"}
+    if set_relative is not None:
+        rec["set_relative"] = True
+    return (evaluate_kitti_mots if ds == "kitti_mots" else evaluate_mot)(set_name, out_dir, name), rec
 
 
 def main() -> None:
     """引数のセットと閾値の組をすべて追跡・評価して保存する。"""
     p = argparse.ArgumentParser()
-    p.add_argument("--feature", required=True, help="特徴の名前(deep_ocsort は grid の特徴 '{名前}_grid')")
+    p.add_argument("--feature", default=None, help="特徴の名前(deep_ocsort は grid の特徴 '{名前}_grid'。path_consistency は使わない)")
     p.add_argument("--tracker", default="bytetrack_reid", choices=list(TRACKERS), help="U1〜U4")
     p.add_argument("--sets", nargs="+", required=True)
     p.add_argument("--thresh", nargs="+", type=float, default=[0.6], help="val で選ぶ閾値の候補(make_config を参照)")
     p.add_argument("--detector", default="gtr_cnxtb_dinov3_bighead640s4_frames_cls8_ep100_const")
+    p.add_argument("--set-relative", default=None,
+                   help="L11(VLA-ReID)の学習の名前(runs/train/{名前}/)。TrackTrack の見た目の項を、その FCAE・CAS の類似度に置き換える")
+    p.add_argument("--pc-model", default=None, help="L8(Path Consistency)の学習の名前(runs/train/{名前}/。--tracker path_consistency)")
     a = p.parse_args()
+    set_relative, tag, pc_model = None, "", None
+    if a.set_relative:
+        assert a.tracker == "tracktrack", "VLA-ReID の見た目の項は TrackTrack に入れる(公式と同じ)"
+        from mot.lib_common.reid.train import load_trained
+        set_relative, tag = load_trained(str(common.RUNS_DIR), a.set_relative).eval().set_relative(), "_setrel"
+    if a.tracker == "path_consistency":
+        from mot.lib_common.reid.train import load_trained
+        assert a.pc_model, "--pc-model が要る"
+        pc_model, a.feature = load_trained(str(common.RUNS_DIR), a.pc_model).eval(), a.pc_model
+    assert a.feature, "--feature が要る"
     (common.RESULTS_DIR / a.detector).mkdir(parents=True, exist_ok=True)
     for s in a.sets:
-        path = common.RESULTS_DIR / a.detector / f"{a.tracker}_{a.feature}_{s}.json"
+        path = common.RESULTS_DIR / a.detector / f"{a.tracker}{tag}_{a.feature}_{s}.json"
         results = json.loads(path.read_text()) if path.exists() else {}
         for th in a.thresh:
-            name = f"{a.tracker}_{a.feature}_th{th:g}"
-            res, cfg = run(a.detector, a.feature, s, a.tracker, th, name)
+            name = f"{a.tracker}{tag}_{a.feature}_th{th:g}"
+            res, cfg = run(a.detector, a.feature, s, a.tracker, th, name, set_relative, pc_model)
             results[name] = {"config": cfg, "tracker": a.tracker, "detector": a.detector, "feature": a.feature, "metrics": res}
             print(s, name, {c: {k: round(v, 1) for k, v in m.items()} for c, m in res.items()}, flush=True)
             path.write_text(json.dumps(results, indent=1, ensure_ascii=False))

@@ -1,0 +1,365 @@
+{
+  "purpose": "controlled training-side diagnosis, not final comparison",
+  "seed": 42,
+  "split_set": {
+    "name": "coco_caption_karpathy_20k_v1",
+    "manifest_sha256": "c322f18742ebea035bddc52b5c6412a17b915417e9955db8b89085fed705c56c",
+    "image_ids_sha256": {
+      "train": "367330450b85586088b7068be541e83309d6082466f2c6e8a206a6bee13db6d6",
+      "val": "31e0d1abaf69d5c91281d3cea8d6ad9d8ad180186e946a97ff43be5c2ba60197",
+      "test": "eece8acf56ea42d1967a01a2a000092b69d99255c7183a874a2c50c0eaf06c6f"
+    }
+  },
+  "train_images": 20000,
+  "train_pairs": 100054,
+  "val_ids": [
+    5124,
+    6012,
+    9186,
+    10012,
+    10440,
+    11727,
+    13774,
+    16161,
+    17484,
+    21592,
+    21764,
+    21889,
+    24021,
+    25005,
+    29833,
+    32708,
+    33377,
+    36487,
+    36768,
+    38531,
+    38753,
+    44263,
+    48153,
+    49567,
+    50124,
+    55524,
+    67886,
+    70334,
+    71145,
+    91615,
+    93686,
+    94926,
+    99026,
+    107468,
+    111909,
+    119402,
+    122588,
+    131494,
+    137954,
+    147675,
+    159774,
+    172279,
+    173161,
+    175136,
+    177258,
+    190441,
+    190637,
+    191280,
+    203345,
+    208844,
+    211743,
+    213592,
+    215170,
+    229601,
+    233164,
+    252929,
+    268247,
+    274606,
+    274779,
+    281353,
+    281573,
+    282591,
+    283222,
+    286591,
+    287649,
+    288933,
+    291394,
+    293452,
+    295426,
+    302760,
+    303556,
+    308545,
+    311327,
+    317595,
+    324155,
+    331282,
+    339761,
+    340658,
+    344154,
+    356337,
+    362023,
+    364703,
+    372070,
+    377326,
+    380913,
+    391774,
+    395364,
+    398220,
+    399542,
+    401320,
+    402333,
+    403315,
+    404297,
+    404479,
+    407097,
+    416337,
+    428218,
+    431479,
+    461953,
+    463174,
+    465877,
+    470545,
+    470832,
+    472034,
+    472960,
+    485628,
+    485896,
+    494122,
+    502163,
+    505709,
+    509826,
+    510643,
+    511241,
+    514979,
+    526446,
+    528936,
+    531070,
+    543497,
+    548209,
+    550432,
+    562818,
+    562994,
+    565395,
+    571029,
+    572907,
+    575032,
+    576398,
+    581157
+  ],
+  "epochs_per_condition": 3,
+  "cached_image_features": "frozen CLIP mean-patch features, RAM only",
+  "conditions": [
+    {
+      "name": "std002_sqrt",
+      "embedding_std": 0.02,
+      "objective": "legacy",
+      "noise_schedule": "sqrt",
+      "pad_weight": 1.0,
+      "history": [
+        {
+          "epoch": 1,
+          "train_loss": 2.873412609100342,
+          "train_seconds": 43.552551791013684,
+          "generation": {
+            "head": {
+              "CIDEr_D_x100": 49.259649499009484,
+              "BLEU_4_x100": 8.547562907505782,
+              "examples": [
+                "a group of players playing playing a field.",
+                "a bunch of bananas are in a small.",
+                "a group of with a sitting of a an table.",
+                "a baseball player in a baseball the with in the.",
+                "a airplane flying flying the the a the sky.",
+                "a bathroom with a a toilet in bathroom.",
+                "a people is a boat on the a wave.",
+                "a of of with with a in of."
+              ]
+            }
+          }
+        },
+        {
+          "epoch": 2,
+          "train_loss": 0.9586915373802185,
+          "train_seconds": 44.6801230449928,
+          "generation": {
+            "head": {
+              "CIDEr_D_x100": 48.129412704093845,
+              "BLEU_4_x100": 8.951923074139613,
+              "examples": [
+                "a person swinging a frisbee playing a tennis..",
+                "a picture of bananas on a and some green.",
+                "a table filled with a of a table vase..",
+                "a baseball player in a in the grass in the.",
+                "a airplane is flying at the top through a sky.",
+                "a bathroom bathroom a toilet toilet in bathroom.",
+                "a person in a kite in a a lake.",
+                "a bowl of white on of on of."
+              ]
+            }
+          }
+        },
+        {
+          "epoch": 3,
+          "train_loss": 0.6831223368644714,
+          "train_seconds": 42.574435265007196,
+          "generation": {
+            "head": {
+              "CIDEr_D_x100": 49.568945366415484,
+              "BLEU_4_x100": 8.868350237557477,
+              "examples": [
+                "a group of soccer men playing in tennis..",
+                "a picture of some are sitting in on a",
+                "a bowl filled with a vase in in an display.",
+                "a baseball player in a baseball the grass in the.",
+                "a plane flying in a in a in a sky.",
+                "a bathroom bathroom a toilet toilet in bathroom.",
+                "a person a a river standing in a river.",
+                "a of of in on on top of a"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "std002_live_target",
+      "embedding_std": 0.02,
+      "objective": "live_target",
+      "noise_schedule": "cosine",
+      "pad_weight": 1.0,
+      "history": [
+        {
+          "epoch": 1,
+          "train_loss": 2.765657663345337,
+          "train_seconds": 52.116664445988135,
+          "generation": {
+            "head": {
+              "CIDEr_D_x100": 37.72059934681105,
+              "BLEU_4_x100": 8.094925349361054,
+              "examples": [
+                "a group of player playing playing a field.",
+                "a bunch of bananas are a a display.",
+                "a group of with a sitting of a paper table.",
+                "a baseball player in a baseball the game in..",
+                "a airplane flying flying the the a runway a runway.",
+                "a bathroom bathroom a bathroom a in bathroom.",
+                "a man is a flying on the the hill.",
+                "a of of with with a on of."
+              ]
+            }
+          }
+        },
+        {
+          "epoch": 2,
+          "train_loss": 0.8837378621101379,
+          "train_seconds": 48.16372941498412,
+          "generation": {
+            "head": {
+              "CIDEr_D_x100": 44.34709969925682,
+              "BLEU_4_x100": 9.301694675759304,
+              "examples": [
+                "a person in a a tennis a field.",
+                "a picture of bananas on a a black a.",
+                "a table filled with a of a a building.",
+                "a baseball player in a baseball the grass in.",
+                "a plane flying flying off in a small runway.",
+                "a bathroom bathroom a bathroom a in a mirror.",
+                "a boat is a kite in a a river.",
+                "a bowl of with on bananas on a."
+              ]
+            }
+          }
+        },
+        {
+          "epoch": 3,
+          "train_loss": 0.640045166015625,
+          "train_seconds": 49.123594436998246,
+          "generation": {
+            "head": {
+              "CIDEr_D_x100": 46.29795154370373,
+              "BLEU_4_x100": 8.669586814000363,
+              "examples": [
+                "a group of a soccer a a field.",
+                "a bunch of bananas next to a green a plate.",
+                "a table filled with a table of a a table",
+                "a baseball swinging a a baseball the ball in the.",
+                "a airplane is flying a in a in a sky.",
+                "a bathroom bathroom a toilet toilet toilet bathroom and a toilet",
+                "a person a a beach in a a river.",
+                "a bowl of fruit on a on a."
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "std002_pad01",
+      "embedding_std": 0.02,
+      "objective": "balanced",
+      "noise_schedule": "cosine",
+      "pad_weight": 0.1,
+      "history": [
+        {
+          "epoch": 1,
+          "train_loss": 6.063775539398193,
+          "train_seconds": 49.307816427986836,
+          "generation": {
+            "head": {
+              "CIDEr_D_x100": 37.331964956073996,
+              "BLEU_4_x100": 7.409916111325725,
+              "examples": [
+                "a group of with a game of bat..",
+                "two bunch of bananas on a a a pile of..",
+                "a bunch of with a top of a building a.",
+                "a baseball player is a baseball the game in field.",
+                "a airplane is flying a the a sky a sky.",
+                "a bathroom with a bathroom a a sink.",
+                "a group of a a on the a the water.",
+                "a group of with with of on of a a a."
+              ]
+            }
+          }
+        },
+        {
+          "epoch": 2,
+          "train_loss": 2.450216293334961,
+          "train_seconds": 49.46882924597594,
+          "generation": {
+            "head": {
+              "CIDEr_D_x100": 41.582110227043664,
+              "BLEU_4_x100": 7.778339460209042,
+              "examples": [
+                "a man player with a game in a game.",
+                "an bunch of bananas on top of a tree on a tree",
+                "a couple filled with a pile of a to a table a glass table.",
+                "a baseball player in a baseball the in a front of baseball field.",
+                "a plane flying flying landing flying at the sky.",
+                "a bathroom with a bathroom,,, and a a the.",
+                "a person of a boat flying near a river..",
+                "a bowl of in a bowl on of a. on."
+              ]
+            }
+          }
+        },
+        {
+          "epoch": 3,
+          "train_loss": 1.685721755027771,
+          "train_seconds": 49.491123821993824,
+          "generation": {
+            "head": {
+              "CIDEr_D_x100": 44.8458562930911,
+              "BLEU_4_x100": 7.620571878313447,
+              "examples": [
+                "a group of hitting a couple of a field.",
+                "a bunch of bananas are a a a a on a.",
+                "a couple filled with a table and next to a table.",
+                "a baseball is in a a the ball a a a a field.",
+                "a plane is in a a a at a sky.",
+                "a bathroom with a bathroom a a bathroom.",
+                "a person of a a surfboard in a river..",
+                "a bowl of a a a next of a a a."
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

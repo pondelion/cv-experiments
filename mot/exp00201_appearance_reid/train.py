@@ -1,13 +1,17 @@
 """exp00201: 見た目の特徴を学習する(mot/lib_common/reid/train.py の共通の学習のループ。方式は --method、方式の I/F は
 mot/lib_common/reid/methods/base.py)。
 
---method の名前と README の記号: frozen_feature_triplet = L0a、samevideo_infonce = L0b、fastreid_sbs = L1。
+--method の名前と README の記号: frozen_feature_triplet = L0a、samevideo_infonce = L0b、fastreid_sbs = L1、qdtrack = L2、
+walker = L3、clip_reid = L5、cluster_contrast = L6、path_consistency = L8、echo_bid = L10、vla_reid = L11
+(全部は mot/lib_common/reid/methods/__init__.py)。
 方式ごとの値は --args key=value(値は JSON として読む。例 --args margin=0.3 mining='"semihard"')。
 使い方(このフォルダで):
     ../../.venv/bin/python -u train.py --method frozen_feature_triplet --name l0a_dinov3_vitb_mlp_triplet
     ../../.venv/bin/python -u train.py --method samevideo_infonce --name l0b_sbs_r50_samevideo_infonce
     ../../.venv/bin/python -u train.py --method fastreid_sbs --name l1_fastreid_sbs_r50
+    ../../.venv/bin/python -u train.py --method path_consistency --name l8_path_consistency
     (samevideo_infonce は先に make_crops.py で切り出しを保存する。fastreid_sbs は make_crops.py --orig の元の大きさの切り出し)
+    L8 の追跡は run_tracker.py --tracker path_consistency --pc-model {名前}
 """
 import argparse
 import dataclasses

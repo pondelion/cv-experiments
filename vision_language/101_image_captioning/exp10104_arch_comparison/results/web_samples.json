@@ -121,6 +121,167 @@
             "max_length_including_bos_eos": 77
           },
           "seconds": 0.613668592995964
+        },
+        {
+          "candidate": "D",
+          "run": "d_384_clip_backbone_frozen_gpt2_scratch_vip_trainable",
+          "caption": "A cat standing on the floor in front of a mirror.",
+          "checkpoint": "vision_language/101_image_captioning/exp10104_arch_comparison/runs/d_384_clip_backbone_frozen_gpt2_scratch_vip_trainable/best.pt",
+          "checkpoint_sha256": "95374e3da599562d8066222e63d44f884ba315ee70a12e42c319c49b8024c513",
+          "selected_epoch": 8,
+          "generation": {
+            "strategy": "greedy",
+            "device": "cpu",
+            "dtype": "float32",
+            "input_size": 384,
+            "max_length_including_bos_eos": 77
+          },
+          "seconds": 1.1453736850016867
+        },
+        {
+          "candidate": "E",
+          "run": "e_384_clip_backbone_frozen_opt125m_scratch_query32_trainable",
+          "caption": "A cat sitting on top of a rug next to a window.",
+          "checkpoint": "vision_language/101_image_captioning/exp10104_arch_comparison/runs/e_384_clip_backbone_frozen_opt125m_scratch_query32_trainable/best.pt",
+          "checkpoint_sha256": "28016b1067eb9f58f6f0940f4cbe01aa46143592e9cf45229c7daa2abd1b39e3",
+          "selected_epoch": 10,
+          "generation": {
+            "strategy": "greedy",
+            "device": "cpu",
+            "dtype": "float32",
+            "input_size": 384,
+            "max_length_including_bos_eos": 77
+          },
+          "seconds": 0.8771229259873508
+        },
+        {
+          "candidate": "F",
+          "run": "f_384_clip_backbone_frozen_coca_caption_contrastive",
+          "caption": "a cat is standing on a rug by a sign.",
+          "checkpoint": "vision_language/101_image_captioning/exp10104_arch_comparison/runs/f_384_clip_backbone_frozen_coca_caption_contrastive/best.pt",
+          "checkpoint_sha256": "e3f7cb63c95030e6b406cbb2290b3e4a53ab6c03fcbe6194ef9254efdb30a9ab",
+          "selected_epoch": 15,
+          "generation": {
+            "strategy": "greedy",
+            "device": "cpu",
+            "dtype": "float32",
+            "input_size": 384,
+            "max_length_including_bos_eos": 40
+          },
+          "seconds": 0.6119829870003741
+        },
+        {
+          "candidate": "F",
+          "run": "f_384_clip_backbone_frozen_coca_caption_only",
+          "caption": "a cat standing on a floor next to a building.",
+          "checkpoint": "vision_language/101_image_captioning/exp10104_arch_comparison/runs/f_384_clip_backbone_frozen_coca_caption_only/best.pt",
+          "checkpoint_sha256": "72b2823fa76e0959edd1febb53e851cbb27a1edc125fe7211770c1a27d8b0408",
+          "selected_epoch": 12,
+          "generation": {
+            "strategy": "greedy",
+            "device": "cpu",
+            "dtype": "float32",
+            "input_size": 384,
+            "max_length_including_bos_eos": 40
+          },
+          "seconds": 0.6029056970146485
+        },
+        {
+          "candidate": "G",
+          "run": "g_384_clip_backbone_frozen_rfi_keep070_trainable",
+          "caption": "a cat with a backpack on its back and sitting on a carpet.",
+          "checkpoint": "vision_language/101_image_captioning/exp10104_arch_comparison/runs/g_384_clip_backbone_frozen_rfi_keep070_trainable/best.pt",
+          "checkpoint_sha256": "2b05590e7838409070580b4d066b06d923dc03d69ac119d2ed08cf7434cdd836",
+          "selected_epoch": 14,
+          "generation": {
+            "strategy": "greedy",
+            "device": "cpu",
+            "dtype": "float32",
+            "input_size": 384,
+            "max_length_including_bos_eos": 40
+          },
+          "seconds": 0.3623565770103596
+        },
+        {
+          "candidate": "H",
+          "run": "h_384_clip_backbone_frozen_continuous_diffusion_ddim100",
+          "caption": "grey cat its eyes silver cat cat looks one",
+          "checkpoint": "vision_language/101_image_captioning/exp10104_arch_comparison/runs/h_384_clip_backbone_frozen_continuous_diffusion_ddim100/best.pt",
+          "checkpoint_sha256": "5272825a91ca43a69465dc38d2fdd23391fdb28dcb866a2e8ad5afca84c552a9",
+          "selected_epoch": 2.0,
+          "generation": {
+            "strategy": "DDIM; final token argmax",
+            "sampler": "ddim",
+            "sampling_steps": 100,
+            "sampling_seed": 42,
+            "sampling_identity": 0,
+            "intermediate_projection": "none",
+            "device": "cpu",
+            "dtype": "float32",
+            "input_size": 384,
+            "max_length_including_bos_eos": 40
+          },
+          "seconds": 1.3353668880299665
+        },
+        {
+          "candidate": "H",
+          "run": "h_384_clip_backbone_frozen_diffusion_head_ddim100",
+          "caption": "a cat cat is on standing on a sidewalk.",
+          "checkpoint": "vision_language/101_image_captioning/exp10104_arch_comparison/runs/h_384_clip_backbone_frozen_diffusion_head_ddim100/best.pt",
+          "checkpoint_sha256": "8adca9bfd4058c010b7a0f3bbc463ff567456697cc276f588c4fb17bd39cc2c0",
+          "selected_epoch": 19.0,
+          "generation": {
+            "strategy": "DDIM; final token argmax",
+            "sampler": "ddim",
+            "sampling_steps": 100,
+            "sampling_seed": 42,
+            "sampling_identity": 0,
+            "intermediate_projection": "head",
+            "device": "cpu",
+            "dtype": "float32",
+            "input_size": 384,
+            "max_length_including_bos_eos": 40
+          },
+          "seconds": 0.9171142700361088
+        },
+        {
+          "candidate": "H",
+          "run": "h_384_clip_backbone_frozen_diffusion_head_ddim100_lrplateau_p2",
+          "caption": "a cat cat on on top of a",
+          "checkpoint": "vision_language/101_image_captioning/exp10104_arch_comparison/runs/h_384_clip_backbone_frozen_diffusion_head_ddim100_lrplateau_p2/best.pt",
+          "checkpoint_sha256": "1b5a35469a187730b276932a39e49993f47aaf8abc02d07330016a81540b7083",
+          "selected_epoch": 25.0,
+          "generation": {
+            "strategy": "DDIM; final token argmax",
+            "sampler": "ddim",
+            "sampling_steps": 100,
+            "sampling_seed": 42,
+            "sampling_identity": 0,
+            "intermediate_projection": "head",
+            "device": "cpu",
+            "dtype": "float32",
+            "input_size": 384,
+            "max_length_including_bos_eos": 40
+          },
+          "seconds": 1.1591159100062214
+        },
+        {
+          "candidate": "I",
+          "run": "i_384_clip_backbone_frozen_masked_diffusion16_shift0333_lrplateau_p2",
+          "caption": "a cat laying on top of a bench.",
+          "checkpoint": "vision_language/101_image_captioning/exp10104_arch_comparison/runs/i_384_clip_backbone_frozen_masked_diffusion16_shift0333_lrplateau_p2/best.pt",
+          "checkpoint_sha256": "41586bc72bff51794779ac55427a965d48b98c3b7712989483dd2211ff675b20",
+          "selected_epoch": 27,
+          "generation": {
+            "strategy": "greedy confidence-based unmasking",
+            "sampling_steps": 16,
+            "mask_schedule_shift": 0.3333333333333333,
+            "device": "cpu",
+            "dtype": "float32",
+            "input_size": 384,
+            "max_length_including_bos_eos": 40
+          },
+          "seconds": 0.7401770450524054
         }
       ]
     },
@@ -244,6 +405,167 @@
             "max_length_including_bos_eos": 77
           },
           "seconds": 0.47696955397259444
+        },
+        {
+          "candidate": "D",
+          "run": "d_384_clip_backbone_frozen_gpt2_scratch_vip_trainable",
+          "caption": "A man riding a bike down a street.",
+          "checkpoint": "vision_language/101_image_captioning/exp10104_arch_comparison/runs/d_384_clip_backbone_frozen_gpt2_scratch_vip_trainable/best.pt",
+          "checkpoint_sha256": "95374e3da599562d8066222e63d44f884ba315ee70a12e42c319c49b8024c513",
+          "selected_epoch": 8,
+          "generation": {
+            "strategy": "greedy",
+            "device": "cpu",
+            "dtype": "float32",
+            "input_size": 384,
+            "max_length_including_bos_eos": 77
+          },
+          "seconds": 0.4704072050008108
+        },
+        {
+          "candidate": "E",
+          "run": "e_384_clip_backbone_frozen_opt125m_scratch_query32_trainable",
+          "caption": "A man riding a motorcycle down a road next to trees.",
+          "checkpoint": "vision_language/101_image_captioning/exp10104_arch_comparison/runs/e_384_clip_backbone_frozen_opt125m_scratch_query32_trainable/best.pt",
+          "checkpoint_sha256": "28016b1067eb9f58f6f0940f4cbe01aa46143592e9cf45229c7daa2abd1b39e3",
+          "selected_epoch": 10,
+          "generation": {
+            "strategy": "greedy",
+            "device": "cpu",
+            "dtype": "float32",
+            "input_size": 384,
+            "max_length_including_bos_eos": 77
+          },
+          "seconds": 0.9938239119946957
+        },
+        {
+          "candidate": "F",
+          "run": "f_384_clip_backbone_frozen_coca_caption_contrastive",
+          "caption": "a man riding a bike down a street.",
+          "checkpoint": "vision_language/101_image_captioning/exp10104_arch_comparison/runs/f_384_clip_backbone_frozen_coca_caption_contrastive/best.pt",
+          "checkpoint_sha256": "e3f7cb63c95030e6b406cbb2290b3e4a53ab6c03fcbe6194ef9254efdb30a9ab",
+          "selected_epoch": 15,
+          "generation": {
+            "strategy": "greedy",
+            "device": "cpu",
+            "dtype": "float32",
+            "input_size": 384,
+            "max_length_including_bos_eos": 40
+          },
+          "seconds": 0.5413866480084835
+        },
+        {
+          "candidate": "F",
+          "run": "f_384_clip_backbone_frozen_coca_caption_only",
+          "caption": "a man riding a bike down a road next to trees.",
+          "checkpoint": "vision_language/101_image_captioning/exp10104_arch_comparison/runs/f_384_clip_backbone_frozen_coca_caption_only/best.pt",
+          "checkpoint_sha256": "72b2823fa76e0959edd1febb53e851cbb27a1edc125fe7211770c1a27d8b0408",
+          "selected_epoch": 12,
+          "generation": {
+            "strategy": "greedy",
+            "device": "cpu",
+            "dtype": "float32",
+            "input_size": 384,
+            "max_length_including_bos_eos": 40
+          },
+          "seconds": 0.4420853499905206
+        },
+        {
+          "candidate": "G",
+          "run": "g_384_clip_backbone_frozen_rfi_keep070_trainable",
+          "caption": "a man riding a bike down a street.",
+          "checkpoint": "vision_language/101_image_captioning/exp10104_arch_comparison/runs/g_384_clip_backbone_frozen_rfi_keep070_trainable/best.pt",
+          "checkpoint_sha256": "2b05590e7838409070580b4d066b06d923dc03d69ac119d2ed08cf7434cdd836",
+          "selected_epoch": 14,
+          "generation": {
+            "strategy": "greedy",
+            "device": "cpu",
+            "dtype": "float32",
+            "input_size": 384,
+            "max_length_including_bos_eos": 40
+          },
+          "seconds": 0.31046178500400856
+        },
+        {
+          "candidate": "H",
+          "run": "h_384_clip_backbone_frozen_continuous_diffusion_ddim100",
+          "caption": "someone man riding through motor motor road night light blue",
+          "checkpoint": "vision_language/101_image_captioning/exp10104_arch_comparison/runs/h_384_clip_backbone_frozen_continuous_diffusion_ddim100/best.pt",
+          "checkpoint_sha256": "5272825a91ca43a69465dc38d2fdd23391fdb28dcb866a2e8ad5afca84c552a9",
+          "selected_epoch": 2.0,
+          "generation": {
+            "strategy": "DDIM; final token argmax",
+            "sampler": "ddim",
+            "sampling_steps": 100,
+            "sampling_seed": 42,
+            "sampling_identity": 0,
+            "intermediate_projection": "none",
+            "device": "cpu",
+            "dtype": "float32",
+            "input_size": 384,
+            "max_length_including_bos_eos": 40
+          },
+          "seconds": 0.9983590319752693
+        },
+        {
+          "candidate": "H",
+          "run": "h_384_clip_backbone_frozen_diffusion_head_ddim100",
+          "caption": "a man riding down on sidewalk on street down a",
+          "checkpoint": "vision_language/101_image_captioning/exp10104_arch_comparison/runs/h_384_clip_backbone_frozen_diffusion_head_ddim100/best.pt",
+          "checkpoint_sha256": "8adca9bfd4058c010b7a0f3bbc463ff567456697cc276f588c4fb17bd39cc2c0",
+          "selected_epoch": 19.0,
+          "generation": {
+            "strategy": "DDIM; final token argmax",
+            "sampler": "ddim",
+            "sampling_steps": 100,
+            "sampling_seed": 42,
+            "sampling_identity": 0,
+            "intermediate_projection": "head",
+            "device": "cpu",
+            "dtype": "float32",
+            "input_size": 384,
+            "max_length_including_bos_eos": 40
+          },
+          "seconds": 1.0021957809804007
+        },
+        {
+          "candidate": "H",
+          "run": "h_384_clip_backbone_frozen_diffusion_head_ddim100_lrplateau_p2",
+          "caption": "a man riding down a bike on a road.",
+          "checkpoint": "vision_language/101_image_captioning/exp10104_arch_comparison/runs/h_384_clip_backbone_frozen_diffusion_head_ddim100_lrplateau_p2/best.pt",
+          "checkpoint_sha256": "1b5a35469a187730b276932a39e49993f47aaf8abc02d07330016a81540b7083",
+          "selected_epoch": 25.0,
+          "generation": {
+            "strategy": "DDIM; final token argmax",
+            "sampler": "ddim",
+            "sampling_steps": 100,
+            "sampling_seed": 42,
+            "sampling_identity": 0,
+            "intermediate_projection": "head",
+            "device": "cpu",
+            "dtype": "float32",
+            "input_size": 384,
+            "max_length_including_bos_eos": 40
+          },
+          "seconds": 1.0401846089516766
+        },
+        {
+          "candidate": "I",
+          "run": "i_384_clip_backbone_frozen_masked_diffusion16_shift0333_lrplateau_p2",
+          "caption": "a man riding a bike going down the road.",
+          "checkpoint": "vision_language/101_image_captioning/exp10104_arch_comparison/runs/i_384_clip_backbone_frozen_masked_diffusion16_shift0333_lrplateau_p2/best.pt",
+          "checkpoint_sha256": "41586bc72bff51794779ac55427a965d48b98c3b7712989483dd2211ff675b20",
+          "selected_epoch": 27,
+          "generation": {
+            "strategy": "greedy confidence-based unmasking",
+            "sampling_steps": 16,
+            "mask_schedule_shift": 0.3333333333333333,
+            "device": "cpu",
+            "dtype": "float32",
+            "input_size": 384,
+            "max_length_including_bos_eos": 40
+          },
+          "seconds": 0.6582831360283308
         }
       ]
     },
@@ -368,6 +690,167 @@
             "max_length_including_bos_eos": 77
           },
           "seconds": 0.4962584260501899
+        },
+        {
+          "candidate": "D",
+          "run": "d_384_clip_backbone_frozen_gpt2_scratch_vip_trainable",
+          "caption": "A small, old looking down at a small, old, old, old, old, old, old, brownish and whiteish brownish brownish brownish brownish brownish brownish brownish brownish brownish brownish brownish brownish, whiteish brownishapeish brownish, white, white and whiteish brown.",
+          "checkpoint": "vision_language/101_image_captioning/exp10104_arch_comparison/runs/d_384_clip_backbone_frozen_gpt2_scratch_vip_trainable/best.pt",
+          "checkpoint_sha256": "95374e3da599562d8066222e63d44f884ba315ee70a12e42c319c49b8024c513",
+          "selected_epoch": 8,
+          "generation": {
+            "strategy": "greedy",
+            "device": "cpu",
+            "dtype": "float32",
+            "input_size": 384,
+            "max_length_including_bos_eos": 77
+          },
+          "seconds": 2.217973892998998
+        },
+        {
+          "candidate": "E",
+          "run": "e_384_clip_backbone_frozen_opt125m_scratch_query32_trainable",
+          "caption": "A large piece of bread sitting on top of a dirt field.",
+          "checkpoint": "vision_language/101_image_captioning/exp10104_arch_comparison/runs/e_384_clip_backbone_frozen_opt125m_scratch_query32_trainable/best.pt",
+          "checkpoint_sha256": "28016b1067eb9f58f6f0940f4cbe01aa46143592e9cf45229c7daa2abd1b39e3",
+          "selected_epoch": 10,
+          "generation": {
+            "strategy": "greedy",
+            "device": "cpu",
+            "dtype": "float32",
+            "input_size": 384,
+            "max_length_including_bos_eos": 77
+          },
+          "seconds": 0.9023480420000851
+        },
+        {
+          "candidate": "F",
+          "run": "f_384_clip_backbone_frozen_coca_caption_contrastive",
+          "caption": "a man in a hat is kneeling down in the field.",
+          "checkpoint": "vision_language/101_image_captioning/exp10104_arch_comparison/runs/f_384_clip_backbone_frozen_coca_caption_contrastive/best.pt",
+          "checkpoint_sha256": "e3f7cb63c95030e6b406cbb2290b3e4a53ab6c03fcbe6194ef9254efdb30a9ab",
+          "selected_epoch": 15,
+          "generation": {
+            "strategy": "greedy",
+            "device": "cpu",
+            "dtype": "float32",
+            "input_size": 384,
+            "max_length_including_bos_eos": 40
+          },
+          "seconds": 0.5939413199957926
+        },
+        {
+          "candidate": "F",
+          "run": "f_384_clip_backbone_frozen_coca_caption_only",
+          "caption": "a man is standing in the grass with a large tree.",
+          "checkpoint": "vision_language/101_image_captioning/exp10104_arch_comparison/runs/f_384_clip_backbone_frozen_coca_caption_only/best.pt",
+          "checkpoint_sha256": "72b2823fa76e0959edd1febb53e851cbb27a1edc125fe7211770c1a27d8b0408",
+          "selected_epoch": 12,
+          "generation": {
+            "strategy": "greedy",
+            "device": "cpu",
+            "dtype": "float32",
+            "input_size": 384,
+            "max_length_including_bos_eos": 40
+          },
+          "seconds": 0.4365665009827353
+        },
+        {
+          "candidate": "G",
+          "run": "g_384_clip_backbone_frozen_rfi_keep070_trainable",
+          "caption": "a close up of a person holding a plant",
+          "checkpoint": "vision_language/101_image_captioning/exp10104_arch_comparison/runs/g_384_clip_backbone_frozen_rfi_keep070_trainable/best.pt",
+          "checkpoint_sha256": "2b05590e7838409070580b4d066b06d923dc03d69ac119d2ed08cf7434cdd836",
+          "selected_epoch": 14,
+          "generation": {
+            "strategy": "greedy",
+            "device": "cpu",
+            "dtype": "float32",
+            "input_size": 384,
+            "max_length_including_bos_eos": 40
+          },
+          "seconds": 0.3165408960194327
+        },
+        {
+          "candidate": "H",
+          "run": "h_384_clip_backbone_frozen_continuous_diffusion_ddim100",
+          "caption": "there are playing branches rocks field field colored one",
+          "checkpoint": "vision_language/101_image_captioning/exp10104_arch_comparison/runs/h_384_clip_backbone_frozen_continuous_diffusion_ddim100/best.pt",
+          "checkpoint_sha256": "5272825a91ca43a69465dc38d2fdd23391fdb28dcb866a2e8ad5afca84c552a9",
+          "selected_epoch": 2.0,
+          "generation": {
+            "strategy": "DDIM; final token argmax",
+            "sampler": "ddim",
+            "sampling_steps": 100,
+            "sampling_seed": 42,
+            "sampling_identity": 0,
+            "intermediate_projection": "none",
+            "device": "cpu",
+            "dtype": "float32",
+            "input_size": 384,
+            "max_length_including_bos_eos": 40
+          },
+          "seconds": 0.9972435060190037
+        },
+        {
+          "candidate": "H",
+          "run": "h_384_clip_backbone_frozen_diffusion_head_ddim100",
+          "caption": "a dog growing with a pile of a field.",
+          "checkpoint": "vision_language/101_image_captioning/exp10104_arch_comparison/runs/h_384_clip_backbone_frozen_diffusion_head_ddim100/best.pt",
+          "checkpoint_sha256": "8adca9bfd4058c010b7a0f3bbc463ff567456697cc276f588c4fb17bd39cc2c0",
+          "selected_epoch": 19.0,
+          "generation": {
+            "strategy": "DDIM; final token argmax",
+            "sampler": "ddim",
+            "sampling_steps": 100,
+            "sampling_seed": 42,
+            "sampling_identity": 0,
+            "intermediate_projection": "head",
+            "device": "cpu",
+            "dtype": "float32",
+            "input_size": 384,
+            "max_length_including_bos_eos": 40
+          },
+          "seconds": 1.1716290280455723
+        },
+        {
+          "candidate": "H",
+          "run": "h_384_clip_backbone_frozen_diffusion_head_ddim100_lrplateau_p2",
+          "caption": "a horse up in a field of a.",
+          "checkpoint": "vision_language/101_image_captioning/exp10104_arch_comparison/runs/h_384_clip_backbone_frozen_diffusion_head_ddim100_lrplateau_p2/best.pt",
+          "checkpoint_sha256": "1b5a35469a187730b276932a39e49993f47aaf8abc02d07330016a81540b7083",
+          "selected_epoch": 25.0,
+          "generation": {
+            "strategy": "DDIM; final token argmax",
+            "sampler": "ddim",
+            "sampling_steps": 100,
+            "sampling_seed": 42,
+            "sampling_identity": 0,
+            "intermediate_projection": "head",
+            "device": "cpu",
+            "dtype": "float32",
+            "input_size": 384,
+            "max_length_including_bos_eos": 40
+          },
+          "seconds": 1.1133297490305267
+        },
+        {
+          "candidate": "I",
+          "run": "i_384_clip_backbone_frozen_masked_diffusion16_shift0333_lrplateau_p2",
+          "caption": "a small cow standing in a grassy field.",
+          "checkpoint": "vision_language/101_image_captioning/exp10104_arch_comparison/runs/i_384_clip_backbone_frozen_masked_diffusion16_shift0333_lrplateau_p2/best.pt",
+          "checkpoint_sha256": "41586bc72bff51794779ac55427a965d48b98c3b7712989483dd2211ff675b20",
+          "selected_epoch": 27,
+          "generation": {
+            "strategy": "greedy confidence-based unmasking",
+            "sampling_steps": 16,
+            "mask_schedule_shift": 0.3333333333333333,
+            "device": "cpu",
+            "dtype": "float32",
+            "input_size": 384,
+            "max_length_including_bos_eos": 40
+          },
+          "seconds": 0.8710274949553423
         }
       ]
     }

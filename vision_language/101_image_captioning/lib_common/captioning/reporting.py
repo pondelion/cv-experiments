@@ -108,7 +108,7 @@ def render_results(experiment: Path, definition: dict) -> None:
 
 
 def plot_validation(records: list[dict], experiment: Path) -> None:
-    """Plot validation accuracy against epoch, never training-loss diagnostics.
+    """Plot validation accuracy through max(latest best epoch + 15, 30).
 
     Args:
         records: Completed model test records with embedded validation histories.
@@ -119,6 +119,9 @@ def plot_validation(records: list[dict], experiment: Path) -> None:
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
+    best_epochs = [max(record["validation_history"], key=lambda point: point["scores"]["CIDEr_D"])["epoch"]
+                   for record in records if record["validation_history"]]
+    max_epoch = max(30, max(best_epochs, default=0) + 15)
     destination = experiment / "results/curves"
     destination.mkdir(parents=True, exist_ok=True)
     for metric, filename in (("CIDEr_D", "validation_cider_d.png"),
@@ -135,7 +138,7 @@ def plot_validation(records: list[dict], experiment: Path) -> None:
                                 if point["epoch"] == record["selected_epoch"])
                 axis.scatter(selected["epoch"], selected["scores"][metric] * 100,
                              marker="*", s=110, color="black", zorder=4)
-        axis.set(xlabel="Epoch", ylabel=f"{metric} x100", xlim=(0, 50))
+        axis.set(xlabel="Epoch", ylabel=f"{metric} x100", xlim=(0, max_epoch))
         axis.grid(alpha=0.25)
         axis.legend(loc="upper left", bbox_to_anchor=(1.02, 1), fontsize=8)
         figure.tight_layout()

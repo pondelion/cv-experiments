@@ -28,6 +28,10 @@ from .checkpoint import read_checkpoint, restore_training_state, save_checkpoint
 from .inference import evaluate_split
 
 
+DEFAULT_LR_SCHEDULER = {"name": "ReduceLROnPlateau", "mode": "max", "factor": 0.5,
+                        "patience_epochs": 5, "threshold_raw": 0.005, "min_lr": 1e-6}
+
+
 def early_stopping_status(history: list[dict], patience: int = 20,
                           min_delta: float = 0.005) -> dict:
     """Report validation selection and the remaining early-stopping patience.
@@ -59,6 +63,29 @@ def early_stopping_status(history: list[dict], patience: int = 20,
             "remaining_epochs": max(0, patience - elapsed),
             "stop_epoch_if_no_improvement": last_improvement + patience if history else None,
             "should_stop": bool(history) and elapsed >= patience}
+
+
+def build_lr_scheduler(optimizer, configuration: dict):
+    """Build the validation scheduler from the recorded training protocol.
+
+    Args:
+        optimizer: Optimizer with optional per-group minimum learning rates.
+        configuration: Plateau mode, factor, patience, absolute threshold and minimum LR.
+
+    Returns:
+        Configured validation-based learning rate scheduler.
+
+    Raises:
+        ValueError: The requested scheduler is not supported.
+    """
+    if configuration["name"] != "ReduceLROnPlateau":
+        raise ValueError("Unsupported learning rate scheduler")
+    return torch.optim.lr_scheduler.ReduceLROnPlateau(
+        optimizer, mode=configuration["mode"], factor=configuration["factor"],
+        patience=configuration["patience_epochs"], threshold=configuration["threshold_raw"],
+        threshold_mode="abs",
+        min_lr=[group.get("min_lr", configuration["min_lr"]) for group in optimizer.param_groups],
+    )
 
 
 def evaluate_training_split(model, dataset, vocabulary, args, split: str = "val") -> dict:
@@ -197,14 +224,25 @@ def train(args: argparse.Namespace) -> dict:
     initial_captions, pair_source = (load_refinement_pairs(pair_path, definition)
                                      if pair_path is not None else (None, None))
     resume_state = read_checkpoint(args.resume) if args.resume else None
+    # Builders can preserve saved options when their defaults change between runs.
+    args.resume_model_config = resume_state["metadata"].get("model_config") if resume_state else None
     initialization_source = (resume_state["metadata"].get("initialization_checkpoint")
                              if resume_state else None)
     args.epochs = args.epochs or definition["training_protocol"]["max_epochs"]
     args.batch_size = args.batch_size or definition["training_protocol"]["effective_batch_size"]
     protocol = {**definition["training_protocol"],
-                "early_stopping": dict(definition["training_protocol"]["early_stopping"])}
+                "early_stopping": dict(definition["training_protocol"]["early_stopping"]),
+                "lr_scheduler": {**DEFAULT_LR_SCHEDULER,
+                                 **definition["training_protocol"].get("lr_scheduler", {})}}
     if getattr(args, "early_stopping_patience", None) is not None:
         protocol["early_stopping"]["patience_epochs"] = args.early_stopping_patience
+    saved_scheduler = (resume_state["metadata"].get("training", {}).get("lr_scheduler")
+                       if resume_state else None)
+    if saved_scheduler is not None:
+        protocol["lr_scheduler"] = dict(saved_scheduler)
+    scheduler_patience = getattr(args, "lr_scheduler_patience", None)
+    if scheduler_patience is not None:
+        protocol["lr_scheduler"]["patience_epochs"] = scheduler_patience
     if args.epochs != protocol["max_epochs"] or protocol["effective_batch_size"] % args.batch_size:
         raise ValueError(
             'Use the fixed epoch budget and a micro-batch dividing its effective batch size',
@@ -287,9 +325,7 @@ def train(args: argparse.Namespace) -> dict:
     if loss_parameters:
         groups[0]["params"] = list(groups[0]["params"]) + loss_parameters
     optimizer = torch.optim.AdamW(groups, weight_decay=0.01, fused=device.type == "cuda")
-    scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(optimizer, mode="max",
-                factor=0.5, patience=5, threshold=0.005, threshold_mode="abs",
-                min_lr=[group.get("min_lr", 1e-6) for group in optimizer.param_groups])
+    scheduler = build_lr_scheduler(optimizer, protocol["lr_scheduler"])
     loader = DataLoader(
         train_set,
         batch_size=effective_batch,
@@ -314,6 +350,9 @@ def train(args: argparse.Namespace) -> dict:
                              "early_stopping": protocol["early_stopping"],
                              "warmup_steps": args.warmup_steps, "caption_pairs": len(train_set),
                              "shuffle": "DataLoader generator seeded with seed + epoch"}}
+    # Preserve metadata of legacy runs; explicitly configured schedules are resumable.
+    if scheduler_patience is not None or saved_scheduler is not None:
+        metadata["training"]["lr_scheduler"] = dict(protocol["lr_scheduler"])
     if initialization_source is not None:
         metadata["initialization_checkpoint"] = initialization_source
     if pair_source is not None:
@@ -361,6 +400,7 @@ def train(args: argparse.Namespace) -> dict:
                       "train_images": len(train_images), "train_pairs": len(train_set),
                       "val_images": len(val_images), "max_epochs": args.epochs,
                       "early_stopping": protocol["early_stopping"], "condition": metadata["condition"],
+                      "lr_scheduler": protocol["lr_scheduler"],
                       "parameters": metadata["parameters"], "resources": resources,
                       "resumed_from_step": first_step, "val_every_epochs": 1,
                       "test_every_epochs": args.test_every_epochs, "periodic_metrics": args.eval_metrics})
@@ -378,7 +418,9 @@ def train(args: argparse.Namespace) -> dict:
         last_evaluation = evaluate_training_split(model, val_set, vocabulary, args)
         evaluation_seconds = time.monotonic() - evaluation_started
         score = last_evaluation["scores"]["CIDEr_D"]
+        previous_lrs = [group["lr"] for group in optimizer.param_groups]
         scheduler.step(score)
+        current_lrs = [group["lr"] for group in optimizer.param_groups]
         validation_history.append({"step": completed, "epoch": epoch + 1,
                                    "scores": last_evaluation["scores"], "split_set": split_identity,
                                    "learning_rate": optimizer.param_groups[0]["lr"],
@@ -416,6 +458,8 @@ def train(args: argparse.Namespace) -> dict:
                    "val":last_evaluation["scores"], "best_val_cider_d":best_score,
                    "checkpoint":"last.pt", "converged":converged,
                    "early_stopping": stopping,
+                   "learning_rates": current_lrs,
+                   "lr_reduced": any(after < before for before, after in zip(previous_lrs, current_lrs)),
                    "evaluation_seconds":evaluation_seconds})
         if args.test_every_epochs and (epoch + 1) % args.test_every_epochs == 0:
             evaluation_started = time.monotonic()

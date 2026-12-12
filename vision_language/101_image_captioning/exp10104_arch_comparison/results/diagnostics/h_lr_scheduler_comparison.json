@@ -1,0 +1,84 @@
+{
+  "purpose": "H accuracy comparison: reduce LR before early stopping",
+  "baseline_run": "h_384_clip_backbone_frozen_diffusion_head_ddim100",
+  "comparison_run": "h_384_clip_backbone_frozen_diffusion_head_ddim100_lrplateau_p2",
+  "changed_setting": {
+    "lr_scheduler_patience": {
+      "baseline": 5,
+      "comparison": 2
+    }
+  },
+  "fixed_training": {
+    "seed": 42,
+    "batch_size": 32,
+    "effective_batch_size": 32,
+    "lr": 0.0003,
+    "weight_decay": 0.01,
+    "grad_clip": 1.0,
+    "max_epochs": 100,
+    "early_stopping": {
+      "metric": "CIDEr_D",
+      "min_delta_raw": 0.005,
+      "patience_epochs": 5
+    },
+    "warmup_steps": 1000,
+    "caption_pairs": 100054,
+    "shuffle": "DataLoader generator seeded with seed + epoch"
+  },
+  "model_config": {
+    "decoder": {
+      "vocabulary_size": 4769,
+      "visual_dim": 768,
+      "dim": 256,
+      "layers": 4,
+      "heads": 4,
+      "ff_mult": 4,
+      "max_length": 40,
+      "dropout": 0.1
+    },
+    "backbone_name": "vit_base_patch16_clip_224.openai",
+    "image_size": 384,
+    "train_backbone": false,
+    "pretrained": true,
+    "backbone_kwargs": {},
+    "diffusion_steps": 2000,
+    "sampling_steps": 100,
+    "sampler": "ddim",
+    "sampling_seed": 42,
+    "embedding_std": 0.02,
+    "sampling_projection": "head",
+    "noise_schedule": "cosine"
+  },
+  "split_set": {
+    "name": "coco_caption_karpathy_20k_v1",
+    "manifest_sha256": "c322f18742ebea035bddc52b5c6412a17b915417e9955db8b89085fed705c56c",
+    "image_ids_sha256": {
+      "train": "367330450b85586088b7068be541e83309d6082466f2c6e8a206a6bee13db6d6",
+      "val": "31e0d1abaf69d5c91281d3cea8d6ad9d8ad180186e946a97ff43be5c2ba60197",
+      "test": "eece8acf56ea42d1967a01a2a000092b69d99255c7183a874a2c50c0eaf06c6f"
+    }
+  },
+  "selection_metric": "val CIDEr-D; test never selects settings or checkpoints",
+  "fresh_initialization": true,
+  "log": "vision_language/101_image_captioning/exp10104_arch_comparison/runs/h_384_clip_backbone_frozen_diffusion_head_ddim100_lrplateau_p2/training.log",
+  "tests_passed": 146,
+  "first_epoch_reproduction": {
+    "baseline_val": {
+      "BLEU_1": 0.5817763977757068,
+      "BLEU_2": 0.3374632920094043,
+      "BLEU_3": 0.16110290010638198,
+      "BLEU_4": 0.07635617357796327,
+      "ROUGE_L": 0.4036889204447507,
+      "CIDEr_D": 0.35650980407476557
+    },
+    "comparison_val": {
+      "BLEU_1": 0.5817763977757068,
+      "BLEU_2": 0.3374632920094043,
+      "BLEU_3": 0.16110290010638198,
+      "BLEU_4": 0.07635617357796327,
+      "ROUGE_L": 0.4036889204447507,
+      "CIDEr_D": 0.35650980407476557
+    },
+    "max_absolute_score_difference": 0.0
+  }
+}

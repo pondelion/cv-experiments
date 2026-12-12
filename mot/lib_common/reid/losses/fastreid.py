@@ -80,3 +80,40 @@ def hard_triplet(feat: torch.Tensor, labels: torch.Tensor, margin: float) -> tor
     if loss == float("inf"):  # 公式と同じく、溢れたときはマージン 0.3 の順位の損失に替える
         loss = F.margin_ranking_loss(d_neg, d_pos, y, margin=0.3)
     return loss
+
+
+def _softmax_weights(dist: torch.Tensor, mask: torch.Tensor) -> torch.Tensor:
+    """公式の softmax_weights(mask の中だけの softmax の重み)。"""
+    max_v = torch.max(dist * mask, dim=1, keepdim=True)[0]
+    diff = dist - max_v
+    z = torch.sum(torch.exp(diff) * mask, dim=1, keepdim=True) + 1e-6
+    return torch.exp(diff) * mask / z
+
+
+def weighted_triplet(feat: torch.Tensor, labels: torch.Tensor, margin: float) -> torch.Tensor:
+    """重み付きの triplet の損失(公式の triplet_loss、NORM_FEAT=False・HARD_MINING=False = weighted_example_mining の場合。AGW)。
+
+    正例の距離は遠いものほど、負例の距離は近いものほど大きい重み(softmax)で平均する。
+
+    Args:
+        feat: 埋め込み (B, D)(正規化しない)。
+        labels: 正解のクラスの番号 (B,)。
+        margin: マージン(0 なら soft margin)。
+
+    Returns:
+        損失(スカラー)。
+    """
+    sq = feat.pow(2).sum(1, keepdim=True)  # (B, 1)
+    dist = (sq + sq.t() - 2 * feat @ feat.t()).clamp(min=1e-12).sqrt()  # (B, B)
+    is_pos = (labels[:, None] == labels[None, :]).to(dist.dtype)
+    is_neg = 1 - is_pos
+    d_ap, d_an = dist * is_pos, dist * is_neg
+    d_pos = (d_ap * _softmax_weights(d_ap, is_pos)).sum(1)  # (B,)
+    d_neg = (d_an * _softmax_weights(-d_an, is_neg)).sum(1)  # (B,)
+    y = torch.ones_like(d_neg)
+    if margin > 0:
+        return F.margin_ranking_loss(d_neg, d_pos, y, margin=margin)
+    loss = F.soft_margin_loss(d_neg - d_pos, y)
+    if loss == float("inf"):
+        loss = F.margin_ranking_loss(d_neg, d_pos, y, margin=0.3)
+    return loss

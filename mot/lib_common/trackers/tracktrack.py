@@ -43,6 +43,10 @@ class TrackTrackConfig:
         max_aspect: 書く枠の幅 ÷ 高さの上限(MOT17 だけ。None なら制限なし)。
         dance: DanceTrack の動き(追跡中でない物体の幅・高さの速さを 0 にする)。
         min_score: 使う検出の確信度の下限(公式の検出器の conf 0.1。見た目の特徴もこれを超える検出だけにある)。
+        set_relative: VLA-ReID(README の L11)の見た目の項の置き換え。(物体の特徴 (T, D), 検出の特徴 (N, D)) → 類似度 (T, N)
+            の関数(FCAE + CAS の後の内積)。None なら公式の TrackTrack の cos の距離。与えたときは VLA-ReID の公式
+            (srie_mode replace・srie_norm minmax)と同じく、その照合の全部の組の最小・最大で 0〜1 にした距離 1 − (S − 最小) /
+            (最大 − 最小 + 1e-6) を cos の距離の代わりに使う。
     """
     det_thr: float = 0.6
     init_thr: float = 0.7
@@ -56,6 +60,7 @@ class TrackTrackConfig:
     max_aspect: float | None = 1.6
     dance: bool = False
     min_score: float = 0.1
+    set_relative: object = None
 
 
 NEW, TRACKED, LOST, REMOVED = 0, 1, 2, 3
@@ -232,6 +237,23 @@ def cos_distance(tracks: list, dets: list) -> np.ndarray:
     return np.clip(1 - t @ d.T, 0.0, 1.0)
 
 
+def set_relative_distance(tracks: list, dets: list, score) -> np.ndarray:
+    """VLA-ReID の見た目の距離(公式の SrieScorer.score_dist、norm = minmax)。
+
+    Args:
+        tracks: 物体の並び。
+        dets: 検出の並び。
+        score: TrackTrackConfig.set_relative の関数。
+
+    Returns:
+        (T, N) の距離(空なら 0.5。公式と同じ)。
+    """
+    if len(tracks) == 0 or len(dets) == 0:
+        return np.ones((len(tracks), len(dets))) * 0.5
+    s = score(np.concatenate([x.feat for x in tracks]), np.concatenate([x.feat for x in dets]))
+    return 1.0 - (s - s.min()) / (s.max() - s.min() + 1e-6)
+
+
 def conf_distance(tracks: list, dets: list) -> np.ndarray:
     if len(tracks) == 0 or len(dets) == 0:
         return np.ones((len(tracks), len(dets)))
@@ -285,7 +307,8 @@ def iterative_assignment(tracks, high, low, deleted, c: TrackTrackConfig, frame:
     """
     dets = high + low + deleted
     iou_sim, iou_dist = iou_distance(tracks, dets)
-    cost = 0.50 * iou_dist + 0.50 * cos_distance(tracks, dets)
+    app = cos_distance(tracks, dets) if c.set_relative is None else set_relative_distance(tracks, dets, c.set_relative)
+    cost = 0.50 * iou_dist + 0.50 * app
     cost += 0.10 * conf_distance(tracks, dets) + 0.05 * angle_distance(tracks, dets, frame)
     cost[:, len(high):len(high + low)] += c.penalty_p
     cost[:, len(high + low):] += c.penalty_q

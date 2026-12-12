@@ -1,0 +1,32 @@
+{
+  "adopted_fix": "project every reverse-step x0 estimate using the learned token head and re-embed its argmax token",
+  "unchanged": [
+    "embedding initialization std 0.02",
+    "cosine schedule",
+    "legacy continuous diffusion loss",
+    "width 256, 4 layers, 4 heads",
+    "fixed train20k/val1000/test5000 split",
+    "image backbone frozen, no pretrained language weights"
+  ],
+  "fresh_training": true,
+  "old_run_preserved": "vision_language/101_image_captioning/exp10104_arch_comparison/runs/h_384_clip_backbone_frozen_continuous_diffusion_ddim100",
+  "new_run": "h_384_clip_backbone_frozen_diffusion_head_ddim100",
+  "tests_passed": 144,
+  "diagnostic_logs": "vision_language/101_image_captioning/exp10104_arch_comparison/runs/h_repair_diagnostics",
+  "diagnostic_results": [
+    "h_repair_full_val.json",
+    "h_projection_schedule.json",
+    "h_failure_analysis.json",
+    "h_capacity_ablation.json",
+    "h_repair_followup.json",
+    "h_repair_ablation.json",
+    "h_repair_full_val_predictions.json"
+  ],
+  "source_sha256": {
+    "vision_language/101_image_captioning/lib_common/captioning/cli.py": "c87a0e28338ba2a1e8492d25e785b6f19a8c7fe8994d48fae38c1a12d474469d",
+    "vision_language/101_image_captioning/lib_common/captioning/engine/trainer.py": "57ca421e99e5157ccc7b858fd1550d9ff12c37971786aeaeaf7b0bf44c4a4f36",
+    "vision_language/101_image_captioning/lib_common/captioning/models/diffusion_captioner.py": "5c7c16e74957107adfa115141bd8e854aef06425089f370110e89938ed54e887",
+    "vision_language/101_image_captioning/lib_common/captioning/models/blocks/decoder/continuous_diffusion.py": "47c4b280f74138d7e100afe7262f925bc04d6e3d0536d5aa8802ce1cbc1d21bb",
+    "vision_language/101_image_captioning/lib_common/captioning/models/blocks/diffusion/gaussian.py": "53b466283728e50b9ac5a1362d7840cbc6e939744152674292851d6d14e437ec"
+  }
+}

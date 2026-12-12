@@ -1,4 +1,4 @@
-"""Fixed cosine Gaussian diffusion schedule with x0-based DDPM and DDIM updates."""
+"""Gaussian diffusion schedules with x0-based DDPM and DDIM updates."""
 
 import math
 
@@ -9,21 +9,25 @@ from torch import nn
 class GaussianDiffusion(nn.Module):
     """Own diffusion coefficients independently of caption denoiser architecture."""
 
-    def __init__(self, steps: int = 2000):
-        """Build a cosine variance schedule in float64, then store float32 coefficients.
+    def __init__(self, steps: int = 2000, schedule: str = "cosine"):
+        """Build variance coefficients in float64 and store them in float32.
 
         Args:
             steps: Number of forward diffusion steps.
+            schedule: Cosine, or DiffCap's square-root cumulative signal schedule.
 
         Raises:
             ValueError: The diffusion chain has fewer than two steps.
         """
         super().__init__()
-        if steps < 2:
-            raise ValueError("Gaussian diffusion requires at least two steps")
+        if steps < 2 or schedule not in ("cosine", "sqrt"):
+            raise ValueError("Gaussian diffusion requires at least two steps and a valid schedule")
         self.steps = steps
         grid = torch.linspace(0, 1, steps + 1, dtype=torch.float64)
-        cumulative = torch.cos((grid + .008) / 1.008 * math.pi / 2).square()
+        if schedule == "sqrt":
+            cumulative = 1 - (grid + .0001).sqrt()
+        else:
+            cumulative = torch.cos((grid + .008) / 1.008 * math.pi / 2).square()
         cumulative = cumulative / cumulative[0]
         betas = (1 - cumulative[1:] / cumulative[:-1]).clamp(1e-8, .999)
         alphas = (1 - betas).cumprod(0)

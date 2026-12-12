@@ -199,7 +199,7 @@ def build_video_model(cfg: VideoTrainConfig, num_classes: int) -> torch.nn.Modul
         seg_cfg = json.loads((Path(cfg.segmenter).parent / "config.json").read_text())
         segmenter = load_ctvis_segmenter(cfg.segmenter) if seg_cfg.get("arch") == "ctvis" else \
             load_segmenter(cfg.segmenter, cfg.train_set)
-        return DVISDAQOnline(segmenter, num_classes, cfg.daq_first_stage_frac)
+        return DVISDAQOnline(segmenter, num_classes, cfg.daq_first_stage_frac, top_k=cfg.top_k)
     if cfg.arch == "gtr_track":  # GTR 系の動画版(画像の GTR 系の学習の重みから始め、追跡のクエリを引き継ぐ形で全体を学習する)
         from segmentation.instance_segmentation.lib_common.models.video.gtr_track import GTRTrack
         if cfg.segmenter is None:  # backbone だけ学習済みの重み、後ろは初期の値から(VidEoMT A と同じ始め方)

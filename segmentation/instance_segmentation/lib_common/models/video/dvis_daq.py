@@ -187,6 +187,42 @@ class InstanceSequence:
         self.fused_pos = (1 - beta) * self.fused_pos + beta * pos
 
 
+def fuse_pos_batch(track: dict | None, pos: torch.Tensor, keep: torch.Tensor, cache: int = 10) -> dict:
+    """学習用: InstanceSequence.update_pos と同じ計算を、追跡している全部の ID でまとめて行う(ID ごとの Python のループをなくし、速くする)。
+
+    追跡している ID の行は、このフレームのクエリの前から R 個(R = 前のフレームで残した数)に並ぶ。残りは新しい物体のクエリ。
+
+    Args:
+        track: 前のフレームまでの {"hist": (R, cache-1, C) 過去の位置の埋め込み(右詰め), "valid": (R, cache-1) その欄が入っているか,
+            "fused": (R, C) 混ぜた位置の埋め込み}(最初のフレームは None)。
+        pos: このフレームの全部のクエリの位置の埋め込み (Q', C)。
+        keep: (Q',) の bool。次のフレームへ残すクエリ。
+        cache: 混ぜるのに使う過去のフレームの数(公式は 10。今のフレームを含むので過去は cache-1 個)。
+
+    Returns:
+        残したクエリの順(追跡していた ID、新しい ID の順。元のループと同じ)に並べた同じ形の dict。
+    """
+    n_hist, c = cache - 1, pos.shape[-1]
+    r = 0 if track is None else track["fused"].shape[0]
+    keep_old, keep_new = keep[:r], keep[r:]
+    # 追跡していた ID: 過去の最大 cache-1 個との cos の平均を重み beta にして混ぜる
+    hist, valid, p = track["hist"][keep_old] if r else pos.new_zeros(0, n_hist, c), \
+        track["valid"][keep_old] if r else keep.new_zeros(0, n_hist), pos[:r][keep_old]
+    sim = torch.einsum("rhc,rc->rh", F.normalize(hist, dim=-1), F.normalize(p, dim=-1))  # (R', cache-1)
+    beta = torch.clamp((sim * valid).sum(-1) / valid.sum(-1).clamp(min=1), min=0)[:, None]  # (R', 1)
+    fused_old = (1 - beta) * (track["fused"][keep_old] if r else p) + beta * p
+    # 新しい ID: 混ぜたもの = 今の位置の埋め込み
+    p_new = pos[r:][keep_new]
+    hist_new = torch.cat([pos.new_zeros(len(p_new), n_hist - 1, c), p_new[:, None]], 1)
+    valid_new = torch.zeros(len(p_new), n_hist, dtype=torch.bool, device=pos.device)
+    valid_new[:, -1] = True
+    # 過去の欄を 1 つ左へずらし、今のフレームを右端に入れる
+    hist_old = torch.cat([hist[:, 1:], p[:, None]], 1)
+    valid_old = torch.cat([valid[:, 1:], valid.new_ones(len(p), 1)], 1)
+    return {"hist": torch.cat([hist_old, hist_new]), "valid": torch.cat([valid_old, valid_new]),
+            "fused": torch.cat([fused_old, p_new])}
+
+
 class DAQTracker(nn.Module):
     """DVIS-DAQ の追跡の部(公式の VideoInstanceCutter)。
 
@@ -313,8 +349,8 @@ class DAQTracker(nn.Module):
                                    for i in range(t_len)])
         assert self.num_new == seg["embeds"].shape[1], "公式と同じく、新しい物体を探すクエリの数 = segmenter のクエリの数"
         outputs, slot_outputs = [], []
-        prev_idx = track_q = track_pos = seq_ids = None
-        hub, drop_next = {}, []
+        prev_idx = track_q = track_pos = track = None
+        drop_next = []
         for i in range(t_len):
             memory = seg["embeds"][i]
             if i == 0:
@@ -360,15 +396,8 @@ class DAQTracker(nn.Module):
             src = torch.nonzero(kept_tgt + 1).squeeze(-1)
             prev_idx = (src, kept_tgt[src])
             pos_now = self.mask_pos(mk[-1], seg["mask_feat"][i])  # (R, C)
-            new_ids = []
-            for k_, kept in enumerate(keep.tolist()):
-                sid = seq_ids[k_] if seq_ids is not None and k_ < len(seq_ids) else object()  # 新しい ID(重ならない印)
-                if kept:
-                    hub.setdefault(sid, InstanceSequence(0)).update_pos(pos_now[k_])
-                    new_ids.append(sid)
-            seq_ids = new_ids
-            track_pos = (torch.stack([hub[s].fused_pos for s in seq_ids]) if seq_ids
-                         else ms.new_zeros(0, ms.shape[-1]))
+            track = fuse_pos_batch(track, pos_now, keep)  # 残した ID ごとの位置の埋め込み(InstanceSequence.update_pos と同じ計算)
+            track_pos = track["fused"]  # (R', C)
             # 次のフレームで消える物体(追跡している物体のうち、次のフレームに写っていないもの)は、次のフレームの正解から外す
             nxt = frame_idx[i + 1 if i < t_len - 1 else -1][1].tolist()
             drop_next = [int(g) for g in prev_idx[1].tolist() if int(g) not in nxt]
@@ -407,13 +436,12 @@ class DAQTracker(nn.Module):
         else:
             valid = lg.softmax(-1)[:, :-1].max(-1).values > self.infer_thr
             prev_ids = state["ids"]
-        ids = []
+        ids, rows, upd = [], [], []  # 残す ID、その行(このフレームのクエリの番号)、位置の埋め込みを更新するか
         for k, v in enumerate(valid.tolist()):
             sid = prev_ids[k] if k < len(prev_ids) else len(state["seqs"])  # 新しい ID は通し番号
             if v:
                 s = state["seqs"].setdefault(sid, InstanceSequence(t))
                 s.invalid = 0
-                s.update_pos(pos_now[k])
             elif k < len(prev_ids):  # 追跡していた ID の点数が閾値以下: kick_out フレーム続くまでは持ち続ける
                 s = state["seqs"][sid]
                 s.invalid += 1
@@ -422,12 +450,23 @@ class DAQTracker(nn.Module):
                     continue
             else:
                 continue
-            s.embeds.append(ms[-1, k]); s.logits.append(lg[k].float()); s.masks.append(mk[k].float().cpu())
-            ids.append(sid)
+            ids.append(sid); rows.append(k); upd.append(v)
+        rows_t = torch.tensor(rows, dtype=torch.long, device=memory.device)
+        upd_t = torch.tensor(upd, dtype=torch.bool, device=memory.device)
+        mk_cpu = mk[rows_t].float().cpu()  # 残す行のマスクをまとめて CPU へ(1 行ずつ送るより速い)
+        for j, (sid, k) in enumerate(zip(ids, rows)):
+            s = state["seqs"][sid]
+            s.embeds.append(ms[-1, k]); s.logits.append(lg[k].float()); s.masks.append(mk_cpu[j])
+        # 位置の埋め込み: 点数が閾値を超えた ID だけ InstanceSequence.update_pos と同じ計算で更新し、ほかは前のまま
+        n, track = len(valid), state.get("track")
+        new_all = fuse_pos_batch(track, pos_now, torch.ones(n, dtype=torch.bool, device=memory.device))  # 全部の行を更新した場合
+        r = 0 if track is None else track["fused"].shape[0]
+        state["track"] = {key: torch.where(upd_t.view(-1, *[1] * (val.dim() - 1)), val[rows_t],
+                                           torch.cat([track[key], val[r:]])[rows_t] if r else val[rows_t])
+                          for key, val in new_all.items()}
         state["ids"] = ids
-        state["track_q"] = torch.stack([state["seqs"][s].embeds[-1] for s in ids]) if ids else memory.new_zeros(0, memory.shape[1])
-        state["track_pos"] = (torch.stack([state["seqs"][s].fused_pos for s in ids]) if ids
-                              else memory.new_zeros(0, memory.shape[1]))
+        state["track_q"] = ms[-1][rows_t]
+        state["track_pos"] = state["track"]["fused"]
         return state
 
 
@@ -566,11 +605,13 @@ class DVISDAQOnline(nn.Module):
         num_classes: クラスの数。
         first_stage_frac: 学習の最初のこの割合の step は 2 枚・段階 2(公式の VIPSeg は 10,000 / 90,000)。
         noise_frame_num: 推論で、これより短く、動画の最後まで続かない ID を除く(公式の VIPSeg 5)。
+        top_k: 評価で動画ごとに残す (ID, クラス) の組の数(video_predictions の top_k と同じ値)。この組に入りうる ID だけ
+            動画全体のマスクを作る(評価の結果は同じで、ID が多い動画でもメモリが足りるようにする)。None なら全部の ID。
         **tracker_kw: DAQTracker の引数。
     """
 
     def __init__(self, segmenter: Mask2Former, num_classes: int, first_stage_frac: float = 10000 / 90000,
-                 noise_frame_num: int = 5, **tracker_kw):
+                 noise_frame_num: int = 5, top_k: int | None = None, **tracker_kw):
         super().__init__()
         # slot の初期値に segmenter の学習するクエリの特徴(Mask2Former の query_feat)を使うので、Mask2Former 系に限る
         # (GTR 系は two-stage でフレームごとにクエリを選び、学習するクエリの特徴を持たない)
@@ -579,7 +620,7 @@ class DVISDAQOnline(nn.Module):
         for p in self.segmenter.parameters():
             p.requires_grad_(False)
         self.tracker = DAQTracker(num_classes, **tracker_kw)
-        self.first_stage_frac, self.noise_frame_num = first_stage_frac, noise_frame_num
+        self.first_stage_frac, self.noise_frame_num, self.top_k = first_stage_frac, noise_frame_num, top_k
         self.register_buffer("class_weight", torch.cat([torch.ones(num_classes), torch.tensor([EOS_COEF])]))
 
     def train(self, mode: bool = True):
@@ -659,16 +700,22 @@ class DVISDAQOnline(nn.Module):
             seg = self._segment(frames[s: s + chunk])
             for i in range(len(seg["embeds"])):
                 state = self.tracker.infer_step({k: v[i] for k, v in seg.items()}, state, s + i, q_feat)
-        logits, masks = [], []
         h, w = seg["masks"].shape[-2:]
-        for sq in state.get("seqs", {}).values():
-            if len(sq.masks) < self.noise_frame_num and sq.start + len(sq.masks) < t_all:
-                continue  # 短く、動画の最後まで続かない ID は雑音として除く(公式と同じ)
-            full = torch.full((t_all, h, w), -1e4)
-            full[sq.start: sq.start + len(sq.masks)] = torch.stack(sq.masks)
-            logits.append(torch.stack(sq.logits).mean(0))
-            masks.append(full)
-        if not logits:
+        # 短く、動画の最後まで続かない ID は雑音として除く(公式と同じ)
+        seqs = [sq for sq in state.get("seqs", {}).values()
+                if not (len(sq.masks) < self.noise_frame_num and sq.start + len(sq.masks) < t_all)]
+        if not seqs:
             k = self.class_weight.numel()
             return torch.zeros(0, k, device=frames.device), torch.zeros(0, t_all, h, w, device=frames.device)
-        return torch.stack(logits), torch.stack(masks).to(frames.device)
+        logits = torch.stack([torch.stack(sq.logits).mean(0) for sq in seqs])  # (R, K+1)
+        if self.top_k is not None:  # 評価の top_k の (ID, クラス) の組に入る ID だけ残す(元の ID の順のまま)
+            prob = logits.softmax(-1)[:, :-1]
+            pick = prob.flatten().topk(min(self.top_k, prob.numel())).indices // prob.shape[1]
+            keep = sorted(set(pick.tolist()))
+            seqs, logits = [seqs[i] for i in keep], logits[keep]
+        masks = []
+        for sq in seqs:
+            full = torch.full((t_all, h, w), -1e4)
+            full[sq.start: sq.start + len(sq.masks)] = torch.stack(sq.masks)
+            masks.append(full)
+        return logits, torch.stack(masks).to(frames.device)

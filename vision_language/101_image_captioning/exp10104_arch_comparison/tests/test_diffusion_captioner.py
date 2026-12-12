@@ -53,6 +53,20 @@ class GaussianDiffusionTests(unittest.TestCase):
         torch.testing.assert_close(previous, expected)
         torch.testing.assert_close(schedule.ddim_step(previous, self.clean, 3, -1), self.clean)
 
+    def test_sqrt_schedule_matches_reference_and_keeps_oracle_updates_exact(self):
+        """Match DiffCap's cumulative signal and verify skipped-step reconstruction."""
+        schedule = GaussianDiffusion(8, "sqrt")
+        grid = torch.linspace(0, 1, 9, dtype=torch.float64)
+        cumulative = 1 - (grid + .0001).sqrt()
+        betas = (1 - cumulative[1:] / cumulative[:-1]).clamp(1e-8, .999)
+        torch.testing.assert_close(schedule.alpha_bar, (1 - betas).cumprod(0).float())
+        noisy = schedule.add_noise(self.clean, torch.full((2,), 7), self.noise)
+        expected = schedule.add_noise(self.clean, torch.full((2,), 3), self.noise)
+        torch.testing.assert_close(schedule.ddim_step(noisy, self.clean, 7, 3), expected)
+        self.assertLess(schedule.alpha_bar[4], self.diffusion.alpha_bar[4])
+        with self.assertRaises(ValueError):
+            GaussianDiffusion(8, "invalid")
+
     def test_ddpm_posterior_mean_variance_and_final_step(self):
         """Compare adjacent reverse diffusion with analytic Gaussian posterior coefficients."""
         schedule = self.diffusion
@@ -253,6 +267,76 @@ class DiffusionCaptionerTests(unittest.TestCase):
             self.model(sampling_steps=9)
         with self.assertRaisesRegex(RuntimeError, "eval"):
             self.model().generate(self.batch["images"])
+
+    def test_embedding_scale_preserves_other_parameters_and_legacy_configuration(self):
+        """Change diffusion signal scale without changing any other initialization draw."""
+        torch.manual_seed(42)
+        legacy = self.model()
+        torch.manual_seed(42)
+        corrected = self.model(embedding_std=1.0, sampling_projection="head")
+        self.assertNotIn("embedding_std", legacy.configuration)
+        self.assertNotIn("sampling_projection", legacy.configuration)
+        self.assertEqual(corrected.configuration["sampling_projection"], "head")
+        for name, value in legacy.state_dict().items():
+            expected = value * 50 if name in ("decoder.embedding.weight", "decoder.head.weight") else value
+            torch.testing.assert_close(corrected.state_dict()[name], expected)
+        checkpoint = {"format_version": 2, "metadata": {"model_config": legacy.configuration},
+                      "model": legacy.state_dict()}
+        restored = self.model()
+        restored.load_weights(checkpoint)
+        torch.testing.assert_close(legacy.eval().generate(self.batch["images"]),
+                                   restored.eval().generate(self.batch["images"]))
+
+    def test_projection_uses_declared_token_geometry(self):
+        """Distinguish learned-head classification from true nearest-embedding distance."""
+        model = self.model(embedding_std=1.0, sampling_projection="nearest").eval()
+        decoder = model.decoder
+        prediction = torch.randn(2, 7, 16)
+        flat = prediction.flatten(0, 1)
+        nearest = torch.cdist(flat, decoder.embedding.weight).argmin(-1).view(2, 7)
+        torch.testing.assert_close(decoder.project_embeddings(prediction), decoder.embedding(nearest))
+        decoder.sampling_projection = "head"
+        expected = decoder.embedding(decoder.head(prediction).argmax(-1))
+        torch.testing.assert_close(decoder.project_embeddings(prediction), expected)
+        with patch.object(decoder, "project_embeddings", wraps=decoder.project_embeddings) as project:
+            model.generate_batch(self.batch["images"], self.batch["image_ids"])
+        self.assertEqual(project.call_count, model.configuration["sampling_steps"])
+
+    def test_repair_configuration_checkpoint_roundtrip(self):
+        """Keep initialization scale and sampling policy when restoring a new checkpoint."""
+        model = self.model(embedding_std=1.0, sampling_projection="head", noise_schedule="sqrt").eval()
+        restored = self.model(embedding_std=1.0, sampling_projection="head", noise_schedule="sqrt").eval()
+        checkpoint = {"format_version": 2, "metadata": {"model_config": model.configuration},
+                      "model": model.state_dict()}
+        restored.load_weights(checkpoint)
+        torch.testing.assert_close(model.generate_batch(self.batch["images"], self.batch["image_ids"]),
+                                   restored.generate_batch(self.batch["images"], self.batch["image_ids"]))
+        for value in (0, -1, float("nan"), float("inf")):
+            with self.assertRaises(ValueError):
+                self.model(embedding_std=value)
+        with self.assertRaises(ValueError):
+            self.model(sampling_projection="invalid")
+
+    def test_training_defaults_do_not_change_legacy_or_corrected_resume_policy(self):
+        """Use new defaults only for fresh runs and preserve saved sampling on resume."""
+        from captioning.cli import main
+
+        with patch.object(sys, "argv", ["run.py", "train", "--model", "H", "--name", "fixture"]), \
+                patch("captioning.cli.train") as train:
+            main(Path("fixture"))
+            options = train.call_args.args[0]
+        settings = DiffusionCaptioner.training_config(options, 20)
+        self.assertEqual(settings["sampling_projection"], "head")
+        options.resume_model_config = self.config
+        settings = DiffusionCaptioner.training_config(options, 20)
+        for key in ("sampling_projection", "embedding_std", "noise_schedule"):
+            self.assertNotIn(key, settings)
+        saved = {**self.config, "sampling_projection": "nearest", "embedding_std": 1.0,
+                 "noise_schedule": "sqrt"}
+        options.resume_model_config = saved
+        settings = DiffusionCaptioner.training_config(options, 20)
+        for key in ("sampling_projection", "embedding_std", "noise_schedule"):
+            self.assertEqual(settings[key], saved[key])
 
 
 if __name__ == "__main__":

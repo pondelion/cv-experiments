@@ -222,6 +222,50 @@ class ConvergenceTests(unittest.TestCase):
         self.assertEqual(status["remaining_epochs"], 0)
         self.assertEqual(status["stop_epoch_if_no_improvement"], 21)
 
+    def test_lr_reduction_precedes_early_stopping(self) -> None:
+        """Give the reduced LR two training epochs before the unchanged patience-five stop."""
+        from captioning.engine.trainer import build_lr_scheduler, early_stopping_status
+
+        for patience, expected_reduction in ((5, None), (2, 4)):
+            optimizer = torch.optim.SGD([torch.nn.Parameter(torch.ones(1))], lr=3e-4)
+            configuration = {"name": "ReduceLROnPlateau", "mode": "max", "factor": .5,
+                             "patience_epochs": patience, "threshold_raw": .005, "min_lr": 1e-6}
+            scheduler = build_lr_scheduler(optimizer, configuration)
+            first_reduction = None
+            for epoch in range(1, 7):
+                optimizer.step()
+                scheduler.step(1.0)
+                if optimizer.param_groups[0]["lr"] < 3e-4 and first_reduction is None:
+                    first_reduction = epoch
+                stopping = early_stopping_status(self.history(epoch), patience=5)
+                self.assertEqual(stopping["should_stop"], epoch == 6)
+            self.assertEqual(first_reduction, expected_reduction)
+
+    def test_plateau_resume_retains_bad_epoch_count_and_group_minimum(self) -> None:
+        """Continue the same LR trajectory after restoring scheduler and optimizer state."""
+        from captioning.engine.trainer import build_lr_scheduler
+
+        configuration = {"name": "ReduceLROnPlateau", "mode": "max", "factor": .5,
+                         "patience_epochs": 2, "threshold_raw": .005, "min_lr": 1e-6}
+        optimizer = torch.optim.SGD([{"params": [torch.nn.Parameter(torch.ones(1))],
+                                      "lr": 3e-4, "min_lr": 5e-5}])
+        scheduler = build_lr_scheduler(optimizer, configuration)
+        for score in (1.0, .99, .99):
+            optimizer.step()
+            scheduler.step(score)
+        restored_optimizer = torch.optim.SGD([{"params": [torch.nn.Parameter(torch.ones(1))],
+                                               "lr": 3e-4, "min_lr": 5e-5}])
+        restored = build_lr_scheduler(restored_optimizer, configuration)
+        restored_optimizer.load_state_dict(optimizer.state_dict())
+        restored.load_state_dict(scheduler.state_dict())
+        for score in [.99] * 15:
+            optimizer.step()
+            scheduler.step(score)
+            restored_optimizer.step()
+            restored.step(score)
+            self.assertEqual(optimizer.param_groups[0]["lr"], restored_optimizer.param_groups[0]["lr"])
+        self.assertEqual(optimizer.param_groups[0]["lr"], 5e-5)
+
 
 class BackbonePolicyTests(unittest.TestCase):
     """Confirm that update policy changes real gradients, not just labels."""

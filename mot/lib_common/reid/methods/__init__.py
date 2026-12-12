@@ -8,15 +8,23 @@ from mot.lib_common.reid.methods.clip_reid import CLIPReIDMethod
 from mot.lib_common.reid.methods.cluster_contrast import ClusterContrast
 from mot.lib_common.reid.methods.echo_bid import EchoBID
 from mot.lib_common.reid.methods.fastreid_sbs import FastReIDSBS
+from mot.lib_common.reid.methods.qdtrack import QDTrack
+from mot.lib_common.reid.methods.walker import Walker
+from mot.lib_common.reid.methods.path_consistency import PathConsistency
+from mot.lib_common.reid.methods.vla_reid import VLAReID
 from mot.lib_common.reid.methods.samevideo_infonce import SameVideoInfoNCE
 
 METHODS: dict[str, type[ReIDMethod]] = {
     "frozen_feature_triplet": FrozenFeatureTriplet,  # L0a
     "samevideo_infonce": SameVideoInfoNCE,  # L0b
     "fastreid_sbs": FastReIDSBS,  # L1
+    "qdtrack": QDTrack,  # L2
+    "walker": Walker,  # L3
     "clip_reid": CLIPReIDMethod,  # L5
     "cluster_contrast": ClusterContrast,  # L6
+    "path_consistency": PathConsistency,  # L8
     "echo_bid": EchoBID,  # L10
+    "vla_reid": VLAReID,  # L11
 }
 
 __all__ = ["METHODS", "MethodDefaults", "ReIDMethod"]

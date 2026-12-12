@@ -24,22 +24,35 @@
 
 論文に基づく自作方式を比較の主対象とする。標準ライブラリの backbone・LM を利用し、論文の新規部分を自作できる方式は、巨大モデル全体の事前学習を再現できないことだけを理由に除外しない。必要に応じてモデルを小型化し、学習データ・構成・損失・学習段階の変更を明記した派生実装として比較する。公開コードがない場合も論文から実装し、設定の不明点と独自に決めた値を記録する。
 
-| 順序 | 区分・ID | 方式・モデル | 実装・学習する部分 | 比較する内容 |
-|---|---|---|---|---|
-| 1 | ①・A | ViT + 自作 Transformer decoder | decoder・画像 cross-attention・学習・生成を自作 | 特定論文の再現ではない共通基準。COCO固定単語語彙と、CLIP凍結＋CLIP BPE全語彙を別条件で比較 |
-| 2 | ①・B | MM-SeR の軽量 captioner を参考にした小型 LM + projector | MLP projector・visual prefix・loss maskを自作し、ランダム初期化した標準OPT-125Mと接続 | Aに対する接続構造・decoder構造と語彙の違い（BのLMはランダム初期化） |
-| 3 | ①・C | MM-SeR 系 multimodal self-refinement | BにSeR-Connector・複数層の画像特徴・修正学習を追加 | B に対する画像を再参照する修正の効果 |
-| 4 | ①・D0 | SmallCap 系 retrieval-augmented captioner | train画像検索・prompt構築・縮小cross-attentionを自作。CLIP画像encoderのみ事前学習済み、GPT-2はランダム初期化 | 検索なし条件との比較、D の共通基準 |
-| 5 | ①・D | ViPCap 系 visual prompt | D0に検索文のembedding集約・射影、分布MLP・Gaussian sampling・patch照合・fusionを自作して追加 | 同じ検索結果・encoder・LM に対する ViP module の効果 |
-| 6 | ①・E | BLIP-2 を参考にした小型 query-based connector | 実装済み・未学習。learnable query・self/cross-attention・LM への projection を自作 | B の全 patch prefix に対する query による画像 token 圧縮・接続の差 |
-| 7 | ①・F | CoCa を参考にした captioning + contrastive learning | 実装済み・未学習。text-only / multimodal decoder・画像/text pooling・対照損失を自作 | 同一構造の caption loss のみと、caption + contrastive loss の比較 |
-| 8 | ①・G | RFI 系 visual token refinement | 実装済み・未学習。A の画像 encoder 内に token Reduction・Fusion・Insertion を自作して追加 | A に対する視覚 token 圧縮の精度・速度の差。独立 captioner ではなく追加モジュール比較 |
-| 9 | ①・H | DiffCapを参考にした連続拡散captioner | 実装済み・未学習。token embedding・画像条件付きdenoiser・timestep条件・拡散loss・samplingを自作 | Aと同じ画像encoderを用い、自己回帰生成と連続拡散生成の精度・生成step数を比較 |
-| 10 | ①・I | LaViDaを参考にした小型masked diffusion captioner | 実装済み・未学習。双方向text attention・画像条件・mask schedule・masked-token loss・反復unmaskingを自作 | Hに対する連続／離散拡散の差と、Aに対する自己回帰／非自己回帰の差 |
-| 11 | ②・R1 | Florence-2-base-ft | 公開 checkpoint で推論し、入力・出力変換と共通評価への接続を実装 | 追加学習なしの参照値。既存学習と重複判定を注記 |
-| 12 | ②・R2 | Qwen3.5-2B | 公開 checkpoint・processor で短文 caption を生成 | 汎用 VLM の追加学習なしの参照値 |
-| 13 | ③・R1-FT | Florence-2-base-ft + fine-tuning | R1 と同一 checkpoint から Karpathy train で追加学習 | R1 の追加学習前後の差 |
-| 14 | ③・R2-FT | Qwen3.5-2B + fine-tuning | R2 と同一 checkpoint から Karpathy train で追加学習 | R2 の追加学習前後の差 |
+パラメータ数は凍結部分を含む総数（M＝100万）。Visionは画像backbone／encoder本体、projector・query connector・LM等は「その他」。共有重みは一度だけ数え、バッファは除外する。
+
+| 順序 | 区分・ID | 方式・モデル | 総パラメータ数(M) | Vision backbone / encoder(M) | その他(M) | 実装・学習する部分 | 比較する内容 |
+| --- | --- | --- | ---: | ---: | ---: | --- | --- |
+| 1 | ①・A | ViT + 自作 Transformer decoder | 92.67 | 85.80 | 6.87 | decoder・画像 cross-attention・学習・生成を自作 | 特定論文の再現ではない共通基準。COCO固定単語語彙と、CLIP凍結＋CLIP BPE全語彙を別条件で比較 |
+| 2 | ①・B | MM-SeR の軽量 captioner を参考にした小型 LM + projector | 213.40 | 85.80 | 127.60 | MLP projector・visual prefix・loss maskを自作し、ランダム初期化した標準OPT-125Mと接続 | Aに対する接続構造・decoder構造と語彙の違い（BのLMはランダム初期化） |
+| 3 | ①・C | MM-SeR 系 multimodal self-refinement | 232.55 | 85.80 | 146.75 | BにSeR-Connector・複数層の画像特徴・修正学習を追加 | B に対する画像を再参照する修正の効果 |
+| 4 | ①・D0 | SmallCap 系 retrieval-augmented captioner | 219.40 | 87.85 | 131.55 | train画像検索・prompt構築・縮小cross-attentionを自作。CLIP画像encoderのみ事前学習済み、GPT-2はランダム初期化 | 検索なし条件との比較、D の共通基準 |
+| 5 | ①・D | ViPCap 系 visual prompt | 229.45 | 87.85 | 141.60 | D0に検索文のembedding集約・射影、分布MLP・Gaussian sampling・patch照合・fusionを自作して追加 | 同じ検索結果・encoder・LM に対する ViP module の効果 |
+| 6 | ①・E | BLIP-2 を参考にした小型 query-based connector | 215.65 | 85.80 | 129.85 | learnable query・self/cross-attention・LMへのprojectionを自作 | B の全 patch prefix に対する query による画像 token 圧縮・接続の差 |
+| 7 | ①・F | CoCa を参考にした captioning + contrastive learning | 92.81 | 85.80 | 7.01 | text-only / multimodal decoder・画像/text pooling・対照損失を自作 | 同一構造の caption loss のみと、caption + contrastive loss の比較 |
+| 8 | ①・G | RFI 系 visual token refinement | 93.27 | 86.40 | 6.87 | A の画像 encoder 内に token Reduction・Fusion・Insertion を自作して追加 | A に対する視覚 token 圧縮の精度・速度の差。独立 captioner ではなく追加モジュール比較 |
+| 9 | ①・H | DiffCapを参考にした連続拡散captioner | 91.05 | 85.80 | 5.25 | token embedding・画像条件付きdenoiser・timestep条件・拡散loss・samplingを自作 | Aと同じ画像encoderを用い、自己回帰生成と連続拡散生成の精度・生成step数を比較 |
+| 10 | ①・I | LaViDaを参考にした小型masked diffusion captioner | 90.46 | 85.80 | 4.66 | 双方向text attention・画像条件・mask schedule・masked-token loss・反復unmaskingを自作 | Hに対する連続／離散拡散の差と、Aに対する自己回帰／非自己回帰の差 |
+| 11 | ②・R1 | Florence-2-base-ft | 231.41 | 90.37 | 141.05 | 公開 checkpoint で推論し、入力・出力変換と共通評価への接続を実装 | 追加学習なしの参照値。既存学習と重複判定を注記 |
+| 12 | ②・R2 | Qwen3.5-2B | 2,213.24 | 306.24 | 1,907.00 | 公開 checkpoint・processor で短文 caption を生成 | 汎用 VLM の追加学習なしの参照値 |
+| 13 | ③・R1-FT | Florence-2-base-ft + fine-tuning | 231.41 | 90.37 | 141.05 | R1 と同一 checkpoint から Karpathy train で追加学習 | R1 の追加学習前後の差 |
+| 14 | ③・R2-FT | Qwen3.5-2B + fine-tuning | 2,213.24 | 306.24 | 1,907.00 | R2 と同一 checkpoint から Karpathy train で追加学習 | R2 の追加学習前後の差 |
+
+<details>
+<summary>パラメータ数の集計条件・出典</summary>
+
+- **A〜E**：保存済みrunの構成を基準に集計。AはCLIP ViT-B/16＋COCO固定語彙4,769語の基準条件（ImageNet条件も表示桁では同じ）。B・C・EはOPT-125M、D0・DはGPT-2を使用。Cの固定projectorも総数・「その他」に含める。
+- **F〜I**：実装済みモデルを既定構成で組み立て、重みを確保しないmetaモデルの`parameters()`から集計。Aと同じ画像encoder・語彙・幅256・全4層・最大40 tokensを使用。Fはtext-only 2層＋multimodal 2層、pooling 32 queries。GはRFIの3段階`[2, 5, 8]`・scorer幅128で、画像encoder内部のRFI moduleもVisionに含める。H・Iは共通decoder規模の拡散方式で、未学習時点の構成値。
+- **R1／R1-FT**：[Florence-2-base-ftの配布checkpoint](https://huggingface.co/microsoft/Florence-2-base-ft/blob/f6c1a25888ffc1d945ee8a1a77ac833c7303d46e/model.safetensors)のテンソル形状と[公式実装](https://huggingface.co/microsoft/Florence-2-base-ft/blob/f6c1a25888ffc1d945ee8a1a77ac833c7303d46e/modeling_florence2.py)から集計。Visionは`vision_tower`、画像投影・追加位置embedding・言語encoder/decoderは「その他」。固定の時間位置埋め込みと`final_logits_bias`はバッファとして除外。
+- **R2／R2-FT**：[Qwen3.5-2Bの配布checkpoint](https://huggingface.co/Qwen/Qwen3.5-2B/blob/15852e8c16360a2fea060d615a32b45270f8a8fc/model.safetensors)のテンソル形状を集計。Visionは画像encoder本体で、画像からLMへのmerger約25.17Mは「その他」。[Transformersの通常推論実装](https://github.com/huggingface/transformers/blob/main/src/transformers/models/qwen3_5/modeling_qwen3_5.py)がロード対象から除くMTP補助重み約60.83Mは総数に含めない（配布ファイル内の全テンソルは約2,274.07M）。
+- **fine-tuning候補**は追加adapterなしの元モデルの総数。LoRA等を追加する場合はその構成で再集計する。小数点以下2桁への丸めにより、表示上の内訳と総数が0.01Mずれる場合がある。
+
+</details>
 
 SmolVLM-500M-Instruct は R2 の代替候補とする。各方式の詳細は以下に示す。
 
@@ -114,6 +127,15 @@ A と B は decoder の構造と初期値の両方が異なるため、精度差
 | B / b 384 clip backbone frozen opt125m scratch trainable | CLIP画像encoder凍結＋ランダム初期化OPT-125M・自作MLP（384px、事前学習LM不使用） | 11 | 8 | 26.61 | 24.08 | 51.26 | 88.18 | 17.12 | 11.69 | 16.80 |
 | C / c 384 clip backbone frozen opt125m scratch ser trainable | CLIP画像encoder凍結＋Bのepoch 8から追加学習したOPT-125M・SeR-Connector（384px、2段階生成、外部の事前学習済みLM不使用） | 16 | 11 | 22.35 | 21.86 | 48.03 | 74.00 | 15.11 | 16.98 | 22.26 |
 | D0 / d0 384 clip backbone frozen gpt2 scratch retrieval trainable | CLIP ViT-B/32画像encoder凍結＋ランダム初期化GPT-2・縮小cross-attention（384px、train画像検索k=4） | 8 | 6 | 26.90 | 24.41 | 51.26 | 89.51 | 17.98 | 9.40 | 13.68 |
+| D / d 384 clip backbone frozen gpt2 scratch vip trainable | CLIP ViT-B/32画像encoder凍結＋ランダム初期化GPT-2・ViP（検索文はスクラッチembedding、k=4、384px） | 13 | 8 | 27.35 | 24.91 | 52.06 | 90.23 | 18.15 | 8.96 | 13.14 |
+| E / e 384 clip backbone frozen opt125m scratch query32 trainable | CLIP ViT-B/16画像encoder凍結＋ランダム初期化OPT-125M・query connector（32 queries、384px、事前学習LM不使用） | 15 | 10 | 27.13 | 24.26 | 51.61 | 86.65 | 17.33 | 12.81 | 18.06 |
+| F / f 384 clip backbone frozen coca caption contrastive | CLIP ViT-B/16画像encoder凍結＋自作CoCa decoder（2＋2層、caption CE×2＋対照損失、384px・COCO固定語彙） | 15 | 15 | 29.14 | 25.18 | 53.03 | 96.22 | 18.52 | 9.09 | 13.34 |
+| F / f 384 clip backbone frozen coca caption only | CLIP ViT-B/16画像encoder凍結＋自作CoCa decoder（2＋2層、caption CE×2のみ、384px・COCO固定語彙） | 17 | 12 | 28.44 | 25.22 | 52.74 | 94.10 | 18.42 | 9.00 | 13.24 |
+| G / g 384 clip backbone frozen rfi keep070 trainable | CLIP ViT-B/16画像encoder凍結＋RFI系refinement学習＋A decoder（保持率0.7×3段、384px・COCO固定語彙） | 19 | 14 | 28.08 | 24.88 | 52.36 | 93.15 | 18.10 | 10.64 | 15.56 |
+| H / h 384 clip backbone frozen continuous diffusion ddim100 | CLIP ViT-B/16画像encoder凍結＋自作連続拡散decoder（384px、COCO固定語彙、DDIM100、中間token投影なし、LR減衰patience 5） | 7 | 2 | 0.42 | 9.40 | 15.57 | 16.51 | 6.48 | 26.64 | 38.50 |
+| H / h 384 clip backbone frozen diffusion head ddim100 | CLIP ViT-B/16画像encoder凍結＋自作連続拡散decoder（384px、COCO固定語彙、DDIM100、各stepでhead投影、LR減衰patience 5） | 21 | 19 | 11.00 | 17.53 | 42.43 | 46.35 | 11.19 | 14.72 | 20.86 |
+| H / h 384 clip backbone frozen diffusion head ddim100 lrplateau p2 | CLIP ViT-B/16画像encoder凍結＋自作連続拡散decoder（384px、COCO固定語彙、DDIM100、各stepでhead投影、LR減衰patience 2） | 25 | 25 | 14.63 | 18.92 | 45.14 | 53.76 | 12.56 | 10.68 | 14.40 |
+| I / i 384 clip backbone frozen masked diffusion16 shift0333 lrplateau p2 | CLIP ViT-B/16画像encoder凍結＋自作masked diffusion decoder（384px、COCO固定語彙、16 passes、shift 1/3、LR減衰patience 2） | 27 | 27 | 24.81 | 22.06 | 50.53 | 79.13 | 15.74 | 12.23 | 16.46 |
 
 ### ② val 精度の epoch 推移
 
@@ -126,9 +148,9 @@ A と B は decoder の構造と初期値の両方が異なるため、精度差
 ### ③ 結果の考察
 
 <!-- CAPTION_DISCUSSION_START -->
-- 最高CIDEr-DはAのCLIP非凍結102.56。CLIP凍結ではA 96.80、D0 89.51、B 88.18、C 74.00（D0は別の画像backbone）。
-- D0はBより誤物体言及が少ない。ただし検索なし対照は未実施であり、改善を検索単独の効果とは断定できない。
-- Cの修正学習はBを改善しなかった。Web画像の未知主体への誤認は全方式に残る。
+- 最高CIDEr-DはAのCLIP非凍結102.56。CLIP凍結ではA 96.80、F対照損失あり96.22／なし94.10、G 93.15、D 90.23、D0 89.51、B 88.18、E 86.65、I 79.13、C 74.00、H 53.76（D・D0は別の画像backbone）。
+- Fは対照損失追加でCIDEr-Dが2.12上昇。GはAより3.65低く、token削減と精度低下の両方を確認した。DはD0を小幅に改善。EはBよりCIDEr-Dが低い一方、BLEU-4・SPICEは小幅に高く、指標によって優劣が異なる。
+- IはHよりCIDEr-Dが25.37高く、固定サンプルの構文も改善したが、誤物体言及はHより多い。Web画像では各方式に主体の誤認があり、文法〇でも内容が正しいとは限らない。
 
 <details>
 <summary>詳細考察：Aの事前学習・凍結条件の比較</summary>
@@ -170,6 +192,54 @@ A と B は decoder の構造と初期値の両方が異なるため、精度差
 - **最良checkpointとearly stoppingの改善判定は区別する。** val CIDEr-Dの厳密な最大はepoch 6の93.96。min_delta 0.005（表示値で0.5点）を超える改善はepoch 3の93.73が最後で、epoch 8にpatience 5で停止した。testとサンプルは最大値を記録したepoch 6を使用する。
 
 </details>
+
+<details>
+<summary>詳細考察：DのViP追加とD0との比較</summary>
+
+- **今回のDはD0を小幅に上回った。** test CIDEr-DはD0 89.51／D 90.23、BLEU-4は26.90／27.35、SPICEは17.98／18.15。CHAIR_iは9.40%／8.96%、CHAIR_sは13.68%／13.14%。画像encoder・検索索引・decoder構造・初期seedは共通で、Dには検索文のembedding平均・学習可能な射影とViPを追加した。原ViPCapの事前学習済みCLIP text特徴は使用しない。D0は8 epochs中の6、Dは13 epochs中の8を選択しており、学習量は同一ではない。単一seedの小差なので、安定した優位性はまだ確認できていない。
+- **指標の改善は、未知主体への頑健性や文法を保証しない。** val CIDEr-Dはepoch 1で88.83、最良8で95.71、終了13で88.65。固定test 249131ではD0のcomputerからfoodへの記述に変わったが、他の画像でも正解するとは限らない。Webの自転車は場面を記述する一方、猫にはmirrorを追加した。キノコでは形容詞や不完全な語を反復し、完成した英語表現にならなかったため文法×と判定した。
+
+</details>
+
+<details>
+<summary>詳細考察：Eのquery圧縮とBとの比較</summary>
+
+- **32 queriesへの圧縮で、指標ごとの優劣が分かれた。** test CIDEr-DはB 88.18／E 86.65、BLEU-4は26.61／27.13、SPICEは17.12／17.33。CHAIR_iは11.69%／12.81%、CHAIR_sは16.80%／18.06%で、Eの誤物体言及が多い。画像encoder・OPT・語彙・実効batch 32は共通だが、Bは576 patch tokens＋MLP、Eは32 queries＋4層query connector。学習parameter数も約127.60M／129.85Mで異なるため、圧縮率だけの効果とはしない。
+- **短いprefixで学習を実行できたが、自然な文章や正しい主体記述は保証されない。** Eのval CIDEr-Dはepoch 1で73.98、最良10で91.30、終了15で87.98。学習1 epochは約11.6〜12.7分（評価時間を除く）で、micro-batch 16を使用した。Bとはmicro-batchと並行処理の状況も異なるため、速度差をquery圧縮だけへ帰属させない。固定test 142346ではhillが反復し、249131はlaptopと記述した。Webの自転車はmotorcycle、キノコはbreadと誤認した。文法〇は名詞句としての構文成立を示し、反復の自然さや画像内容との一致を保証しない。
+
+</details>
+<details>
+<summary>詳細考察：FのCoCa系decoderと対照損失</summary>
+
+- **FはAのCLIP凍結と近いCIDEr-Dとなった。** test CIDEr-DはF 96.22／A 96.80、BLEU-4は29.14／28.88、SPICEは18.52／18.96。CHAIR_iは9.09%／8.01%、CHAIR_sは13.34%／11.80%で、Fの誤物体言及がやや多い。decoderの分割・pooling・損失が同時に異なるため、Aとの差を対照損失だけの効果とは解釈しない。同一構造のcaption-only条件はCIDEr-D 94.10・BLEU-4 28.44・SPICE 18.42で、対照損失併用はそれぞれ+2.12・+0.69・+0.10。ただしCHAIR_iは9.00%→9.09%、CHAIR_sは13.24%→13.34%と改善しておらず、単一seedでの結果である。
+- **最終比較には対照損失ありはepoch 15、caption-onlyはepoch 12を使用する。** caption-onlyは17 epochsで停止した。 val CIDEr-Dの最大はepoch 15の101.76。early stoppingでmin_delta 0.005を超える改善を記録した最後のepochは10（101.46）であり、その後5 epochs改善せず停止した。停止判定とは別に、厳密なval最大のcheckpointを選択している。
+- **場面を捉えても、主体・物体の誤認が残る。** 固定testでは鳥・列車・スキーの場面を記述する一方、249131にcomputerを追加した。Webの自転車は記述できたが、キノコはhatをかぶったmanと誤認した。9例の文法判定はすべて〇だが、内容の正しさを示すものではない。
+
+</details>
+<details>
+<summary>詳細考察：Gのvisual token refinement</summary>
+
+- **token数を削減できたが、Aより精度が低下した。** Aと同じ凍結CLIP ViT-B/16・caption decoderを使い、画像encoder内の3段階のrefinementでtoken列を577→407→288→205へ短縮した。test CIDEr-DはA 96.80／G 93.15（−3.65）、BLEU-4は28.88／28.08、SPICEは18.96／18.10。CHAIR_iは8.01%／10.64%、CHAIR_sは11.80%／15.56%で、Gの誤物体言及が多かった。重要度推定器の弱教師あり事前学習を省いた派生実装であり、原論文の性能を否定する結果ではない。
+- **val最良はepoch 14、停止は19。** val CIDEr-D 99.83のcheckpointをtest・サンプル予測に使用する。token数は減る一方、refinementへの勾配を伝えるため凍結ViTの後続blockでも逆伝播が必要となる。Aと同条件の速度計測は未実施で、token削減のみから学習・生成の高速化を結論づけない。
+- **文法が成立しても、誤認と反復が残る。** 固定testでは列車・テレビの場面を捉えるが、249131はman・chairと誤認しcoffee cupを反復した。Webの猫にはbackpackを追加し、キノコはperson holding a plantと誤認した。文法判定〇は主体や関係の正しさを保証しない。
+
+</details>
+<details>
+<summary>詳細考察：Hの連続拡散と学習率減衰</summary>
+
+- **Hの採用結果はhead投影＋LR減衰patience 2。** test全5,000画像のCIDEr-Dは53.76・BLEU-4 14.63・SPICE 12.56。head投影・減衰patience 5の46.35・11.00・11.19より改善し、CHAIR_iも14.72%→10.68%、CHAIR_sも20.86%→14.40%へ低下した。ただしAのCLIP凍結（CIDEr-D 96.80）など既存方式との差は大きい。
+- **減衰後にもval精度が改善した。** 基準条件とepoch 10までのvalは一致し、その後に学習率が分かれた。比較条件はepoch 10・14・19・23で学習率が半減し、val CIDEr-Dはepoch 10の47.81から25の56.37へ改善した。25 epochsで停止し、valの厳密な最大を記録したepoch 25をtest・サンプルに使用する。改善判定の閾値0.5点に対し、epoch 20→25の差は約0.44点で停止したが、この事実だけでは学習延長による大幅改善を予測できない。
+- **指標の改善後も文章生成の問題は残る。** 固定testでは冠詞・前置詞の重複、trainやcarの反復、不完全な構文が見られる。Webの自転車にはbike・roadと言及するが、猫の説明は未完成、キノコはhorseと誤認する。許容したcaptionの名詞句に対する文法〇も、反復の自然さ・画像内容の正しさを保証しない。これは原DiffCapの完全再現ではなく、小型COCO-only派生実装の結果である。
+
+</details>
+<details>
+<summary>詳細考察：Iのmasked diffusionとHとの比較</summary>
+
+- **IはHより文章指標が改善したが、誤物体言及は減っていない。** test全5,000画像でCIDEr-DはH最良53.76→I 79.13（+25.37）、BLEU-4は14.63→24.81（+10.17）、SPICEは12.56→15.74。一方、CHAIR_iは10.68%→12.23%、CHAIR_sは14.40%→16.46%に上昇した。AのCLIP凍結（CIDEr-D 96.80）には届いていない。画像encoder・split・語彙・学習率設定はH最良条件と共通だが、loss・attention mask・timestep入力・parameter数も異なるため、差を連続／離散表現だけの効果とはしない。
+- **27 epochsで終了し、epoch 27を最終評価に使用した。** val CIDEr-Dはepoch 1の20.15から22の82.64へ改善し、厳密な最大は27の82.66。epoch 22からの改善は約0.02点で、停止判定の閾値0.5点には届かずpatience 5で停止した。epoch 25の評価後に学習率が3e-4→1.5e-4へ減衰し、26〜27は低い学習率で更新している。16 passesという設定だけを根拠に他方式より高速とは判断せず、同条件の生成速度比較は未実施とする。
+- **固定testの英文構造は改善したが、内容の誤り・反復は残る。** 6例はいずれもcaptionとして文法〇。列車・スキーを記述する一方、テレビを見る集団をテーブルにつく人々と記述し、249131ではlaptopを誤って言及・反復した。Webの自転車はbike・roadと記述できるが、キノコはcowと誤認し、猫の文ではlaying／lyingの誤用がある。これは大規模な事前学習済みLaViDaを使った結果ではなく、画像encoder以外をスクラッチ学習した小型派生実装の結果である。
+
+</details>
 <!-- CAPTION_DISCUSSION_END -->
 
 ### ④ test 画像と各モデルの予測文
@@ -191,6 +261,15 @@ A と B は decoder の構造と初期値の両方が異なるため、精度差
 | B / b 384 clip backbone frozen opt125m scratch trainable | A group of birds standing on top of a fence. | 〇 |
 | C / c 384 clip backbone frozen opt125m scratch ser trainable | Two large black and white birds standing next to each other. | 〇 |
 | D0 / d0 384 clip backbone frozen gpt2 scratch retrieval trainable | A bird standing on top of a wire fence. | 〇 |
+| D / d 384 clip backbone frozen gpt2 scratch vip trainable | A bird standing in front of a wire fence. | 〇 |
+| E / e 384 clip backbone frozen opt125m scratch query32 trainable | A crane standing on a fence with birds nearby. | 〇 |
+| F / f 384 clip backbone frozen coca caption contrastive | a couple of birds standing next to each other. | 〇 |
+| F / f 384 clip backbone frozen coca caption only | two birds are standing behind a wire fence. | 〇 |
+| G / g 384 clip backbone frozen rfi keep070 trainable | a bird standing on a wire fence next to a cage. | 〇 |
+| H / h 384 clip backbone frozen continuous diffusion ddim100 | three graze the pen that are hay pen tree | × |
+| H / h 384 clip backbone frozen diffusion head ddim100 | a view of a a person a a tree. | × |
+| H / h 384 clip backbone frozen diffusion head ddim100 lrplateau p2 | a couple of of a of a feeder. | × |
+| I / i 384 clip backbone frozen masked diffusion16 shift0333 lrplateau p2 | a bird standing on top of a fence. | 〇 |
 
 #### image_id=68864
 
@@ -207,6 +286,15 @@ A と B は decoder の構造と初期値の両方が異なるため、精度差
 | B / b 384 clip backbone frozen opt125m scratch trainable | A group of children watching a video game system. | 〇 |
 | C / c 384 clip backbone frozen opt125m scratch ser trainable | A group of children sitting around a table with a laptop. | 〇 |
 | D0 / d0 384 clip backbone frozen gpt2 scratch retrieval trainable | A group of people sitting in a room watching a projection screen. | 〇 |
+| D / d 384 clip backbone frozen gpt2 scratch vip trainable | A group of people watching a projection screen tv. | 〇 |
+| E / e 384 clip backbone frozen opt125m scratch query32 trainable | A group of children are sitting in front of a TV. | 〇 |
+| F / f 384 clip backbone frozen coca caption contrastive | a group of children playing a video game. | 〇 |
+| F / f 384 clip backbone frozen coca caption only | a group of children watching a television screen. | 〇 |
+| G / g 384 clip backbone frozen rfi keep070 trainable | a group of children watching a tv screen. | 〇 |
+| H / h 384 clip backbone frozen continuous diffusion ddim100 | four people two people hold wii phones glasses phones other | × |
+| H / h 384 clip backbone frozen diffusion head ddim100 | a group of people at a a video a. | × |
+| H / h 384 clip backbone frozen diffusion head ddim100 lrplateau p2 | a group of people in a a wooden room. | × |
+| I / i 384 clip backbone frozen masked diffusion16 shift0333 lrplateau p2 | a group of people sitting at a table. | 〇 |
 
 #### image_id=308894
 
@@ -223,6 +311,15 @@ A と B は decoder の構造と初期値の両方が異なるため、精度差
 | B / b 384 clip backbone frozen opt125m scratch trainable | A train on a track near a train station. | 〇 |
 | C / c 384 clip backbone frozen opt125m scratch ser trainable | A train traveling down tracks near a train track. | 〇 |
 | D0 / d0 384 clip backbone frozen gpt2 scratch retrieval trainable | A yellow train traveling down train tracks next to a grass covered in grass. | × |
+| D / d 384 clip backbone frozen gpt2 scratch vip trainable | A yellow train is parked on the tracks. | 〇 |
+| E / e 384 clip backbone frozen opt125m scratch query32 trainable | A train traveling down a track next to a lush green forest. | 〇 |
+| F / f 384 clip backbone frozen coca caption contrastive | a train is coming down the tracks near a grassy field. | 〇 |
+| F / f 384 clip backbone frozen coca caption only | a train is stopped at a train station. | 〇 |
+| G / g 384 clip backbone frozen rfi keep070 trainable | a train traveling down tracks next to a loading platform. | 〇 |
+| H / h 384 clip backbone frozen continuous diffusion ddim100 | two are that there line traveling passengers bright town | × |
+| H / h 384 clip backbone frozen diffusion head ddim100 | a large train down train train tracks tracks | × |
+| H / h 384 clip backbone frozen diffusion head ddim100 lrplateau p2 | a train train train train down a track | × |
+| I / i 384 clip backbone frozen masked diffusion16 shift0333 lrplateau p2 | a train that is sitting on the tracks. | 〇 |
 
 #### image_id=142346
 
@@ -239,6 +336,15 @@ A と B は decoder の構造と初期値の両方が異なるため、精度差
 | B / b 384 clip backbone frozen opt125m scratch trainable | A group of people on a snow covered slope. | 〇 |
 | C / c 384 clip backbone frozen opt125m scratch ser trainable | A group of people on skis in the snow. | 〇 |
 | D0 / d0 384 clip backbone frozen gpt2 scratch retrieval trainable | A group of people on skis on a snowy day. | 〇 |
+| D / d 384 clip backbone frozen gpt2 scratch vip trainable | A group of people riding skis down a snow covered slope. | 〇 |
+| E / e 384 clip backbone frozen opt125m scratch query32 trainable | Three people are skiing down a hill covered hill. | 〇 |
+| F / f 384 clip backbone frozen coca caption contrastive | a couple of people riding skis down a snow covered slope. | 〇 |
+| F / f 384 clip backbone frozen coca caption only | two people skiing down a snow covered slope. | 〇 |
+| G / g 384 clip backbone frozen rfi keep070 trainable | a man riding skis down a snow covered slope. | 〇 |
+| H / h 384 clip backbone frozen continuous diffusion ddim100 | three skiers people flying skis skiers skies while run run sky other | × |
+| H / h 384 clip backbone frozen diffusion head ddim100 | a couple of is standing on ski skis. | × |
+| H / h 384 clip backbone frozen diffusion head ddim100 lrplateau p2 | a couple of is down a ski hill. | × |
+| I / i 384 clip backbone frozen masked diffusion16 shift0333 lrplateau p2 | three people on skis on a snowy surface. | 〇 |
 
 #### image_id=321195
 
@@ -255,6 +361,15 @@ A と B は decoder の構造と初期値の両方が異なるため、精度差
 | B / b 384 clip backbone frozen opt125m scratch trainable | A car parked next to a parking lot. | 〇 |
 | C / c 384 clip backbone frozen opt125m scratch ser trainable | A car is parked in front of a building. | 〇 |
 | D0 / d0 384 clip backbone frozen gpt2 scratch retrieval trainable | A car is parked at the curb near a fence. | 〇 |
+| D / d 384 clip backbone frozen gpt2 scratch vip trainable | A car parked on the side of a road. | 〇 |
+| E / e 384 clip backbone frozen opt125m scratch query32 trainable | A row of cars parked in front of a building. | 〇 |
+| F / f 384 clip backbone frozen coca caption contrastive | a car parked on the side of the road. | 〇 |
+| F / f 384 clip backbone frozen coca caption only | a black car parked in a parking lot. | 〇 |
+| G / g 384 clip backbone frozen rfi keep070 trainable | a car with a car parked in front of it | 〇 |
+| H / h 384 clip backbone frozen continuous diffusion ddim100 | graffiti pedestrians trucks vehicles vehicles parked moving red vehicles. | × |
+| H / h 384 clip backbone frozen diffusion head ddim100 | a red blue car parked across a road. a | × |
+| H / h 384 clip backbone frozen diffusion head ddim100 lrplateau p2 | a large car car parked on a red lot. | × |
+| I / i 384 clip backbone frozen masked diffusion16 shift0333 lrplateau p2 | a police car parked next to a car. | 〇 |
 
 #### image_id=249131
 
@@ -271,6 +386,15 @@ A と B は decoder の構造と初期値の両方が異なるため、精度差
 | B / b 384 clip backbone frozen opt125m scratch trainable | A laptop computer sitting on top of a table. | 〇 |
 | C / c 384 clip backbone frozen opt125m scratch ser trainable | A table with a laptop computer and a plate of food. | 〇 |
 | D0 / d0 384 clip backbone frozen gpt2 scratch retrieval trainable | A man holding a cup of coffee and a computer. | 〇 |
+| D / d 384 clip backbone frozen gpt2 scratch vip trainable | A person sitting at a counter with a plate of food. | 〇 |
+| E / e 384 clip backbone frozen opt125m scratch query32 trainable | A laptop computer sitting on top of a counter. | 〇 |
+| F / f 384 clip backbone frozen coca caption contrastive | a computer sitting on a desk with a plate of food and a cup of coffee. | 〇 |
+| F / f 384 clip backbone frozen coca caption only | a person sitting in a chair in a room. | 〇 |
+| G / g 384 clip backbone frozen rfi keep070 trainable | a man sitting in a chair with a coffee cup and a coffee cup. | 〇 |
+| H / h 384 clip backbone frozen continuous diffusion ddim100 | someone is that are at plates at table there plates computers table | × |
+| H / h 384 clip backbone frozen diffusion head ddim100 | a view of a laptop a table a a | × |
+| H / h 384 clip backbone frozen diffusion head ddim100 lrplateau p2 | a person of a laptop a table on a laptop computer. | × |
+| I / i 384 clip backbone frozen masked diffusion16 shift0333 lrplateau p2 | a laptop sitting on a table with a laptop. | 〇 |
 
 #### Web画像の予測例（参照文なし）
 
@@ -291,6 +415,15 @@ COCO・Flickr30kの公開後に撮影されたCC0写真。全ベンチマーク�
 | B / b 384 clip backbone frozen opt125m scratch trainable | A cat is standing on the sidewalk with a cat in the background. | 〇 |
 | C / c 384 clip backbone frozen opt125m scratch ser trainable | A cat sitting on a chair in front of a mirror. | 〇 |
 | D0 / d0 384 clip backbone frozen gpt2 scratch retrieval trainable | A cat standing on a floor next to a door. | 〇 |
+| D / d 384 clip backbone frozen gpt2 scratch vip trainable | A cat standing on the floor in front of a mirror. | 〇 |
+| E / e 384 clip backbone frozen opt125m scratch query32 trainable | A cat sitting on top of a rug next to a window. | 〇 |
+| F / f 384 clip backbone frozen coca caption contrastive | a cat is standing on a rug by a sign. | 〇 |
+| F / f 384 clip backbone frozen coca caption only | a cat standing on a floor next to a building. | 〇 |
+| G / g 384 clip backbone frozen rfi keep070 trainable | a cat with a backpack on its back and sitting on a carpet. | 〇 |
+| H / h 384 clip backbone frozen continuous diffusion ddim100 | grey cat its eyes silver cat cat looks one | × |
+| H / h 384 clip backbone frozen diffusion head ddim100 | a cat cat is on standing on a sidewalk. | × |
+| H / h 384 clip backbone frozen diffusion head ddim100 lrplateau p2 | a cat cat on on top of a | × |
+| I / i 384 clip backbone frozen masked diffusion16 shift0333 lrplateau p2 | a cat laying on top of a bench. | × |
 
 ##### Web画像2
 
@@ -307,6 +440,15 @@ COCO・Flickr30kの公開後に撮影されたCC0写真。全ベンチマーク�
 | B / b 384 clip backbone frozen opt125m scratch trainable | A man riding a bike down a road. | 〇 |
 | C / c 384 clip backbone frozen opt125m scratch ser trainable | A man riding a bike on the back of a road. | 〇 |
 | D0 / d0 384 clip backbone frozen gpt2 scratch retrieval trainable | A man riding a bike down a street. | 〇 |
+| D / d 384 clip backbone frozen gpt2 scratch vip trainable | A man riding a bike down a street. | 〇 |
+| E / e 384 clip backbone frozen opt125m scratch query32 trainable | A man riding a motorcycle down a road next to trees. | 〇 |
+| F / f 384 clip backbone frozen coca caption contrastive | a man riding a bike down a street. | 〇 |
+| F / f 384 clip backbone frozen coca caption only | a man riding a bike down a road next to trees. | 〇 |
+| G / g 384 clip backbone frozen rfi keep070 trainable | a man riding a bike down a street. | 〇 |
+| H / h 384 clip backbone frozen continuous diffusion ddim100 | someone man riding through motor motor road night light blue | × |
+| H / h 384 clip backbone frozen diffusion head ddim100 | a man riding down on sidewalk on street down a | × |
+| H / h 384 clip backbone frozen diffusion head ddim100 lrplateau p2 | a man riding down a bike on a road. | 〇 |
+| I / i 384 clip backbone frozen masked diffusion16 shift0333 lrplateau p2 | a man riding a bike going down the road. | 〇 |
 
 ##### Web画像3：COCOの80物体クラス外の被写体
 
@@ -325,6 +467,15 @@ COCO・Flickr30kの公開後に撮影されたCC0写真。全ベンチマーク�
 | B / b 384 clip backbone frozen opt125m scratch trainable | A yellow and white fire hydrant sitting on a lush green field. | 〇 |
 | C / c 384 clip backbone frozen opt125m scratch ser trainable | A a red and white fire hydrant with a black and red ribbon on top. | × |
 | D0 / d0 384 clip backbone frozen gpt2 scratch retrieval trainable | A lone elephant stands in the grass near the bushes. | 〇 |
+| D / d 384 clip backbone frozen gpt2 scratch vip trainable | A small, old looking down at a small, old, old, old, old, old, old, brownish and whiteish brownish brownish brownish brownish brownish brownish brownish brownish brownish brownish brownish brownish, whiteish brownishapeish brownish, white, white and whiteish brown. | × |
+| E / e 384 clip backbone frozen opt125m scratch query32 trainable | A large piece of bread sitting on top of a dirt field. | 〇 |
+| F / f 384 clip backbone frozen coca caption contrastive | a man in a hat is kneeling down in the field. | 〇 |
+| F / f 384 clip backbone frozen coca caption only | a man is standing in the grass with a large tree. | 〇 |
+| G / g 384 clip backbone frozen rfi keep070 trainable | a close up of a person holding a plant | 〇 |
+| H / h 384 clip backbone frozen continuous diffusion ddim100 | there are playing branches rocks field field colored one | × |
+| H / h 384 clip backbone frozen diffusion head ddim100 | a dog growing with a pile of a field. | 〇 |
+| H / h 384 clip backbone frozen diffusion head ddim100 lrplateau p2 | a horse up in a field of a. | × |
+| I / i 384 clip backbone frozen masked diffusion16 shift0333 lrplateau p2 | a small cow standing in a grassy field. | 〇 |
 <!-- CAPTION_RESULTS_END -->
 
 ## 付録
@@ -495,27 +646,28 @@ LMも固定する場合は`--freeze-lm`。その場合もprojectorは学習す�
 
 | 項目 | 実装・比較条件 |
 |---|---|
-| 画像encoder・LM | Bと同じtimm ViT・標準OPT-125M・native tokenizer。画像encoder／LMの凍結・非凍結を選択でき、比較時にはBと同じ設定を使用 |
+| 画像encoder・LM | Bと同じCLIP ViT-B/16を事前学習済み・凍結で使用。OPT-125Mは構造とtokenizerのみ利用し、重みはランダム初期化して学習。Bの学習済み重みや公開LM・Q-Formerの重みは使用しない |
 | Query connector | ランダム初期化した32 queries・幅256・4層・8 heads。各層でquery間の双方向self-attention、全画像patchへのcross-attention、幅1024のfeed-forwardを実行。pre-norm、GELU、dropout 0.1 |
 | 画像入力 | encoder出力をLayerNorm・Linearでqueryの幅へ射影。位置情報は画像encoderが埋め込んだ特徴を使用し、captionはconnectorへ入力しない |
 | LM接続 | query出力をLinearでLM embedding次元に射影し、`[32 visual queries, BOS, caption]`として処理。画像patch数が変わってもLMへ渡す画像token数は固定 |
 | Loss・生成 | Bと同じ次token予測。query位置・BOS・PADを教師対象から除外し、captionとEOSを学習。生成はLMの標準KV cacheを使用し、参照文を入力しない |
 | 保存・比較 | query・connector・LM射影はcheckpointに保存。凍結pretrained部分の省略方針はBと共通。Q・幅・層数・更新範囲とparameter数をmetadataに記録 |
 
-**原BLIP-2との差分**：原著のBERT初期化Q-Former、text branch、ITC/ITM等の第1段階事前学習、外部画像・文章による第2段階事前学習は使用しない。本実装はCOCO captionのNTPのみで学習する小型派生構成で、cross-attentionを全4層へ置く。原BLIP-2の再現精度や公開checkpointの性能とは区別する。Bとの差にはquery圧縮だけでなくconnectorのattention構造とparameter数も含まれる。
+**原BLIP-2との差分**：原著のBERT初期化Q-Former、text branch、ITC/ITM等の第1段階事前学習、外部画像・文章による第2段階事前学習は使用しない。本実装はCOCO captionのNTPのみで学習する小型派生構成で、cross-attentionを全4層へ置く。原BLIP-2の再現精度や公開checkpointの性能とは区別する。Bとの差にはquery圧縮だけでなくconnectorのattention構造とparameter数も含まれる。今回の条件は384px・最大77 tokens・32 queries・幅256・4層・8 heads、connector／LMとも学習率3e-4。実効batch 32（micro-batch 16）、FP32重み＋BF16演算、最大100 epochs、val毎epoch・patience 5・min_delta 0.005、testは5 epochsごと。
 
 実行例（repository rootから。Bと同じbackbone・入力・LM・凍結条件で比較）：
 
 ```bash
 .venv/bin/python vision_language/101_image_captioning/exp10104_arch_comparison/run.py train \
-  --model E --name e_clip384_frozen_opt125m_trainable_query32 \
+  --model E --name e_384_clip_backbone_frozen_opt125m_scratch_query32_trainable \
   --backbone vit_base_patch16_clip_224.openai --freeze-backbone \
-  --lm-name facebook/opt-125m --train-lm --max-length 77 \
+  --lm-name facebook/opt-125m --no-pretrained-lm --train-lm --lm-lr 3e-4 --max-length 77 \
   --num-queries 32 --query-dim 256 --query-heads 8 --query-layers 4 \
-  --final-test
+  --batch-size 16 --max-vram-gib 5 --cpu-threads 2 --image-workers 1 \
+  --early-stopping-patience 5 --test-every-epochs 5 --final-test
 ```
 
-実装と小さなrandom OPTによるCPU検証まで完了。実データの学習・精度比較・速度比較は未実施で、固定長prefixだけを根拠に高速化したとは判断しない。CLIP・LMの事前学習とCOCOの重複は未確認。
+prefix短縮による精度・速度の違いは、共通splitの実測結果で比較する。事前学習の利用は画像encoderのみで、言語decoder・connectorはスクラッチ学習する。
 
 </details>
 
@@ -538,23 +690,27 @@ LMも固定する場合は`--freeze-lm`。その場合もprojectorは学習す�
 
 **原論文との差分**：web-scale・全体スクラッチ事前学習を、事前学習済み画像encoderとCOCO 20kでの小型decoder学習へ変更。原著のcaption用256 queriesは32、global batch 65,536は単一processの32組とする。同一画像の複数captionに対するmulti-positive化と、2方向の対照lossの平均（原著式(2)は和）も本実装の定義として区別する。分散all-gatherやqueueは使用しない。自作decoderの生成はAと同じprefix再計算方式で、KV cacheは未実装。事前学習の重複に関する注記は画像encoderの設定に従う。
 
-実行例（repository rootから。同じ構成・seed・更新範囲で2条件を比較）：
+同じ構成・seed 42・画像encoder凍結で、対照損失あり→caption-onlyを順番に実行する。実効batch 32を分割せず、学習率3e-4・FP32重み＋BF16演算、最大100 epochs、val毎epoch・patience 5・min_delta 0.005、testは5 epochsごと。
+
+実行例（repository rootから。同時並列にはせず1本ずつ実行）：
 
 ```bash
 .venv/bin/python vision_language/101_image_captioning/exp10104_arch_comparison/run.py train \
-  --model F --name f_clip384_frozen_caption_only \
+  --model F --name f_384_clip_backbone_frozen_coca_caption_contrastive \
   --backbone vit_base_patch16_clip_224.openai --freeze-backbone --batch-size 32 \
   --layers 4 --unimodal-layers 2 --caption-queries 32 \
-  --loss coca --loss-options '{"caption_weight":2,"contrastive_weight":0}' --final-test
+  --max-vram-gib 5 --cpu-threads 2 --image-workers 1 --early-stopping-patience 5 --test-every-epochs 5 \
+  --loss coca --loss-options '{"caption_weight":2,"contrastive_weight":1}' --final-test
 
 .venv/bin/python vision_language/101_image_captioning/exp10104_arch_comparison/run.py train \
-  --model F --name f_clip384_frozen_caption_contrastive \
+  --model F --name f_384_clip_backbone_frozen_coca_caption_only \
   --backbone vit_base_patch16_clip_224.openai --freeze-backbone --batch-size 32 \
   --layers 4 --unimodal-layers 2 --caption-queries 32 \
-  --loss coca --loss-options '{"caption_weight":2,"contrastive_weight":1}' --final-test
+  --max-vram-gib 5 --cpu-threads 2 --image-workers 1 --early-stopping-patience 5 --test-every-epochs 5 \
+  --loss coca --loss-options '{"caption_weight":2,"contrastive_weight":0}' --final-test
 ```
 
-実装と小さなrandomモデルによるCPU検証まで完了。実データの学習・精度比較・GPU上の容量と速度の計測は未実施。
+caption-onlyもモデル構造・初期値・caption lossの係数2を揃え、対照損失の有無を比較する。公開の事前学習済み言語モデルは使用しない。
 
 </details>
 
@@ -580,13 +736,14 @@ LMも固定する場合は`--freeze-lm`。その場合もprojectorは学習す�
 
 ```bash
 .venv/bin/python vision_language/101_image_captioning/exp10104_arch_comparison/run.py train \
-  --model G --name g_clip384_frozen_rfi_keep070 \
+  --model G --name g_384_clip_backbone_frozen_rfi_keep070_trainable \
   --backbone vit_base_patch16_clip_224.openai --freeze-backbone \
   --rfi-stages 2 5 8 --rfi-keep-ratio 0.7 --rfi-scorer-dim 128 \
-  --final-test
+  --batch-size 16 --max-vram-gib 5 --reserve-free-gib 3 --cpu-threads 2 --image-workers 1 \
+  --early-stopping-patience 5 --test-every-epochs 5 --log-interval-seconds 300 --final-test
 ```
 
-対応対象はnative timm ViTと標準attention maskを受け取るblockに限定する。`--disable-rfi`はtimmの元のforwardへ戻す検証用設定で、同一重みのAとの一致をCPUテストで確認している。実装と小さなrandom ViTによるCPU検証まで完了し、実データの学習・精度比較・GPU時間／VRAM計測は未実施。token数の削減だけを根拠に速度改善したとは判断しない。
+対応対象はnative timm ViTと標準attention maskを受け取るblockに限定する。`--disable-rfi`はtimmの元のforwardへ戻す検証用設定で、同一重みのAとの一致をCPUテストで確認している。学習条件は画像encoder凍結・refinementとdecoderをランダム初期化、実効batch 32（micro-batch 16を2回蓄積）、学習率3e-4・seed 42。FP32重み＋BF16演算、val毎epoch・patience 5・min_delta 0.005、testは5 epochsごと。CPUメモリ上限8 GiB・swapなし、CPU 2 cores相当で実行する。実サイズの学習1更新では最大予約VRAM約1.65 GiBを確認したが、全学習の最大値・生成速度・精度は未確定。token数の削減だけを根拠に速度改善したとは判断しない。
 
 </details>
 
@@ -602,25 +759,90 @@ LMも固定する場合は`--freeze-lm`。その場合もprojectorは学習す�
 | Denoising | 全text位置のx0 embeddingを同時予測。正解の長さ・EOS位置・PAD maskをattentionへ渡さない。embeddingとLM headの重みを共有し、最終logitsのargmaxで離散tokenへ戻す |
 | Loss | x0予測MSE＋denoised token CE＋clean embedding復元CE（既定の係数は各1）。MSEのtarget embeddingはstop-gradient。各captionの有効位置で平均してからbatch平均し、microbatch蓄積に対応 |
 | 特殊token | 既知BOSはloss対象外。EOSと固定長末尾のPADは学習し、PAD embeddingも更新する。DiffCapに倣って既定ではUNK targetをloss対象外とするが、生成logitsからUNKを禁止する処理は入れない |
-| Sampling | cosine T=2,000を既定とし、DDIM eta=0・100回のdenoisingを初期設定とする。`--diffusion-sampler ddpm --sampling-steps 2000`で隣接stepのfixed-small DDPMにも対応。step数はvalで調整し、testで選ばない |
+| Sampling | cosine T=2,000・DDIM eta=0・100回のdenoisingを使用し、各stepのx0予測をLM headのargmax tokenのembeddingへ戻す。旧runの離散化なしは保存設定から復元する。`--diffusion-sampler ddpm --sampling-steps 2000`で隣接stepのfixed-small DDPMにも対応。step数はvalで調整し、testで選ばない |
 | 評価の再現性 | `sampling_seed + image_id`に対応するprivate RNGを使用。共通評価器がIDを渡すため、batch順序・分割でsampling seedが変わらない。IDなしの直接generateはbatch内indexを使用。モデルのglobal RNGは変更しない |
 | 生成文の長さ | 画像のみから固定長latentを生成し、最初に予測したEOS以降をPADへ置換。参照文の長さを使わず、EOSの強制追加・反復語の削除・候補のGTによる選別は行わない |
 | 計算・保存 | 画像encoderとglobal prefix射影は生成時に画像ごとに1回だけ実行。denoiserはsampling回数分実行する。全位置の反復更新であり、自己回帰decoderのKV cacheは使わない。scheduleは設定から復元しcheckpointへ複製しない |
 
 **原条件との差分**：原著のBPE語彙・CLIP global特徴／BERT規模の設定を、A共通の固定単語語彙・mean patch prefix・小型random denoiser・20k trainへ変更する。clean embedding復元CEとMSE targetのstop-gradient、BOS固定、EOSを必ず保持する共通tokenizer、DDIMの省step samplingも本実装の設定として区別する。原著の変分目的全体を完全再現したものとはしない。PADを除外するAのNTP lossとは教師対象・生成方式も異なる。
 
-実行例（repository rootから。sampling条件は暫定設定で、実測による選定は未実施）：
+実行例（repository rootから。修正版の条件。旧runのログ・重み・結果は別名で保持）：
 
 ```bash
 .venv/bin/python vision_language/101_image_captioning/exp10104_arch_comparison/run.py train \
-  --model H --name h_clip384_frozen_continuous_diffusion_ddim100 \
+  --model H --name h_384_clip_backbone_frozen_diffusion_head_ddim100 \
   --backbone vit_base_patch16_clip_224.openai --freeze-backbone \
   --dim 256 --layers 4 --heads 4 --max-length 40 \
-  --diffusion-steps 2000 --diffusion-sampler ddim --sampling-steps 100 --sampling-seed 42 \
+  --diffusion-steps 2000 --diffusion-schedule cosine --diffusion-sampler ddim \
+  --sampling-steps 100 --sampling-seed 42 --diffusion-embedding-std 0.02 --diffusion-projection head \
+  --batch-size 32 --cpu-threads 6 --image-workers 4 --max-vram-gib 15 --reserve-free-gib 3 \
+  --early-stopping-patience 5 --test-every-epochs 5 --log-interval-seconds 300 \
   --loss continuous_diffusion --final-test
 ```
 
-実装と小さなrandomモデルによるCPU検証まで完了。実データの学習・精度／多様性・生成速度の比較は未実施。複数captionの生成やvalでのsampling条件選定も未実施で、非自己回帰であることだけを根拠に高速とは判断しない。
+学習は画像encoderのみ事前学習済み・凍結、denoiserとembeddingはランダム初期化。共通split・seed 42・実効batch 32・学習率3e-4・FP32重み＋BF16演算を使用する。最大100 epochs、val毎epoch・patience 5・min_delta 0.005、testは5 epochsごと。CPUは6 cores相当・4 workers、CPUメモリ上限20 GiB・swapなし、VRAM上限15 GiBとする。DDIM 100 stepsを今回の固定評価条件とし、testを使ったstep数の選択は行わない。生成処理の選択は下記のval診断に基づく。複数captionの評価や同条件での生成速度比較は未実施で、非自己回帰であることだけを根拠に高速とは判断しない。
+
+</details>
+
+<details>
+<summary>H: 学習率減衰の比較</summary>
+
+モデル構成・画像encoder凍結・共通split・語彙・loss・DDIM 100 stepsのhead投影・seed 42を固定し、学習率を下げた後に精度が改善するか比較する。
+
+| 条件 | 初期学習率 | ReduceLROnPlateauのpatience | early stoppingのpatience |
+|---|---:|---:|---:|
+| 基準のhead投影条件 | 3e-4 | 5 | 5 |
+| 学習率を早めに下げる条件 | 3e-4 | 2 | 5 |
+
+減衰率0.5・改善閾値CIDEr-D raw 0.005は共通。PyTorchのpatience 2は、改善なしの評価が3回続いた時点で減衰する。基準条件では減衰前に停止する場合があるため、比較条件では停止前に低い学習率で学習する機会を確保する。val全1,000画像を毎epoch評価し、条件とcheckpointの選択に使う。test全5,000画像は5 epochs間隔で記録し、条件選定には使わない。最大100 epochs・実効batch 32は維持する。
+
+比較条件のrun名は`h_384_clip_backbone_frozen_diffusion_head_ddim100_lrplateau_p2`。前掲Hの学習コマンドでこの`--name`と`--lr-scheduler-patience 2`を指定し、decoderをランダム初期化して学習する。減衰設定をcheckpointに保存し、valログにも`learning_rates`・`lr_reduced`を記録する。設定を指定しない旧runは従来の減衰条件を維持する。
+
+</details>
+
+<details>
+<summary>H: 生成品質低下の原因検証</summary>
+
+保存済みのval最良checkpoint（epoch 2）を固定し、共通splitのtrain／valからseed 1234で各128画像を抽出して診断した。ノイズ除去の検証は各画像の最初の参照文と3 noise seeds、生成指標はvalの全参照文を使う。以下は**診断用subsetの値で、最終test比較には含めない**。重みの更新は行っていない。[診断結果・抽出ID・生成文・checkpoint SHA-256](results/diagnostics/h_failure_analysis.json)。
+
+| 生成処理の変更（同一checkpoint・同一val 128画像） | CIDEr-D | BLEU-4 |
+|---|---:|---:|
+| 現行DDIM 100 steps・FP32 | 18.77 | <0.01 |
+| 現行DDIM 100 steps・BF16 | 19.54 | <0.01 |
+| 画像を別画像と入れ替え | 1.70 | <0.01 |
+| 画像特徴をゼロ化 | 2.13 | <0.01 |
+| 各stepでLM headのargmax tokenのembeddingへ置換 | 50.48 | 10.02 |
+| 各stepでユークリッド距離の最近傍embeddingへ置換 | 5.36 | <0.01 |
+| DDPM 2,000 steps・離散化なし | 19.90 | <0.01 |
+| DDPM 2,000 steps・各stepで最近傍embeddingへ置換 | 5.16 | <0.01 |
+
+**確認できた問題**：連続値の予測をそのまま反復する現行samplingは、途中でLM headによる離散tokenへの変換を行う場合より大きく劣る。学習済みの単語embeddingとsampling中の連続表現を対応させる処理が、生成品質を落とす一因になっている。ただし改善後も反復・文法誤りが残り、50.48を問題解決や手法の最終性能とはしない。最近傍変換だけでは改善しないことから、離散化を単純に追加するだけで十分とはいえない。
+
+**平均lossが低くても文章を生成できない理由**：診断valの全40位置の66.76%はPAD。ほぼ純粋なnoiseの`t=1999`でもPAD復元率は98.97%で、通常の単語token（特殊tokenを除く）の復元率は16.95%にとどまる。低noiseの`t=0`では単語復元率95.19%。強いnoiseでは単語のCEが4.44なのに、PAD・EOSを含む教師対象全体では1.40まで薄まる。lossの低下は、画像から適切な構文の文章を生成できることを意味しない。
+
+**主因として支持されなかった項目**：画像入れ替えで精度が落ちるため画像条件は利用されている。BF16→FP32、DDIM 100→DDPM 2,000でも大幅には改善せず、精度形式やstep不足だけでは説明できない。画像射影・token embedding・timestep・denoiser・出力射影には有限かつ非ゼロの勾配を確認した。既知の正解embeddingでのDDIM更新式の最大絶対誤差は`2.4e-7`、最終x0復元の誤差は0だった。これらは全実装の正しさを保証する検証ではない。
+
+**学習設計で要検証の差分**：[原著者のsampling](https://github.com/arealgoodname/DiffCap/blob/main/diffusion.py)は各stepで最近傍embeddingへ変換する。また、[原著者のword embedding](https://github.com/arealgoodname/DiffCap/blob/main/model.py)は`nn.Embedding`の既定初期化（標準偏差1）だが、本実装は標準偏差0.02。初期信号分散は1/2,500となる。同じcosine scheduleに限って比較すると、信号対雑音比が1以上のtimestepの割合は標準偏差1なら49.60%、0.02なら0.70%であり、学習開始時から大半のtimestepで単語情報がnoiseに埋もれる設計だった。ただし、後述の対照学習では標準偏差1への変更だけで精度は改善せず、この初期化差だけを品質低下の原因とは判断しない。
+
+**対照学習と採用した修正**：同じseed 42・train全20,000画像／100,054 captionsで学習し、前述と同じval 128画像で比較した。凍結CLIPのmean patch特徴のみRAMで再利用し、画像encoder以外の重みは各条件でランダム初期化した。以下は各条件のepoch 3の値。loss・容量の比較も含め、原DiffCapの完全再現や最終test精度の比較ではない。
+
+| 条件 | CIDEr-D（各stepでhead投影） |
+|---|---:|
+| 旧初期化0.02・旧loss・幅256／4層 | 47.89 |
+| embedding初期stdだけ1へ変更 | 17.50 |
+| 初期std 1＋MSE targetへの勾配を残す・clean CE中心のloss | 24.11 |
+| 初期std 0.02・noise scheduleをsqrtへ変更 | 49.57 |
+| 初期std 0.02・MSE targetへの勾配だけ残す | 46.30 |
+| 初期std 0.02・PADのloss重みを0.1へ変更 | 44.85 |
+| 初期std 0.02・幅768／12層へ拡大 | 46.25 |
+
+旧初期化・旧lossの**同じepoch 4の重み**では、離散化なしのCIDEr-Dが5.04、各stepのhead投影では51.91。旧生成ではepoch 2以降にvalが悪化する一方、head投影ではepoch 4で再び改善していた。したがって、連続表現をtoken embeddingへ戻さず反復するsamplingが、生成品質とvalに基づく停止・checkpoint選択を損ねる一因と確認できる。
+
+採用する変更は**各stepでのhead投影**に絞る。初期化0.02・cosine schedule・既存loss・幅256／4層・共通split・学習率は維持する。ほかの変更は、単一seed・初期3〜4 epochsの比較で優位性を確立できなかったため採用しない。新runは部分学習の重みを引き継がず、画像encoder以外をランダム初期化し、共通val全1,000画像で毎epoch評価・最大100 epochs／patience 5で学習する。最終test全5,000画像はval最良checkpointで評価する。
+
+共通val全1,000画像でも通常の画像入力・共通評価器で確認し、診断学習4 epochsのhead投影条件はCIDEr-D **44.53**・BLEU-4 **8.97**だった（[検証結果](results/diagnostics/h_repair_full_val.json)）。これは修正版の動作・学習確認であり、新runの最終結果ではない。
+
+[初期化・lossの対照結果](results/diagnostics/h_repair_ablation.json)／[schedule・勾配・PAD重みの対照結果](results/diagnostics/h_repair_followup.json)／[容量の対照結果](results/diagnostics/h_capacity_ablation.json)。診断と旧学習のログは`runs/h_repair_diagnostics/`と旧runに保持する。旧checkpointは設定キーを追加せず従来の生成を復元し、新runは初期化・schedule・投影方式を設定に保存する。**ここでの改善を原DiffCapの性能や修正版の最終精度とは解釈しない。**
 
 </details>
 
@@ -647,14 +869,17 @@ LMも固定する場合は`--freeze-lm`。その場合もprojectorは学習す�
 
 ```bash
 .venv/bin/python vision_language/101_image_captioning/exp10104_arch_comparison/run.py train \
-  --model I --name i_clip384_frozen_masked_diffusion16_shift0333 \
+  --model I --name i_384_clip_backbone_frozen_masked_diffusion16_shift0333_lrplateau_p2 \
   --backbone vit_base_patch16_clip_224.openai --freeze-backbone \
   --dim 256 --layers 4 --heads 4 --max-length 40 \
   --sampling-steps 16 --mask-schedule-shift 0.3333333333333333 --minimum-mask-rate 0.01 \
+  --batch-size 32 --lr 3e-4 --seed 42 --lr-scheduler-patience 2 \
+  --early-stopping-patience 5 --test-every-epochs 5 --log-interval-seconds 300 \
+  --max-vram-gib 15 --reserve-free-gib 3 --cpu-threads 6 --image-workers 4 \
   --loss masked_diffusion --final-test
 ```
 
-実装と小さなrandomモデルによるCPU検証まで完了。実データの学習・精度・sampling step数ごとの速度比較は未実施。Hとの比較では、連続／離散の違いに加え、timestep入力・loss・Prefix-DLM maskの差も含まれることを明示する。
+学習条件は共通train 20,000画像・100,054 captions／val 1,000画像／test 5,000画像。画像encoderのみ事前学習済み・凍結とし、caption denoiserはランダム初期化する。H最良条件と同じ実効batch 32、FP32重み＋BF16演算、最大100 epochs・val毎epoch・early stopping patience 5、学習率3e-4・減衰patience 2とする。CPUメモリ上限20 GiB・swapなしで実行し、学習ログをrun配下に保存する。sampling 16 steps・shift 1/3は今回の固定条件。sampling step数ごとの速度比較は未実施。Hとの比較では、連続／離散の違いに加え、timestep入力・loss・Prefix-DLM maskの差も含まれることを明示する。
 
 </details>
 
