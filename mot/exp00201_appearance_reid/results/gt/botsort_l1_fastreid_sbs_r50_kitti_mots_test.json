@@ -1,0 +1,44 @@
+{
+ "botsort_l1_fastreid_sbs_r50_th0.6": {
+  "config": {
+   "track_thresh": 0.6,
+   "low_thresh": 0.1,
+   "match_thresh": 0.8,
+   "second_thresh": 0.5,
+   "unconfirmed_thresh": 0.7,
+   "track_buffer": 30,
+   "fuse_score": true,
+   "min_box_area": 10.0,
+   "max_aspect": 1.6,
+   "duplicate_iou": 0.85,
+   "with_reid": true,
+   "proximity_thresh": 0.5,
+   "appearance_thresh": 0.25,
+   "feat_alpha": 0.9,
+   "new_track_thresh": 0.7
+  },
+  "tracker": "botsort",
+  "detector": "gt",
+  "feature": "l1_fastreid_sbs_r50",
+  "metrics": {
+   "car": {
+    "HOTA": 93.5109930018433,
+    "DetA": 100.0,
+    "AssA": 87.44305812190784,
+    "LocA": 100.0,
+    "MOTA": 98.48050815792752,
+    "IDSW": 122.0,
+    "IDF1": 91.30651388715904
+   },
+   "pedestrian": {
+    "HOTA": 95.41857705679249,
+    "DetA": 100.0,
+    "AssA": 91.04704847543047,
+    "LocA": 100.0,
+    "MOTA": 97.28114729608605,
+    "IDSW": 91.0,
+    "IDF1": 94.5622945921721
+   }
+  }
+ }
+}

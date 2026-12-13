@@ -1,0 +1,30 @@
+{
+ "path_consistency_l8_path_consistency_th0.3": {
+  "config": {
+   "det_thr": 0.3,
+   "null_threshold": 0.3,
+   "activate_thresh": 0.0,
+   "hist_len": 47,
+   "len2": 4,
+   "motion_hist_len": 30,
+   "appear_weight": 1.0,
+   "motion_weight": 1.0,
+   "confi_motion_weight": 10.0,
+   "window_size": 64
+  },
+  "tracker": "path_consistency",
+  "detector": "gtr_cnxtb_dinov3_bighead640s4_frames_cls8_ep100_const",
+  "feature": "l8_path_consistency",
+  "metrics": {
+   "pedestrian": {
+    "HOTA": 47.360256027054795,
+    "DetA": 37.242161561910976,
+    "AssA": 61.09623087432033,
+    "LocA": 81.96720127620155,
+    "MOTA": 37.26678242878782,
+    "IDSW": 163.0,
+    "IDF1": 54.77519560901554
+   }
+  }
+ }
+}

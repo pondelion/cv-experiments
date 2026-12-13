@@ -59,15 +59,15 @@ def main() -> None:
             # (MOT17-02 で、最後の 2 枚のまとまりの枠が最大 1 画素ずれた)ので、同じ区切りにそろえた範囲を推論し、セットの範囲を使う
             first = seq.image_paths()[0]
             video = sorted(first.parent.glob("*" + first.suffix))
-            s0 = (seq.first_frame - 1) // a.batch_size * a.batch_size
-            s1 = min(-(-(seq.first_frame - 1 + seq.num_frames) // a.batch_size) * a.batch_size, len(video))
-            assert video[seq.first_frame - 1] == first and len(video) == len(saved["frames"])
+            s0 = seq.start_index // a.batch_size * a.batch_size
+            s1 = min(-(-(seq.start_index + seq.num_frames) // a.batch_size) * a.batch_size, len(video))
+            assert video[seq.start_index] == first and len(video) == len(saved["frames"])
             frames = detect_video(seg, cfg, video[s0:s1], saved["labels"], saved["min_score"], a.batch_size, a.workers,
                                   saved.get("mask_res", "orig"), with_features=True)
-            frames = frames[seq.first_frame - 1 - s0: seq.first_frame - 1 - s0 + seq.num_frames]
+            frames = frames[seq.start_index - s0: seq.start_index - s0 + seq.num_frames]
             out = {k: ([], [], []) for k in ("f3", "f4")}
             for t, dets in enumerate(frames):
-                ref = saved["frames"][seq.first_frame - 1 + t]
+                ref = saved["frames"][seq.start_index + t]
                 used = set()
                 for j, r in enumerate(ref):  # 保存した検出ごとに、推論し直した予測から同じものを探す
                     hit = next((i for i, d in enumerate(dets) if i not in used and same_detection(r, d)), None)

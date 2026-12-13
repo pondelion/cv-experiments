@@ -1,0 +1,35 @@
+{
+ "botsort_noreid_nofeat_th0.6": {
+  "config": {
+   "track_thresh": 0.6,
+   "low_thresh": 0.1,
+   "match_thresh": 0.8,
+   "second_thresh": 0.5,
+   "unconfirmed_thresh": 0.7,
+   "track_buffer": 30,
+   "fuse_score": true,
+   "min_box_area": 10.0,
+   "max_aspect": 1.6,
+   "duplicate_iou": 0.85,
+   "with_reid": false,
+   "proximity_thresh": 0.5,
+   "appearance_thresh": 0.25,
+   "feat_alpha": 0.9,
+   "new_track_thresh": 0.7
+  },
+  "tracker": "botsort_noreid",
+  "detector": "gt",
+  "feature": "nofeat",
+  "metrics": {
+   "pedestrian": {
+    "HOTA": 75.8242931590464,
+    "DetA": 93.07017697827318,
+    "AssA": 61.78756906930446,
+    "LocA": 95.95203756227193,
+    "MOTA": 97.03839252402864,
+    "IDSW": 682.0,
+    "IDF1": 75.2443920354301
+   }
+  }
+ }
+}

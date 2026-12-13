@@ -58,6 +58,7 @@ class Walker(QuasiDenseMethod):
             chunk: 1 回に GPU に通す切り出しの数(結果は変わらない)。
             eval_batch: 評価の batch の大きさ。
             workers: 読み込みの並列の数。
+            train_boxes: 学習の候補の枠。"det" = 保存した検出(予測の枠)+ 正解の枠、"gt" = 正解の枠だけ。
         """
         batch_size: int = 16
         tau: float = 0.05
@@ -70,6 +71,7 @@ class Walker(QuasiDenseMethod):
         chunk: int = 64
         eval_batch: int = 256
         workers: int = 6
+        train_boxes: str = "det"
 
     # 長さ: 論文の DanceTrack の 12 エポックを、1 本 3 時間の上限(README)に合わせて 3 エポック(0.25 倍)にする(1 エポック約
     # 1,200 回 × 2.6〜3.4 秒、GPU を分け合った状態の実測)。warmup も同じ割合(全体の 1/12)

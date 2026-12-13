@@ -1,0 +1,105 @@
+{
+  "mmpose": {
+    "path": "vendor/mmpose",
+    "url": "https://github.com/open-mmlab/mmpose.git",
+    "commit": "759b39c13fea6ba094afc1fa932f51dc1b11cbf9",
+    "files": {
+      "mmpose/models/heads/heatmap_heads/heatmap_head.py": "f423d2c11139b8c1405ba2329bd503355ad3bc333ffb02566d2be066f7796dc8",
+      "mmpose/models/heads/coord_cls_heads/simcc_head.py": "e3452807a64f0f452e024559dc34a5d2d0263b3b3c4f90048d7c2a1cf8fea15d",
+      "mmpose/models/heads/coord_cls_heads/rtmcc_head.py": "daf3c300f6a08e039a036416964cd371efdb795fd230c20a04428f2961c3de1e",
+      "mmpose/models/utils/rtmcc_block.py": "622575dd63dbb024e886066f8f2bc013df87814cb59cb0ea126bcd84b996ae64",
+      "mmpose/models/heads/regression_heads/integral_regression_head.py": "fbc079f25993338b4613aa1b6c5a3984b4fcd92ee7b13cfa4375d62b3481a07e",
+      "mmpose/models/heads/regression_heads/dsnt_head.py": "877a9ad5d9811822067d4dde4f2cec272fcc4a651bc8a48dac38c12c04ca00a9",
+      "mmpose/models/losses/regression_loss.py": "62b26c36b7117b9aa3871931d26b8a53d3ef5cf089b6ccb1aa97b129278b8fbb",
+      "mmpose/codecs/utils/refinement.py": "7868752e0dd383b5e072ada7b14ac5f455445349e9f5c6ba981a16585afbc2d9"
+    }
+  },
+  "ProbPose": {
+    "path": "vendor/ProbPose",
+    "url": "https://github.com/paingoat/ProbPose.git",
+    "commit": "1b20a3000e461d795625af02836a00e0511c23c3",
+    "files": {
+      "mmpose/models/heads/hybrid_heads/probmap_head.py": "12eebce0540231af0a333b35b3162fa8db5b628d6ccc31f0b63a1cf8d92c0687",
+      "mmpose/codecs/probmap.py": "e9c9020693d3ed91766daa3265706b70d1c372b90b820ea1f60de26ed0bfa390"
+    }
+  },
+  "BBoxMaskPose": {
+    "path": "vendor/BBoxMaskPose",
+    "url": "https://github.com/MiraPurkrabek/BBoxMaskPose.git",
+    "commit": "49a070a6f8396147323b1c4959474077dbe2ce8e",
+    "files": {
+      "pmpose/api.py": "2920f6d69ebb9c736dd73a6f9f92e502d053b9ab42fff36e8baacc2e35a5177a",
+      "pmpose/mm_utils.py": "6a22e8e36d87c2f2c09750d101007f93d6a27e6ab1163964f081c2e4925b893b"
+    }
+  },
+  "SAR": {
+    "path": "vendor/SAR",
+    "url": "https://github.com/kennethwdk/SAR.git",
+    "commit": "8614f61404cc06c62c80326a55ed1e364675be4e",
+    "files": {
+      "SAR/model.py": "98601a1dff6837d02b3365b2f87b4426d84e54bb94e2fd519b64d2f6ec4aa17a",
+      "configs/coco-res50.py": "b6d52465ad64d8c66b23f60915c908cf5422ba373d32f2ddf4b16054fa5b61a5"
+    }
+  },
+  "regression-without-softarg": {
+    "path": "vendor/regression-without-softarg",
+    "url": "https://github.com/ca-joe-yang/regression-without-softarg.git",
+    "commit": "b391d21aae976fdeecbc22285aae8702faecd00e",
+    "files": {
+      "trainers/losses/taskLoss.py": "3868cba7d6ec1bebb0e6d944a5f60841639d01c9e463a2e2dc1579916a82498d",
+      "trainers/losses/smoothL1Loss.py": "5f1eafc8d1649bc4e7067aae7ba0b35b42026ce337f3c2c9fed595cb5fe9e0aa",
+      "trainers/losses/utils.py": "5179614d29b77579d9e90db87c324408731cc7c8b50c09c668033f11c1dee2d1"
+    }
+  },
+  "ED-Pose": {
+    "path": "vendor/ED-Pose",
+    "url": "https://github.com/IDEA-Research/ED-Pose.git",
+    "commit": "4afc5beb94196444554e084df8457199a9ce5a91",
+    "files": {
+      "models/edpose/edpose.py": "f04f3f9f93514ad0def6cbcfcd07da479f049eda5de39afde72c8a25466c9369",
+      "models/edpose/criterion.py": "66b104952dc97ce03297cafd73d9e91351aaa8a24052b99f315c5ea15a1e60fe",
+      "models/edpose/transformer.py": "37f65343a9232ce15b92eb923a11f62c548604c8873ff31bb33901b51e593c9a",
+      "models/edpose/matcher.py": "9ac4d65d407f55ff5991c6c7b93c35fbd53493ef3b0c8f240bded100754e343f"
+    }
+  },
+  "res-loglikelihood-regression": {
+    "path": "vendor/res-loglikelihood-regression",
+    "url": "https://github.com/Jeff-sjtu/res-loglikelihood-regression.git",
+    "commit": "203dc3195ee5a11ed6f47c066ffdb83247511359",
+    "files": {
+      "rlepose/models/criterion.py": "417f3202f6b30d3647df4a6abd4c3d9ce14245009ec9bb385861862bc643413a",
+      "rlepose/models/regression_nf.py": "e031d2f5b35ba46189c20ca694ef6e25bba1a9958a1fe04850668dade6a96bb8",
+      "rlepose/models/layers/real_nvp.py": "cb2ad319334c9951e340e00b7d64170b48fbf431fcb82950a79ae5df6c449e6f"
+    }
+  },
+  "dsntnn": {
+    "path": "vendor/dsntnn",
+    "url": "https://github.com/anibali/dsntnn.git",
+    "commit": "779631f80ad13da6332276b69acfc04669e49cbe",
+    "files": {
+      "dsntnn/__init__.py": "428c5e93274ee65cbfc35ff460087b6dcd1385207af456f768c9f1336822f615",
+      "examples/basic_usage.md": "0fc0571f72a62208448a45b8f6d79e7f006950dd764dea201635804a9ce134d6"
+    }
+  },
+  "MedicalDataAugmentationTool-HeatmapRegression": {
+    "path": "vendor/MedicalDataAugmentationTool-HeatmapRegression",
+    "url": "https://github.com/christianpayer/MedicalDataAugmentationTool-HeatmapRegression.git",
+    "commit": "20560277bc4f2ed94f0fb49ad786e840bf0bf585",
+    "files": {
+      "hand_xray/network.py": "80dcb1a672a2d58aece0f7d516931041dd8f17f4fe87b45d15657cbaf5fb4f53",
+      "cep/network.py": "e3467f67aa45a3ec47b19801e5e56efadc993e8b6fb5afa1254910bd5f6bd389"
+    }
+  },
+  "ultralytics": {
+    "path": "vendor/ultralytics",
+    "url": "https://github.com/ultralytics/ultralytics",
+    "version": "8.4.211",
+    "commit": null,
+    "files": {
+      "ultralytics/cfg/models/26/yolo26-pose.yaml": "07ba82d9637023f261e526c38fa9aeb8ab05d911766ffd8cf4f48cd33f27188d",
+      "ultralytics/nn/modules/block.py": "913aa9c1fab22652832abc9a00232a8524993cbdc3473b0f2e6125355d608d64",
+      "ultralytics/nn/modules/head.py": "43220ade0c47ee3b8c349324c0e539d0cd276b6df7c2282b83dab637d2e2a957",
+      "ultralytics/utils/loss.py": "7a3be83c56725e02bc23f8bcb486daf287f964e827644ab9c232f62c3e412724"
+    }
+  }
+}

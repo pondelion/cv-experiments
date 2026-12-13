@@ -10,27 +10,31 @@
    "fuse_score": true,
    "min_box_area": 100.0,
    "max_aspect": 1.6,
-   "duplicate_iou": 0.85
+   "duplicate_iou": 0.85,
+   "with_reid": false,
+   "proximity_thresh": 0.5,
+   "appearance_thresh": 0.25,
+   "feat_alpha": 0.9
   },
   "detector": "gtr_cnxtb_dinov3_bighead640s4_frames_cls8_ep100_const",
   "metrics": {
    "car": {
-    "HOTA": 50.92254676555509,
-    "DetA": 46.709681786982244,
-    "AssA": 57.21677833385308,
-    "LocA": 77.3404008706179,
-    "MOTA": 46.991468343062415,
-    "IDSW": 53.0,
-    "IDF1": 65.26677718425738
+    "HOTA": 58.69621524487971,
+    "DetA": 56.460022533557606,
+    "AssA": 61.710807877085585,
+    "LocA": 83.20400395076302,
+    "MOTA": 63.40368208352043,
+    "IDSW": 85.0,
+    "IDF1": 72.62247838616715
    },
    "pedestrian": {
-    "HOTA": 11.430770465831483,
-    "DetA": 7.262766592422302,
-    "AssA": 18.01521027408446,
-    "LocA": 67.7883372716938,
-    "MOTA": -77.00534759358288,
-    "IDSW": 0.0,
-    "IDF1": 0.6006006006006006
+    "HOTA": 32.61859658657353,
+    "DetA": 20.959713359197032,
+    "AssA": 51.771488342816795,
+    "LocA": 75.36874575166847,
+    "MOTA": 3.2085561497326207,
+    "IDSW": 1.0,
+    "IDF1": 44.31137724550898
    }
   }
  },
@@ -45,27 +49,31 @@
    "fuse_score": true,
    "min_box_area": 100.0,
    "max_aspect": 1.6,
-   "duplicate_iou": 0.85
+   "duplicate_iou": 0.85,
+   "with_reid": false,
+   "proximity_thresh": 0.5,
+   "appearance_thresh": 0.25,
+   "feat_alpha": 0.9
   },
   "detector": "gtr_cnxtb_dinov3_bighead640s4_frames_cls8_ep100_const",
   "metrics": {
    "car": {
-    "HOTA": 50.861004696034726,
-    "DetA": 46.71784707418297,
-    "AssA": 57.07745778292055,
-    "LocA": 77.3638514266571,
-    "MOTA": 47.17108217332734,
-    "IDSW": 56.0,
-    "IDF1": 64.96368336821371
+    "HOTA": 58.70035008533817,
+    "DetA": 56.5959370276445,
+    "AssA": 61.57610616823605,
+    "LocA": 83.2308052133704,
+    "MOTA": 63.72923215087562,
+    "IDSW": 88.0,
+    "IDF1": 72.36477755215064
    },
    "pedestrian": {
-    "HOTA": 11.705065101556677,
-    "DetA": 7.888729499579925,
-    "AssA": 17.39415115651225,
-    "LocA": 67.7883372716938,
-    "MOTA": -65.24064171122996,
-    "IDSW": 0.0,
-    "IDF1": 0.6430868167202572
+    "HOTA": 32.52251774126162,
+    "DetA": 23.397336523672433,
+    "AssA": 46.32829548568322,
+    "LocA": 75.32834318582383,
+    "MOTA": 14.973262032085561,
+    "IDSW": 2.0,
+    "IDF1": 45.01607717041801
    }
   }
  },
@@ -80,27 +88,31 @@
    "fuse_score": true,
    "min_box_area": 100.0,
    "max_aspect": 1.6,
-   "duplicate_iou": 0.85
+   "duplicate_iou": 0.85,
+   "with_reid": false,
+   "proximity_thresh": 0.5,
+   "appearance_thresh": 0.25,
+   "feat_alpha": 0.9
   },
   "detector": "gtr_cnxtb_dinov3_bighead640s4_frames_cls8_ep100_const",
   "metrics": {
    "car": {
-    "HOTA": 50.33629009880896,
-    "DetA": 45.04465907380671,
-    "AssA": 57.78549172271653,
-    "LocA": 77.89415202680951,
-    "MOTA": 46.969016614279305,
-    "IDSW": 44.0,
-    "IDF1": 65.2948717948718
+    "HOTA": 58.26272812619112,
+    "DetA": 55.00394634111178,
+    "AssA": 62.2570414736525,
+    "LocA": 84.02181928589383,
+    "MOTA": 62.988325101032785,
+    "IDSW": 73.0,
+    "IDF1": 72.65504869297797
    },
    "pedestrian": {
-    "HOTA": 10.123952473854986,
-    "DetA": 7.066464038444799,
-    "AssA": 14.50875797670296,
-    "LocA": 70.20699836948111,
-    "MOTA": -48.1283422459893,
-    "IDSW": 0.0,
-    "IDF1": 0.0
+    "HOTA": 30.93293262285298,
+    "DetA": 21.771049377607767,
+    "AssA": 44.97927751524093,
+    "LocA": 76.29097037863343,
+    "MOTA": 21.390374331550802,
+    "IDSW": 1.0,
+    "IDF1": 44.927536231884055
    }
   }
  },
@@ -115,27 +127,31 @@
    "fuse_score": true,
    "min_box_area": 100.0,
    "max_aspect": 1.6,
-   "duplicate_iou": 0.85
+   "duplicate_iou": 0.85,
+   "with_reid": false,
+   "proximity_thresh": 0.5,
+   "appearance_thresh": 0.25,
+   "feat_alpha": 0.9
   },
   "detector": "gtr_cnxtb_dinov3_bighead640s4_frames_cls8_ep100_const",
   "metrics": {
    "car": {
-    "HOTA": 48.76829479833151,
-    "DetA": 42.04283372187318,
-    "AssA": 57.8509182648291,
-    "LocA": 78.70207684398916,
-    "MOTA": 45.453524921418946,
-    "IDSW": 17.0,
-    "IDF1": 64.37704026115343
+    "HOTA": 56.782414855094785,
+    "DetA": 51.88072903760242,
+    "AssA": 62.51192393349987,
+    "LocA": 85.26454047012572,
+    "MOTA": 59.901212393354285,
+    "IDSW": 28.0,
+    "IDF1": 71.81089525879636
    },
    "pedestrian": {
-    "HOTA": 9.219275427953423,
-    "DetA": 6.1065007705467,
-    "AssA": 13.933317620465527,
-    "LocA": 69.6890345488274,
-    "MOTA": -30.481283422459892,
-    "IDSW": 0.0,
-    "IDF1": 0.0
+    "HOTA": 29.97648229901332,
+    "DetA": 21.55116730705775,
+    "AssA": 42.65832267928031,
+    "LocA": 77.66499538521677,
+    "MOTA": 28.342245989304814,
+    "IDSW": 1.0,
+    "IDF1": 41.9753086419753
    }
   }
  },
@@ -150,27 +166,31 @@
    "fuse_score": true,
    "min_box_area": 100.0,
    "max_aspect": 1.6,
-   "duplicate_iou": 0.85
+   "duplicate_iou": 0.85,
+   "with_reid": false,
+   "proximity_thresh": 0.5,
+   "appearance_thresh": 0.25,
+   "feat_alpha": 0.9
   },
   "detector": "gtr_cnxtb_dinov3_bighead640s4_frames_cls8_ep100_const",
   "metrics": {
    "car": {
-    "HOTA": 46.7029618490886,
-    "DetA": 38.31041366086772,
-    "AssA": 57.972520898131805,
-    "LocA": 79.58434377703506,
-    "MOTA": 43.07364167040862,
-    "IDSW": 11.0,
-    "IDF1": 62.330041505653355
+    "HOTA": 54.181674962377315,
+    "DetA": 47.58789364425802,
+    "AssA": 61.89682655012564,
+    "LocA": 86.58253810115247,
+    "MOTA": 54.70363718006287,
+    "IDSW": 32.0,
+    "IDF1": 68.81028938906752
    },
    "pedestrian": {
-    "HOTA": 7.289618838079101,
-    "DetA": 4.686728045194636,
-    "AssA": 11.361916848002434,
-    "LocA": 71.82225586648376,
-    "MOTA": -24.06417112299465,
+    "HOTA": 27.394362881139156,
+    "DetA": 17.642209245456424,
+    "AssA": 43.30610308145689,
+    "LocA": 78.11741308783587,
+    "MOTA": 22.994652406417114,
     "IDSW": 0.0,
-    "IDF1": 0.0
+    "IDF1": 33.62068965517241
    }
   }
  },
@@ -185,27 +205,31 @@
    "fuse_score": true,
    "min_box_area": 100.0,
    "max_aspect": 1.6,
-   "duplicate_iou": 0.85
+   "duplicate_iou": 0.85,
+   "with_reid": false,
+   "proximity_thresh": 0.5,
+   "appearance_thresh": 0.25,
+   "feat_alpha": 0.9
   },
   "detector": "gtr_cnxtb_dinov3_bighead640s4_frames_cls8_ep100_const",
   "metrics": {
    "car": {
-    "HOTA": 43.35941617875997,
-    "DetA": 33.353804721340346,
-    "AssA": 57.20668265916492,
-    "LocA": 80.48057002231018,
-    "MOTA": 37.62909744050292,
-    "IDSW": 2.0,
-    "IDF1": 57.229740003040895
+    "HOTA": 49.97362261717287,
+    "DetA": 41.17959788860929,
+    "AssA": 60.76086265880487,
+    "LocA": 87.74312091145603,
+    "MOTA": 46.46385271665918,
+    "IDSW": 18.0,
+    "IDF1": 62.582555226599865
    },
    "pedestrian": {
-    "HOTA": 1.3154380582555592,
-    "DetA": 0.2494571138970785,
-    "AssA": 6.954887218045112,
-    "LocA": 80.17401683875785,
-    "MOTA": -2.6737967914438503,
+    "HOTA": 12.805168862104324,
+    "DetA": 2.162415598917249,
+    "AssA": 76.0860484544695,
+    "LocA": 83.63619791521737,
+    "MOTA": 2.6737967914438503,
     "IDSW": 0.0,
-    "IDF1": 0.0
+    "IDF1": 5.208333333333334
    }
   }
  },
@@ -220,18 +244,22 @@
    "fuse_score": true,
    "min_box_area": 100.0,
    "max_aspect": 1.6,
-   "duplicate_iou": 0.85
+   "duplicate_iou": 0.85,
+   "with_reid": false,
+   "proximity_thresh": 0.5,
+   "appearance_thresh": 0.25,
+   "feat_alpha": 0.9
   },
   "detector": "gtr_cnxtb_dinov3_bighead640s4_frames_cls8_ep100_const",
   "metrics": {
    "car": {
-    "HOTA": 38.117006983803854,
-    "DetA": 26.082932929782643,
-    "AssA": 56.26297663833686,
-    "LocA": 81.74604619397358,
-    "MOTA": 29.25460260440054,
-    "IDSW": 1.0,
-    "IDF1": 47.32534105002067
+    "HOTA": 43.48314500312494,
+    "DetA": 32.054192314410734,
+    "AssA": 59.02368589701159,
+    "LocA": 89.4188328715062,
+    "MOTA": 35.13695554557701,
+    "IDSW": 18.0,
+    "IDF1": 51.00759828212752
    },
    "pedestrian": {
     "HOTA": 0.0,
@@ -255,18 +283,22 @@
    "fuse_score": true,
    "min_box_area": 100.0,
    "max_aspect": 1.6,
-   "duplicate_iou": 0.85
+   "duplicate_iou": 0.85,
+   "with_reid": false,
+   "proximity_thresh": 0.5,
+   "appearance_thresh": 0.25,
+   "feat_alpha": 0.9
   },
   "detector": "gtr_cnxtb_dinov3_bighead640s4_frames_cls8_ep100_const",
   "metrics": {
    "car": {
-    "HOTA": 22.966345938073733,
-    "DetA": 9.087237034107117,
-    "AssA": 58.16497424207995,
-    "LocA": 82.62334805613011,
-    "MOTA": 9.856308935788055,
+    "HOTA": 25.58135396220654,
+    "DetA": 10.890127388696232,
+    "AssA": 60.209464325437445,
+    "LocA": 90.78193539554829,
+    "MOTA": 11.753480017961383,
     "IDSW": 0.0,
-    "IDF1": 18.097913322632426
+    "IDF1": 19.04284137654259
    },
    "pedestrian": {
     "HOTA": 0.0,
@@ -290,7 +322,11 @@
    "fuse_score": true,
    "min_box_area": 100.0,
    "max_aspect": 1.6,
-   "duplicate_iou": 0.85
+   "duplicate_iou": 0.85,
+   "with_reid": false,
+   "proximity_thresh": 0.5,
+   "appearance_thresh": 0.25,
+   "feat_alpha": 0.9
   },
   "detector": "gtr_cnxtb_dinov3_bighead640s4_frames_cls8_ep100_const",
   "metrics": {

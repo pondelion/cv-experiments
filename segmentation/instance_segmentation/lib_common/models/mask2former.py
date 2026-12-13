@@ -418,7 +418,8 @@ class Mask2Former(nn.Module):
 
     Args:
         num_classes: クラスの数(物体なしを含めない)。
-        backbone: timm のモデル名。
+        backbone: timm のモデル名。または作った backbone(stride 4・8・16・32 の 4 段の特徴の並びを返し、
+            feature_info.channels() を持つ。FC-CLIP の凍結した CLIP。models/vision_language/fcclip.py)。
         num_queries: クエリの数。
         dec_layers: transformer decoder の層の数(3 段の特徴を順番に使う)。
         nhead: decoder の注意の頭の数。
@@ -441,7 +442,8 @@ class Mask2Former(nn.Module):
         super().__init__()
         # stride 4・8・16・32 の 4 段(R50 では今までと同じ段の番号 (1, 2, 3, 4)。ConvNeXt などは番号が違うので stride で選ぶ。
         # 素の ViT は adapter で 4 段を作る。backbones/__init__.py の create_feature_backbone)
-        self.backbone = create_feature_backbone(backbone, pretrained, strides=(4, 8, 16, 32))
+        self.backbone = backbone if isinstance(backbone, nn.Module) else \
+            create_feature_backbone(backbone, pretrained, strides=(4, 8, 16, 32))
         decoders = {"fpn": PixelDecoder, "fpn_m2f": M2FPixelDecoder, "msdeform": DeformablePixelDecoder,
                     "unet": UnetPixelDecoder,
                     # UNet の確かめ用: 渡す特徴を 3×3 + GN + ReLU でそろえる / さらに UNet の幅を全部 256 にする

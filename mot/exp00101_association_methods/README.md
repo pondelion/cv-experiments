@@ -178,47 +178,47 @@ test の役のセットの結果:
 
 | 追跡の手法 | セグメンテーションのモデル | 学習のデータ | 閾値 | HOTA | DetA | AssA | LocA | MOTA | IDF1 | IDSW |
 |---|---|---|---|---|---|---|---|---|---|---|
-| ByteTrack | GTR 系 | COCO の画像(8 クラス・2,000 枚) | track_thresh 0.3(val で選択) | **55.5** | 50.9 | 63.8 | 77.0 | 54.4 | 71.9 | 57 |
-| ByteTrack | GTR 系 | COCO の画像(8 クラス・2,000 枚) | track_thresh 0.6(公式の値) | 48.6 | 40.5 | 61.0 | 78.7 | 45.9 | 65.7 | 9 |
-| ByteTrack | GTR 系 | VIPSeg のフレーム(8 クラス) | track_thresh 0.2(val で選択) | 55.4 | 50.8 | 63.6 | 77.3 | 55.4 | 72.3 | 38 |
-| ByteTrack | GTR 系 | VIPSeg のフレーム(8 クラス) | track_thresh 0.6(公式の値) | 44.3 | 35.6 | 58.1 | 79.0 | 40.5 | 60.9 | 7 |
-| ByteTrack | Mask2Former(MinVIS の画像のモデル) | VIPSeg のフレーム(8 クラス) | track_thresh 0.85(val で選択) | 48.0 | 43.0 | 56.8 | 75.8 | 43.7 | 63.4 | 99 |
-| ByteTrack | Mask2Former(MinVIS の画像のモデル) | VIPSeg のフレーム(8 クラス) | track_thresh 0.6(公式の値) | 46.0 | 42.9 | 53.1 | 74.8 | 32.9 | 58.3 | 224 |
-| SORT | GTR 系 | COCO の画像(8 クラス・2,000 枚) | det_thresh 0.3(val で選択) | 52.4 | 50.4 | 57.9 | 77.6 | 56.9 | 65.6 | 94 |
-| SORT | GTR 系 | COCO の画像(8 クラス・2,000 枚) | det_thresh 0(公式の値) | 25.0 | 30.0 | 23.0 | 76.4 | -34.6 | 24.5 | 1,227 |
-| SORT | GTR 系 | VIPSeg のフレーム(8 クラス) | det_thresh 0.3(val で選択) | 51.8 | 50.2 | 56.9 | 77.7 | 56.6 | 64.5 | 88 |
-| SORT | GTR 系 | VIPSeg のフレーム(8 クラス) | det_thresh 0(公式の値) | 13.5 | 21.6 | 9.3 | 76.5 | -106.5 | 10.8 | 2,179 |
-| SORT | Mask2Former(MinVIS の画像のモデル) | VIPSeg のフレーム(8 クラス) | det_thresh 0.9(val で選択) | 42.3 | 39.7 | 48.7 | 76.6 | 43.7 | 55.0 | 120 |
-| SORT | Mask2Former(MinVIS の画像のモデル) | VIPSeg のフレーム(8 クラス) | det_thresh 0(公式の値) | 27.2 | 32.5 | 24.3 | 75.0 | 0.8 | 29.5 | 602 |
-| OC-SORT | GTR 系 | COCO の画像(8 クラス・2,000 枚) | det_thresh 0.3(val で選択) | 53.0 | 50.9 | 58.6 | 77.5 | 57.2 | 66.9 | 89 |
-| OC-SORT | GTR 系 | COCO の画像(8 クラス・2,000 枚) | det_thresh 0.6(公式の値) | 49.3 | 41.3 | 61.6 | 78.9 | 48.3 | 66.1 | 15 |
-| OC-SORT | GTR 系 | VIPSeg のフレーム(8 クラス) | det_thresh 0.3(val で選択) | 54.4 | 50.5 | 61.8 | 77.6 | 57.1 | 70.6 | 61 |
-| OC-SORT | GTR 系 | VIPSeg のフレーム(8 クラス) | det_thresh 0.6(公式の値) | 44.7 | 37.0 | 56.7 | 79.4 | 43.0 | 61.0 | 17 |
-| OC-SORT | Mask2Former(MinVIS の画像のモデル) | VIPSeg のフレーム(8 クラス) | det_thresh 0.9(val で選択) | 43.7 | 39.6 | 50.3 | 76.1 | 43.4 | 60.5 | 105 |
-| OC-SORT | Mask2Former(MinVIS の画像のモデル) | VIPSeg のフレーム(8 クラス) | det_thresh 0.6(公式の値) | 40.9 | 40.4 | 43.4 | 75.6 | 39.5 | 54.2 | 187 |
+| ByteTrack | GTR 系 | COCO の画像(8 クラス・2,000 枚) | track_thresh 0.3(val で選択) | **65.9** | 63.9 | 68.7 | 84.2 | 73.3 | 80.2 | 84 |
+| ByteTrack | GTR 系 | COCO の画像(8 クラス・2,000 枚) | track_thresh 0.6(公式の値) | 58.0 | 51.6 | 65.5 | 87.1 | 59.4 | 73.6 | 17 |
+| ByteTrack | GTR 系 | VIPSeg のフレーム(8 クラス) | track_thresh 0.15(val で選択) | 64.7 | 62.5 | 67.8 | 84.0 | 72.5 | 78.6 | 72 |
+| ByteTrack | GTR 系 | VIPSeg のフレーム(8 クラス) | track_thresh 0.6(公式の値) | 52.6 | 45.0 | 61.7 | 87.4 | 51.7 | 67.7 | 15 |
+| ByteTrack | Mask2Former(MinVIS の画像のモデル) | VIPSeg のフレーム(8 クラス) | track_thresh 0.85(val で選択) | 55.2 | 52.7 | 58.4 | 82.0 | 60.0 | 70.7 | 169 |
+| ByteTrack | Mask2Former(MinVIS の画像のモデル) | VIPSeg のフレーム(8 クラス) | track_thresh 0.6(公式の値) | 53.0 | 52.1 | 54.9 | 80.6 | 51.9 | 65.3 | 307 |
+| SORT | GTR 系 | COCO の画像(8 クラス・2,000 枚) | det_thresh 0.4(val で選択) | 61.3 | 60.7 | 62.6 | 85.2 | 71.1 | 73.4 | 91 |
+| SORT | GTR 系 | COCO の画像(8 クラス・2,000 枚) | det_thresh 0(公式の値) | 30.5 | 36.7 | 26.9 | 83.2 | -18.5 | 27.5 | 1,453 |
+| SORT | GTR 系 | VIPSeg のフレーム(8 クラス) | det_thresh 0.3(val で選択) | 60.4 | 61.2 | 60.6 | 84.5 | 72.0 | 71.3 | 102 |
+| SORT | GTR 系 | VIPSeg のフレーム(8 クラス) | det_thresh 0(公式の値) | 16.3 | 26.0 | 11.0 | 82.3 | -91.8 | 12.2 | 2,545 |
+| SORT | Mask2Former(MinVIS の画像のモデル) | VIPSeg のフレーム(8 クラス) | det_thresh 0.9(val で選択) | 47.4 | 46.6 | 49.2 | 82.2 | 54.3 | 60.2 | 144 |
+| SORT | Mask2Former(MinVIS の画像のモデル) | VIPSeg のフレーム(8 クラス) | det_thresh 0(公式の値) | 31.7 | 38.0 | 27.7 | 80.3 | 13.1 | 32.6 | 689 |
+| OC-SORT | GTR 系 | COCO の画像(8 クラス・2,000 枚) | det_thresh 0.3(val で選択) | 62.1 | 62.2 | 62.9 | 84.6 | 72.2 | 73.8 | 104 |
+| OC-SORT | GTR 系 | COCO の画像(8 クラス・2,000 枚) | det_thresh 0.6(公式の値) | 58.0 | 51.5 | 65.8 | 87.1 | 59.7 | 72.9 | 21 |
+| OC-SORT | GTR 系 | VIPSeg のフレーム(8 クラス) | det_thresh 0.3(val で選択) | 63.3 | 61.7 | 65.8 | 84.4 | 73.0 | 78.2 | 68 |
+| OC-SORT | GTR 系 | VIPSeg のフレーム(8 クラス) | det_thresh 0.6(公式の値) | 52.3 | 45.7 | 60.1 | 87.3 | 52.8 | 67.1 | 21 |
+| OC-SORT | Mask2Former(MinVIS の画像のモデル) | VIPSeg のフレーム(8 クラス) | det_thresh 0.9(val で選択) | 49.5 | 46.7 | 53.1 | 81.9 | 54.4 | 66.1 | 133 |
+| OC-SORT | Mask2Former(MinVIS の画像のモデル) | VIPSeg のフレーム(8 クラス) | det_thresh 0.6(公式の値) | 46.8 | 47.6 | 47.0 | 81.2 | 51.8 | 59.6 | 222 |
 
 #### kitti_mots_test(car, pedestrian(person で代用)): pedestrian の結果
 
 | 追跡の手法 | セグメンテーションのモデル | 学習のデータ | 閾値 | HOTA | DetA | AssA | LocA | MOTA | IDF1 | IDSW |
 |---|---|---|---|---|---|---|---|---|---|---|
-| ByteTrack | GTR 系 | COCO の画像(8 クラス・2,000 枚) | track_thresh 0.3(val で選択) | 24.7 | 21.0 | 29.8 | 65.0 | -35.3 | 23.3 | 15 |
-| ByteTrack | GTR 系 | COCO の画像(8 クラス・2,000 枚) | track_thresh 0.6(公式の値) | 16.4 | 11.7 | 24.2 | 63.3 | -18.1 | 12.9 | 8 |
-| ByteTrack | GTR 系 | VIPSeg のフレーム(8 クラス) | track_thresh 0.2(val で選択) | **26.5** | 20.0 | 36.0 | 65.9 | -44.8 | 26.6 | 15 |
-| ByteTrack | GTR 系 | VIPSeg のフレーム(8 クラス) | track_thresh 0.6(公式の値) | 13.4 | 8.1 | 24.4 | 65.2 | -13.1 | 7.6 | 1 |
-| ByteTrack | Mask2Former(MinVIS の画像のモデル) | VIPSeg のフレーム(8 クラス) | track_thresh 0.85(val で選択) | 19.2 | 18.0 | 21.4 | 64.4 | -35.3 | 15.7 | 33 |
-| ByteTrack | Mask2Former(MinVIS の画像のモデル) | VIPSeg のフレーム(8 クラス) | track_thresh 0.6(公式の値) | 16.8 | 16.8 | 18.0 | 64.5 | -77.2 | 12.8 | 88 |
-| SORT | GTR 系 | COCO の画像(8 クラス・2,000 枚) | det_thresh 0.3(val で選択) | 23.7 | 20.0 | 28.6 | 65.0 | -36.4 | 22.1 | 27 |
-| SORT | GTR 系 | COCO の画像(8 クラス・2,000 枚) | det_thresh 0(公式の値) | 8.8 | 11.2 | 7.6 | 64.6 | -173.9 | 5.2 | 319 |
-| SORT | GTR 系 | VIPSeg のフレーム(8 クラス) | det_thresh 0.3(val で選択) | 24.2 | 20.3 | 29.8 | 65.7 | -35.1 | 22.1 | 18 |
-| SORT | GTR 系 | VIPSeg のフレーム(8 クラス) | det_thresh 0(公式の値) | 7.7 | 9.4 | 6.8 | 65.3 | -238.1 | 4.5 | 391 |
-| SORT | Mask2Former(MinVIS の画像のモデル) | VIPSeg のフレーム(8 クラス) | det_thresh 0.9(val で選択) | 16.5 | 15.6 | 18.3 | 64.8 | -27.5 | 13.1 | 34 |
-| SORT | Mask2Former(MinVIS の画像のモデル) | VIPSeg のフレーム(8 クラス) | det_thresh 0(公式の値) | 7.3 | 9.5 | 6.1 | 64.0 | -199.5 | 3.9 | 261 |
-| OC-SORT | GTR 系 | COCO の画像(8 クラス・2,000 枚) | det_thresh 0.3(val で選択) | 22.4 | 19.9 | 25.8 | 65.2 | -33.2 | 20.8 | 27 |
-| OC-SORT | GTR 系 | COCO の画像(8 クラス・2,000 枚) | det_thresh 0.6(公式の値) | 18.0 | 13.3 | 25.6 | 64.7 | -14.8 | 15.9 | 4 |
-| OC-SORT | GTR 系 | VIPSeg のフレーム(8 クラス) | det_thresh 0.3(val で選択) | 24.1 | 20.3 | 29.7 | 65.8 | -32.7 | 23.1 | 20 |
-| OC-SORT | GTR 系 | VIPSeg のフレーム(8 クラス) | det_thresh 0.6(公式の値) | 14.4 | 9.1 | 23.8 | 63.8 | -11.1 | 10.6 | 1 |
-| OC-SORT | Mask2Former(MinVIS の画像のモデル) | VIPSeg のフレーム(8 クラス) | det_thresh 0.9(val で選択) | 17.4 | 15.6 | 20.2 | 65.0 | -26.0 | 15.1 | 26 |
-| OC-SORT | Mask2Former(MinVIS の画像のモデル) | VIPSeg のフレーム(8 クラス) | det_thresh 0.6(公式の値) | 15.4 | 16.5 | 15.4 | 64.9 | -40.5 | 13.0 | 60 |
+| ByteTrack | GTR 系 | COCO の画像(8 クラス・2,000 枚) | track_thresh 0.3(val で選択) | 40.0 | 37.2 | 43.4 | 75.1 | 33.1 | 56.8 | 65 |
+| ByteTrack | GTR 系 | COCO の画像(8 クラス・2,000 枚) | track_thresh 0.6(公式の値) | 28.4 | 23.8 | 34.3 | 76.7 | 26.4 | 43.3 | 33 |
+| ByteTrack | GTR 系 | VIPSeg のフレーム(8 クラス) | track_thresh 0.15(val で選択) | **43.4** | 37.0 | 51.2 | 77.6 | 25.2 | 59.0 | 70 |
+| ByteTrack | GTR 系 | VIPSeg のフレーム(8 クラス) | track_thresh 0.6(公式の値) | 24.4 | 17.0 | 35.2 | 80.3 | 20.5 | 32.7 | 7 |
+| ByteTrack | Mask2Former(MinVIS の画像のモデル) | VIPSeg のフレーム(8 クラス) | track_thresh 0.85(val で選択) | 32.6 | 33.2 | 32.7 | 73.7 | 29.0 | 47.8 | 75 |
+| ByteTrack | Mask2Former(MinVIS の画像のモデル) | VIPSeg のフレーム(8 クラス) | track_thresh 0.6(公式の値) | 27.4 | 30.0 | 25.7 | 72.5 | -7.3 | 35.1 | 240 |
+| SORT | GTR 系 | COCO の画像(8 クラス・2,000 枚) | det_thresh 0.4(val で選択) | 39.1 | 36.5 | 42.4 | 75.4 | 39.0 | 57.0 | 43 |
+| SORT | GTR 系 | COCO の画像(8 クラス・2,000 枚) | det_thresh 0(公式の値) | 14.9 | 18.6 | 12.7 | 72.9 | -113.3 | 14.2 | 626 |
+| SORT | GTR 系 | VIPSeg のフレーム(8 クラス) | det_thresh 0.3(val で選択) | 41.6 | 38.2 | 45.7 | 78.0 | 35.9 | 57.1 | 43 |
+| SORT | GTR 系 | VIPSeg のフレーム(8 クラス) | det_thresh 0(公式の値) | 13.5 | 16.5 | 11.7 | 75.8 | -173.3 | 11.1 | 811 |
+| SORT | Mask2Former(MinVIS の画像のモデル) | VIPSeg のフレーム(8 クラス) | det_thresh 0.9(val で選択) | 27.7 | 28.3 | 27.8 | 74.4 | 26.6 | 42.0 | 64 |
+| SORT | Mask2Former(MinVIS の画像のモデル) | VIPSeg のフレーム(8 クラス) | det_thresh 0(公式の値) | 11.6 | 15.5 | 9.4 | 70.8 | -146.9 | 10.2 | 645 |
+| OC-SORT | GTR 系 | COCO の画像(8 クラス・2,000 枚) | det_thresh 0.3(val で選択) | 36.1 | 34.3 | 38.5 | 74.9 | 29.5 | 52.9 | 65 |
+| OC-SORT | GTR 系 | COCO の画像(8 クラス・2,000 枚) | det_thresh 0.6(公式の値) | 31.2 | 26.7 | 36.7 | 77.2 | 33.0 | 48.6 | 19 |
+| OC-SORT | GTR 系 | VIPSeg のフレーム(8 クラス) | det_thresh 0.3(val で選択) | 40.5 | 37.6 | 44.0 | 78.1 | 34.9 | 55.8 | 61 |
+| OC-SORT | GTR 系 | VIPSeg のフレーム(8 クラス) | det_thresh 0.6(公式の値) | 26.3 | 19.5 | 35.7 | 81.1 | 23.9 | 37.7 | 9 |
+| OC-SORT | Mask2Former(MinVIS の画像のモデル) | VIPSeg のフレーム(8 クラス) | det_thresh 0.9(val で選択) | 28.5 | 27.7 | 29.9 | 74.5 | 25.9 | 43.9 | 59 |
+| OC-SORT | Mask2Former(MinVIS の画像のモデル) | VIPSeg のフレーム(8 クラス) | det_thresh 0.6(公式の値) | 23.9 | 27.9 | 21.5 | 73.2 | 12.4 | 33.3 | 136 |
 
 val の役のセットでの閾値の選び方(HOTA。KITTI MOTS は car と pedestrian の平均。太字が選んだ値。列は閾値の値):
 
@@ -242,9 +242,9 @@ ByteTrack・kitti_mots_val(track_thresh):
 
 | 追跡の手法 | セグメンテーションのモデル | 学習のデータ | 0.15 | 0.2 | 0.3 | 0.4 | 0.5 | 0.6 | 0.7 | 0.8 | 0.85 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| ByteTrack | GTR 系 | COCO の画像(8 クラス・2,000 枚) | 31.9 | 32.3 | **32.5** | 30.2 | 27.7 | 25.1 | 21.1 | 12.3 | 0.0 |
-| ByteTrack | GTR 系 | VIPSeg のフレーム(8 クラス) | 31.2 | **31.3** | 30.2 | 29.0 | 27.0 | 22.3 | 19.1 | 11.5 | 0.0 |
-| ByteTrack | Mask2Former(MinVIS の画像のモデル) | VIPSeg のフレーム(8 クラス) | 21.5 | 21.5 | 22.1 | 22.1 | 22.6 | 23.2 | 24.2 | 24.3 | **25.3** |
+| ByteTrack | GTR 系 | COCO の画像(8 クラス・2,000 枚) | 46.6 | 47.7 | **48.2** | 44.1 | 40.7 | 36.9 | 29.1 | 13.8 | 0.0 |
+| ByteTrack | GTR 系 | VIPSeg のフレーム(8 クラス) | **45.7** | 45.6 | 44.6 | 43.4 | 40.8 | 31.4 | 21.7 | 12.8 | 0.0 |
+| ByteTrack | Mask2Former(MinVIS の画像のモデル) | VIPSeg のフレーム(8 クラス) | 30.2 | 30.6 | 31.3 | 31.5 | 32.2 | 33.0 | 34.1 | 34.2 | **35.5** |
 
 SORT・mot17_val(det_thresh):
 
@@ -266,9 +266,9 @@ SORT・kitti_mots_val(det_thresh):
 
 | 追跡の手法 | セグメンテーションのモデル | 学習のデータ | 0 | 0.15 | 0.2 | 0.3 | 0.4 | 0.5 | 0.6 | 0.7 | 0.8 | 0.85 | 0.9 | 0.95 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| SORT | GTR 系 | COCO の画像(8 クラス・2,000 枚) | 13.1 | 23.8 | 28.5 | **30.9** | 30.8 | 27.9 | 25.3 | 21.9 | 15.3 | 10.5 | 4.1 | 0.0 |
-| SORT | GTR 系 | VIPSeg のフレーム(8 クラス) | 9.7 | 26.8 | 28.9 | **30.4** | 28.6 | 26.5 | 21.3 | 16.8 | 11.5 | 8.3 | 2.0 | 0.0 |
-| SORT | Mask2Former(MinVIS の画像のモデル) | VIPSeg のフレーム(8 クラス) | 13.2 | 18.7 | 19.1 | 20.4 | 20.9 | 21.3 | 21.6 | 22.3 | 22.8 | 22.1 | **22.8** | 15.9 |
+| SORT | GTR 系 | COCO の画像(8 クラス・2,000 枚) | 17.6 | 34.7 | 41.8 | 45.1 | **45.3** | 40.1 | 36.0 | 30.0 | 22.2 | 15.5 | 4.7 | 0.0 |
+| SORT | GTR 系 | VIPSeg のフレーム(8 クラス) | 14.4 | 38.3 | 43.2 | **45.6** | 43.2 | 39.2 | 30.0 | 24.1 | 12.9 | 9.2 | 2.3 | 0.0 |
+| SORT | Mask2Former(MinVIS の画像のモデル) | VIPSeg のフレーム(8 クラス) | 16.8 | 27.5 | 28.2 | 29.8 | 30.5 | 31.1 | 31.4 | 32.3 | 32.8 | 32.4 | **33.8** | 24.5 |
 
 OC-SORT・mot17_val(det_thresh):
 
@@ -290,9 +290,9 @@ OC-SORT・kitti_mots_val(det_thresh):
 
 | 追跡の手法 | セグメンテーションのモデル | 学習のデータ | 0.15 | 0.2 | 0.3 | 0.4 | 0.5 | 0.6 | 0.7 | 0.8 | 0.85 | 0.9 | 0.95 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| OC-SORT | GTR 系 | COCO の画像(8 クラス・2,000 枚) | 25.1 | 29.5 | **31.6** | 31.0 | 28.1 | 25.8 | 21.9 | 15.5 | 10.5 | 4.2 | 0.0 |
-| OC-SORT | GTR 系 | VIPSeg のフレーム(8 クラス) | 26.8 | 29.1 | **31.7** | 30.0 | 27.9 | 23.4 | 17.8 | 12.0 | 8.2 | 2.0 | 0.0 |
-| OC-SORT | Mask2Former(MinVIS の画像のモデル) | VIPSeg のフレーム(8 クラス) | 19.0 | 20.4 | 21.3 | 21.6 | 22.2 | 22.1 | 22.4 | 22.8 | 23.1 | **24.3** | 19.5 |
+| OC-SORT | GTR 系 | COCO の画像(8 クラス・2,000 枚) | 36.0 | 42.8 | **46.4** | 45.9 | 41.0 | 37.1 | 30.0 | 22.5 | 15.4 | 4.7 | 0.0 |
+| OC-SORT | GTR 系 | VIPSeg のフレーム(8 クラス) | 38.6 | 43.2 | **47.1** | 44.9 | 41.1 | 33.0 | 25.1 | 13.5 | 9.1 | 2.3 | 0.0 |
+| OC-SORT | Mask2Former(MinVIS の画像のモデル) | VIPSeg のフレーム(8 クラス) | 27.4 | 29.1 | 30.5 | 30.8 | 31.4 | 31.7 | 32.2 | 32.7 | 33.1 | **35.0** | 28.3 |
 
 kitti_mots_val の pedestrian の正解は 3 本で合わせて 187 個のマスク(1 本は歩行者なし)と少なく、pedestrian の値は val では不安定。
 
@@ -300,7 +300,7 @@ kitti_mots_val の pedestrian の正解は 3 本で合わせて 187 個のマス
 
 - 追跡の手法の違い: どの検出・どのセットでも、ByteTrack の HOTA が最も高いか、ほぼ同じ。VIPSeg のフレームで学習した GTR 系の検出
   (val で選んだ閾値)では、MOT17 で ByteTrack 48.3・OC-SORT 44.3・SORT 41.8、DanceTrack で 36.8・35.1・31.3、KITTI MOTS の car で
-  55.4・54.4・51.8、pedestrian で 26.5・24.1・24.2。SORT は見失った物体を 1 フレームで消すので、どこでも AssA が低く IDSW が多い
+  64.7・63.3・60.4、pedestrian で 43.4・40.5・41.6。SORT は見失った物体を 1 フレームで消すので、どこでも AssA が低く IDSW が多い
   (DanceTrack で IDSW 3,860 回、ByteTrack は 2,870 回)
 - OC-SORT は、動きの補正が効くはずの DanceTrack でも ByteTrack を上回らない(VIPSeg の GTR 系の検出で HOTA 35.1 と 36.8、AssA 21.0 と
   23.6。COCO の GTR 系の検出では 36.6 と 36.3 でほぼ同じ)。上回らない原因はまだ調べていない
@@ -315,14 +315,13 @@ kitti_mots_val の pedestrian の正解は 3 本で合わせて 187 個のマス
 - 公式の SORT のように検出を確信度で選ばずに全部使うと(det_thresh 0)、確信度の低い誤検出から次々に ID ができて、HOTA が大きく
   下がる(MOT17 で 41.8 → 18.5、VIPSeg の GTR 系の検出)。自作の画像のモデルの検出には、確信度の下限が要る
 - セグメンテーションのモデルの違い(ByteTrack): GTR 系どうしでは、VIPSeg のフレームで学習した方が MOT17(+1.2)・DanceTrack(+0.5)・
-  KITTI MOTS の pedestrian(+1.8)で高く、KITTI MOTS の car はほぼ同じ(−0.1)。Mask2Former(MinVIS の画像のモデル)は、同じ VIPSeg の
-  フレームで学習した GTR 系よりどのセットでも 5〜9 低い。DetA(MOT17 で 28.9 と 38.5)だけでなく AssA(MOT17 で 54.1 と 61.9、
+  KITTI MOTS の pedestrian(+3.4)で高く、KITTI MOTS の car では少し低い(−1.2)。Mask2Former(MinVIS の画像のモデル)は、同じ VIPSeg の
+  フレームで学習した GTR 系よりどのセットでも 5〜11 低い。DetA(MOT17 で 28.9 と 38.5)だけでなく AssA(MOT17 で 54.1 と 61.9、
   DanceTrack で 19.2 と 23.6)も低く、IDSW も多い。AssA が低い原因はまだ調べていない
 - 閾値を下げると、確信度の低い物体も追跡に入るので検出の当たり(DetA)が上がり、照合の相手が増えるので ID の入れ替わり(IDSW)も
-  増える。GTR 系では val で選んだ値(ByteTrack 0.2〜0.5)が公式の値 0.6 より HOTA が高い(MOT17・KITTI MOTS で 6〜13)。Mask2Former は
+  増える。GTR 系では val で選んだ値(ByteTrack 0.15〜0.5)が公式の値 0.6 より HOTA が高い(MOT17・KITTI MOTS で 6〜19)。Mask2Former は
   確信度の分布が違い、ByteTrack で 0.8〜0.85、SORT・OC-SORT で 0.8〜0.9 が最良(ByteTrack は新しい ID の確信度が閾値 + 0.1 以上
   なので 0.9 以上を使えない)
 - DanceTrack は AssA が 19〜24 と低い(ByteTrack・val で選んだ閾値。MOT17 は 54〜62)。DanceTrack は服の似た人が入れ替わるように動く動画で、枠の IoU と等速の動きの
   予測だけでは ID を保ちにくい(DanceTrack を作った目的そのもの)。動きの補正(OC-SORT)や見た目の特徴(exp00201)を比べる対象になる
-- KITTI MOTS の pedestrian は DetA が 18〜21 と低く(ByteTrack・val で選んだ閾値)、MOTA が負(誤検出が正解の数より多い)。原因はまだ確認していない(検出の誤りの
-  内訳を見ていない)
+- KITTI MOTS の pedestrian は、DetA が 33〜37(ByteTrack・val で選んだ閾値)で、car(53〜64)より低い

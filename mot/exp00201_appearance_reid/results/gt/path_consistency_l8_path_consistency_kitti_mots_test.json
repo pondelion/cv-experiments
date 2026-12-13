@@ -1,0 +1,39 @@
+{
+ "path_consistency_l8_path_consistency_th0.6": {
+  "config": {
+   "det_thr": 0.6,
+   "null_threshold": 0.3,
+   "activate_thresh": 0.0,
+   "hist_len": 47,
+   "len2": 4,
+   "motion_hist_len": 30,
+   "appear_weight": 1.0,
+   "motion_weight": 1.0,
+   "confi_motion_weight": 10.0,
+   "window_size": 64
+  },
+  "tracker": "path_consistency",
+  "detector": "gt",
+  "feature": "l8_path_consistency",
+  "metrics": {
+   "car": {
+    "HOTA": 89.18854489315228,
+    "DetA": 99.96263544650643,
+    "AssA": 79.5756985060146,
+    "LocA": 100.0,
+    "MOTA": 98.96624735334413,
+    "IDSW": 80.0,
+    "IDF1": 85.7178449081283
+   },
+   "pedestrian": {
+    "HOTA": 83.74139037847812,
+    "DetA": 99.43232745742456,
+    "AssA": 70.52656456747796,
+    "LocA": 100.0,
+    "MOTA": 96.02629220197191,
+    "IDSW": 114.0,
+    "IDF1": 82.48689138576779
+   }
+  }
+ }
+}

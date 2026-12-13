@@ -1,0 +1,50 @@
+{
+  "name": "coco_keypoints_2k_v1",
+  "selection": "sha256(keypoints:42:{image_id}) ascending; first 500 val, next 2000 train",
+  "test_role": "all official val2017 images; local final evaluation, not official test",
+  "sources": {
+    "train2017": {
+      "path": "datasets/coco/annotations/person_keypoints_train2017.json",
+      "sha256": "7fc1549d934547c470384d8a207c38707ca33fc016d00e33b795e408603af83e"
+    },
+    "val2017": {
+      "path": "datasets/coco/annotations/person_keypoints_val2017.json",
+      "sha256": "788e2dae83c86bd547be7fab269d6399df5671063d29a61360cdb2cc370d2b14"
+    }
+  },
+  "splits": {
+    "val": {
+      "images": 500,
+      "annotations": 2046,
+      "labeled_persons": 1302,
+      "labeled_images": 500,
+      "missing_image_files": 0,
+      "json": "datasets/sets/keypoint_detection/coco_keypoints_2k_v1_val.json",
+      "sha256": "61d4afa3e27f13cd04649d3d944ec7c0e812ab70df9e5763a75983ccbb09bb39",
+      "ids": "split_sets/coco_keypoints_2k_v1/val_image_ids.json",
+      "ids_sha256": "b6f4994d6e930dd7d988f6dd928b7a03c71615254cf690d34a655f993578f53b"
+    },
+    "train": {
+      "images": 2000,
+      "annotations": 8307,
+      "labeled_persons": 5382,
+      "labeled_images": 2000,
+      "missing_image_files": 0,
+      "json": "datasets/sets/keypoint_detection/coco_keypoints_2k_v1_train.json",
+      "sha256": "4b1b5765b4c452a9314995a36ca62fc5b62ed936ae3855474bcc3985b2725b3e",
+      "ids": "split_sets/coco_keypoints_2k_v1/train_image_ids.json",
+      "ids_sha256": "b82591ae9a46b8032ae18874d1f25440c19010214916f98c69be21a610a12256"
+    },
+    "test": {
+      "images": 5000,
+      "annotations": 11004,
+      "labeled_persons": 6352,
+      "labeled_images": 2346,
+      "missing_image_files": 0,
+      "json": "datasets/sets/keypoint_detection/coco_keypoints_2k_v1_test.json",
+      "sha256": "94e2659e9bd7f41a1f2af65d28beac3bb3f3fd315bf5618ed8a57bbbeba72143",
+      "ids": "split_sets/coco_keypoints_2k_v1/test_image_ids.json",
+      "ids_sha256": "b628a51470a2ea0c793f87463edeb98e13e3f66cf409535076abdf18ce5a49c4"
+    }
+  }
+}

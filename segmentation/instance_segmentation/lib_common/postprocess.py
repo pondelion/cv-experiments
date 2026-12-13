@@ -23,7 +23,7 @@ TOP_K = 100
 
 @torch.no_grad()
 def to_predictions(logits: torch.Tensor, masks: torch.Tensor, metas: list[dict], size: int,
-                   quality: torch.Tensor | None = None, with_query: bool = False) -> list[dict]:
+                   quality: torch.Tensor | None = None, with_query: bool = False, top_k: int = TOP_K) -> list[dict]:
     """モデルの最終の予測を、COCO の結果の形式の予測の並びにする。
 
     Args:
@@ -34,6 +34,7 @@ def to_predictions(logits: torch.Tensor, masks: torch.Tensor, metas: list[dict],
         quality: マスクの質の値 (B, Q)(sigmoid の前。iFAN)。あれば、クラスの確率の代わりに (質 × クラスの確率)^2 を使う
             (iFAN の推論の点数。γ = 2)。
         with_query: True なら各予測に、それを出したクエリの番号 "query" を付ける(既定は付けない)。
+        top_k: 1 枚あたりに残す予測の数(既定は COCO の 100。LVIS の評価は 300)。
 
     Returns:
         予測の並び。各要素は {"image_id", "category_id"(1 始まり), "segmentation"(RLE), "score"}(with_query なら "query" も)。
@@ -44,7 +45,7 @@ def to_predictions(logits: torch.Tensor, masks: torch.Tensor, metas: list[dict],
         if quality is not None:
             prob = (quality[i].float().sigmoid()[:, None] * prob) ** 2  # (Q, K)
         k = prob.shape[1]
-        scores, idx = rearrange(prob, "q k -> (q k)").topk(min(TOP_K, prob.numel()))  # (Q × K,) から上位 R 個
+        scores, idx = rearrange(prob, "q k -> (q k)").topk(min(top_k, prob.numel()))  # (Q × K,) から上位 R 個
         qi, labels = idx // k, idx % k  # (R,) どのクエリの、どのクラスか
         m = rearrange(masks[i, qi].float(), "r h w -> 1 r h w")  # interpolate は (まとめ, チャンネル, 縦, 横) を求める
         m = F.interpolate(m, size=(size, size), mode="bilinear", align_corners=False)  # (1, R, h, w) -> (1, R, S, S)
@@ -99,7 +100,7 @@ def maskrcnn_to_predictions(outs: list[dict], metas: list[dict], size: int) -> l
 
 @torch.no_grad()
 def yolo_to_predictions(logits: torch.Tensor, boxes: torch.Tensor, coef: torch.Tensor, protos: torch.Tensor,
-                        metas: list[dict], size: int) -> list[dict]:
+                        metas: list[dict], size: int, top_k: int = TOP_K) -> list[dict]:
     """YOLO 系(o2o の head、NMS なし)の予測を、COCO の結果の形式にする。
 
     1. クラスの確率(sigmoid)を A × K 個並べ、上位 TOP_K 個(位置, クラス)を選ぶ。スコア = その確率
@@ -113,6 +114,7 @@ def yolo_to_predictions(logits: torch.Tensor, boxes: torch.Tensor, coef: torch.T
         protos: (B, M, h, w)。
         metas: 画像ごとの image_id・orig_size。
         size: 入力の一辺 S。
+        top_k: 1 枚あたりに残す予測の数(LVIS の評価は 300)。
 
     Returns:
         予測の並び。各要素は {"image_id", "category_id", "segmentation", "score", "bbox"}。
@@ -122,7 +124,7 @@ def yolo_to_predictions(logits: torch.Tensor, boxes: torch.Tensor, coef: torch.T
     for i, meta in enumerate(metas):
         prob = logits[i].float().sigmoid()  # (A, K)
         k = prob.shape[1]
-        scores, idx = rearrange(prob, "a k -> (a k)").topk(min(TOP_K, prob.numel()))
+        scores, idx = rearrange(prob, "a k -> (a k)").topk(min(top_k, prob.numel()))
         ai, labels = idx // k, idx % k  # (R,)
         bx = boxes[i, ai].float().clamp(0, size)  # (R, 4)
         m = torch.einsum("rm,mhw->rhw", coef[i, ai].float(), protos[i].float())  # (R, h, w)
@@ -146,10 +148,10 @@ def yolo_to_predictions(logits: torch.Tensor, boxes: torch.Tensor, coef: torch.T
 @torch.no_grad()
 def rfdetr_to_predictions(logits: torch.Tensor, boxes: torch.Tensor, masks: torch.Tensor, metas: list[dict],
                           pad_size: int | None = None, crop_to_box: bool = False, min_score: float = 0.0,
-                          with_query: bool = False) -> list[dict]:
+                          with_query: bool = False, top_k: int = TOP_K) -> list[dict]:
     """RF-DETR 系(クラスが sigmoid)の最終の予測を、COCO の結果の形式にする(公式の PostProcess と同じ手順)。
 
-    1. クラスの確率(sigmoid)を Q × K 個並べ、上位 TOP_K 個(クエリ, クラス)を選ぶ。スコア = その確率
+    1. クラスの確率(sigmoid)を Q × K 個並べ、上位 top_k 個(クエリ, クラス)を選ぶ。スコア = その確率
     2. 選んだクエリのマスクを元の画像の大きさに拡大縮小し(入力は transforms.square_eval_transforms の正方形)、値 > 0 を物体にする
     3. 枠(0〜1 の cx, cy, w, h)を元の画像の画素の x, y, 幅, 高さにする
 
@@ -166,6 +168,7 @@ def rfdetr_to_predictions(logits: torch.Tensor, boxes: torch.Tensor, masks: torc
             mot/ の検出の保存で、点数の低い予測のマスクの計算を省くため)。
         with_query: True なら各予測に、それを出したクエリの番号 "query" を付ける(mot/exp00201 の F3・F4 で、検出ごとのクエリの
             特徴を取り出すため。既定は付けない)。
+        top_k: 1 枚あたりに残す予測の数(既定は COCO の 100。LVIS の評価は 300)。
 
     Returns:
         予測の並び。各要素は {"image_id", "category_id"(1 始まり), "segmentation"(RLE), "score", "bbox"}(with_query なら "query" も)。
@@ -174,7 +177,7 @@ def rfdetr_to_predictions(logits: torch.Tensor, boxes: torch.Tensor, masks: torc
     for i, meta in enumerate(metas):
         prob = logits[i].float().sigmoid()  # (Q, K)
         k = prob.shape[1]
-        scores, idx = rearrange(prob, "q k -> (q k)").topk(min(TOP_K, prob.numel()))  # (Q × K,) から上位 R 個
+        scores, idx = rearrange(prob, "q k -> (q k)").topk(min(top_k, prob.numel()))  # (Q × K,) から上位 R 個
         if min_score > 0:
             keep = scores >= min_score
             scores, idx = scores[keep], idx[keep]

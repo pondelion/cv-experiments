@@ -1,0 +1,244 @@
+{
+  "purpose": "evaluator validation, not model performance",
+  "source_sha256": "61d4afa3e27f13cd04649d3d944ec7c0e812ab70df9e5763a75983ccbb09bb39",
+  "ground_truth_as_prediction": {
+    "scores": {
+      "AP": 1.0,
+      "AP50": 1.0,
+      "AP75": 1.0,
+      "AP_medium": 1.0,
+      "AP_large": 1.0,
+      "AR": 1.0,
+      "AR50": 1.0,
+      "AR75": 1.0,
+      "AR_medium": 1.0,
+      "AR_large": 1.0
+    },
+    "scores_x100": {
+      "AP": 100.0,
+      "AP50": 100.0,
+      "AP75": 100.0,
+      "AP_medium": 100.0,
+      "AP_large": 100.0,
+      "AR": 100.0,
+      "AR50": 100.0,
+      "AR75": 100.0,
+      "AR_medium": 100.0,
+      "AR_large": 100.0
+    },
+    "images": 8,
+    "image_ids": [
+      810,
+      1290,
+      2056,
+      2072,
+      2459,
+      2892,
+      10142,
+      11227
+    ],
+    "predictions": 14,
+    "images_with_predictions": 8,
+    "evaluator": {
+      "name": "pycocotools.COCOeval",
+      "version": "2.0.11",
+      "source_sha256": "988485f79624cd42ceed9335d284df4cdcdf7b3d583e052fcbed2dd6bccf0267",
+      "numpy": "2.5.4",
+      "iouType": "keypoints",
+      "maxDets": [
+        20
+      ],
+      "oks_thresholds": [
+        0.5,
+        0.55,
+        0.6,
+        0.65,
+        0.7,
+        0.75,
+        0.8,
+        0.85,
+        0.8999999999999999,
+        0.95
+      ],
+      "sigmas": [
+        0.026000000000000002,
+        0.025,
+        0.025,
+        0.034999999999999996,
+        0.034999999999999996,
+        0.079,
+        0.079,
+        0.072,
+        0.072,
+        0.062,
+        0.062,
+        0.10700000000000001,
+        0.10700000000000001,
+        0.087,
+        0.087,
+        0.089,
+        0.089
+      ]
+    }
+  },
+  "shifted_x_100px": {
+    "scores": {
+      "AP": 0.0,
+      "AP50": 0.0,
+      "AP75": 0.0,
+      "AP_medium": 0.0,
+      "AP_large": 0.0,
+      "AR": 0.0,
+      "AR50": 0.0,
+      "AR75": 0.0,
+      "AR_medium": 0.0,
+      "AR_large": 0.0
+    },
+    "scores_x100": {
+      "AP": 0.0,
+      "AP50": 0.0,
+      "AP75": 0.0,
+      "AP_medium": 0.0,
+      "AP_large": 0.0,
+      "AR": 0.0,
+      "AR50": 0.0,
+      "AR75": 0.0,
+      "AR_medium": 0.0,
+      "AR_large": 0.0
+    },
+    "images": 8,
+    "image_ids": [
+      810,
+      1290,
+      2056,
+      2072,
+      2459,
+      2892,
+      10142,
+      11227
+    ],
+    "predictions": 14,
+    "images_with_predictions": 8,
+    "evaluator": {
+      "name": "pycocotools.COCOeval",
+      "version": "2.0.11",
+      "source_sha256": "988485f79624cd42ceed9335d284df4cdcdf7b3d583e052fcbed2dd6bccf0267",
+      "numpy": "2.5.4",
+      "iouType": "keypoints",
+      "maxDets": [
+        20
+      ],
+      "oks_thresholds": [
+        0.5,
+        0.55,
+        0.6,
+        0.65,
+        0.7,
+        0.75,
+        0.8,
+        0.85,
+        0.8999999999999999,
+        0.95
+      ],
+      "sigmas": [
+        0.026000000000000002,
+        0.025,
+        0.025,
+        0.034999999999999996,
+        0.034999999999999996,
+        0.079,
+        0.079,
+        0.072,
+        0.072,
+        0.062,
+        0.062,
+        0.10700000000000001,
+        0.10700000000000001,
+        0.087,
+        0.087,
+        0.089,
+        0.089
+      ]
+    }
+  },
+  "no_predictions": {
+    "scores": {
+      "AP": 0.0,
+      "AP50": 0.0,
+      "AP75": 0.0,
+      "AP_medium": 0.0,
+      "AP_large": 0.0,
+      "AR": 0.0,
+      "AR50": 0.0,
+      "AR75": 0.0,
+      "AR_medium": 0.0,
+      "AR_large": 0.0
+    },
+    "scores_x100": {
+      "AP": 0.0,
+      "AP50": 0.0,
+      "AP75": 0.0,
+      "AP_medium": 0.0,
+      "AP_large": 0.0,
+      "AR": 0.0,
+      "AR50": 0.0,
+      "AR75": 0.0,
+      "AR_medium": 0.0,
+      "AR_large": 0.0
+    },
+    "images": 8,
+    "image_ids": [
+      810,
+      1290,
+      2056,
+      2072,
+      2459,
+      2892,
+      10142,
+      11227
+    ],
+    "predictions": 0,
+    "images_with_predictions": 0,
+    "evaluator": {
+      "name": "pycocotools.COCOeval",
+      "version": "2.0.11",
+      "source_sha256": "988485f79624cd42ceed9335d284df4cdcdf7b3d583e052fcbed2dd6bccf0267",
+      "numpy": "2.5.4",
+      "iouType": "keypoints",
+      "maxDets": [
+        20
+      ],
+      "oks_thresholds": [
+        0.5,
+        0.55,
+        0.6,
+        0.65,
+        0.7,
+        0.75,
+        0.8,
+        0.85,
+        0.8999999999999999,
+        0.95
+      ],
+      "sigmas": [
+        0.026000000000000002,
+        0.025,
+        0.025,
+        0.034999999999999996,
+        0.034999999999999996,
+        0.079,
+        0.079,
+        0.072,
+        0.072,
+        0.062,
+        0.062,
+        0.10700000000000001,
+        0.10700000000000001,
+        0.087,
+        0.087,
+        0.089,
+        0.089
+      ]
+    }
+  }
+}

@@ -277,7 +277,7 @@ class Proto(nn.Module):
         """
         f = feats[0] + sum(F.interpolate(p(x), size=feats[0].shape[-2:], mode="bilinear", align_corners=False)
                            for p, x in zip(self.proj, feats[1:]))  # (B, c3, S/8, S/8)
-        return self.make(f), (self.semantic(f) if self.training else None)
+        return self.make(f), (self.semantic(f) if self.training and self.semantic is not None else None)
 
 
 class YOLOSeg(nn.Module):
@@ -317,14 +317,26 @@ class YOLOSeg(nn.Module):
         out = {"o2o": self.o2o([f.detach() for f in feats]), "protos": protos, "semantic": semantic}
         if self.training:
             out["o2m"] = self.o2m(feats)
-        anchors, strides = [], []
-        for f, s in zip(feats, STRIDES):
-            h, w = f.shape[-2:]
-            ys, xs = torch.meshgrid(torch.arange(h, device=f.device), torch.arange(w, device=f.device), indexing="ij")
-            anchors.append(rearrange(torch.stack([xs, ys], dim=-1), "h w two -> (h w) two").float().add(0.5).mul(s))
-            strides.append(torch.full((h * w,), float(s), device=f.device))
-        out["anchors"], out["strides"] = torch.cat(anchors), torch.cat(strides)  # (A, 2), (A,)
+        out["anchors"], out["strides"] = make_anchors(feats)
         return out
+
+
+def make_anchors(feats: list[torch.Tensor]) -> tuple[torch.Tensor, torch.Tensor]:
+    """全部の段の位置の中心の画素の座標と stride を並べる。
+
+    Args:
+        feats: [P3, P4, P5](段 i は (B, C, h_i, w_i))。
+
+    Returns:
+        (A, 2) 位置の中心の画素の x, y と、(A,) その段の stride。
+    """
+    anchors, strides = [], []
+    for f, s in zip(feats, STRIDES):
+        h, w = f.shape[-2:]
+        ys, xs = torch.meshgrid(torch.arange(h, device=f.device), torch.arange(w, device=f.device), indexing="ij")
+        anchors.append(rearrange(torch.stack([xs, ys], dim=-1), "h w two -> (h w) two").float().add(0.5).mul(s))
+        strides.append(torch.full((h * w,), float(s), device=f.device))
+    return torch.cat(anchors), torch.cat(strides)
 
 
 def decode_boxes(ltrb: torch.Tensor, anchors: torch.Tensor, strides: torch.Tensor) -> torch.Tensor:

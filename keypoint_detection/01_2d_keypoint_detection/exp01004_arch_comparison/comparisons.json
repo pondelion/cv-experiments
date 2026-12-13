@@ -1,0 +1,263 @@
+[
+  {
+    "id": "O1",
+    "group": "完全オリジナル自作ベース",
+    "config": "configs/plain_heatmap.json",
+    "model": "plain_heatmap",
+    "year": null,
+    "mechanism": "最も細かい特徴への局所畳み込み、Gaussian MSE",
+    "implementation_status": "original"
+  },
+  {
+    "id": "O2",
+    "group": "完全オリジナル自作ベース",
+    "config": "configs/plain_disk.json",
+    "model": "plain_heatmap",
+    "year": null,
+    "mechanism": "O1 と同じ構造、円領域 BCE + Dice",
+    "implementation_status": "original"
+  },
+  {
+    "id": "O3",
+    "group": "完全オリジナル自作ベース",
+    "config": "configs/coordinate_regression.json",
+    "model": "coordinate_regression",
+    "year": null,
+    "mechanism": "空間プーリングから座標・Laplace 尺度を直接回帰",
+    "implementation_status": "original"
+  },
+  {
+    "id": "O4",
+    "group": "完全オリジナル自作ベース",
+    "config": "configs/offset.json",
+    "model": "offset",
+    "year": null,
+    "mechanism": "Gaussian map と点のセル内 offset",
+    "implementation_status": "original"
+  },
+  {
+    "id": "O5",
+    "group": "完全オリジナル自作ベース",
+    "config": "configs/graph.json",
+    "model": "graph",
+    "year": null,
+    "mechanism": "予測位置の画像特徴を schema の graph で伝播し座標補正",
+    "implementation_status": "original"
+  },
+  {
+    "id": "P1",
+    "group": "survey論文参考ベース",
+    "config": "configs/deconv_heatmap.json",
+    "model": "deconv_heatmap",
+    "year": 2018,
+    "mechanism": "SimpleBaseline: 3 段の転置畳み込み",
+    "reference_source": "mmpose",
+    "alignment_gap": "BN/ReLU、decoder 幅、初期化、MSE の重み・reduction を公開コードと未照合",
+    "implementation_status": "requires_upstream_alignment"
+  },
+  {
+    "id": "P2a",
+    "group": "survey論文参考ベース",
+    "config": "configs/unet_heatmap.json",
+    "model": "unet_heatmap",
+    "year": 2015,
+    "mechanism": "U-Net: 多解像度 skip 融合 + Gaussian MSE",
+    "reference_source": null,
+    "alignment_gap": "U-Net の参照公開コードと必要な encoder 差し替え範囲を未確定",
+    "implementation_status": "requires_upstream_alignment"
+  },
+  {
+    "id": "P2b",
+    "group": "survey論文参考ベース",
+    "config": "configs/unet_disk.json",
+    "model": "unet_heatmap",
+    "year": 2015,
+    "mechanism": "U-Net: 同じ decoder + 円領域 BCE / Dice",
+    "reference_source": null,
+    "alignment_gap": "P2a と同じ。二値領域の教師・損失を独自に変更している",
+    "implementation_status": "requires_upstream_alignment"
+  },
+  {
+    "id": "P3",
+    "group": "survey論文参考ベース",
+    "config": "configs/simcc_plain.json",
+    "model": "simcc_plain",
+    "year": 2022,
+    "mechanism": "SimCC: 独立した x/y 分類",
+    "reference_source": "mmpose",
+    "alignment_gap": "軸 target、decode、head の pooling と分類層を公開コードと未一致",
+    "implementation_status": "requires_upstream_alignment"
+  },
+  {
+    "id": "P4",
+    "group": "survey論文参考ベース",
+    "config": "configs/simcc.json",
+    "model": "simcc",
+    "year": 2023,
+    "mechanism": "RTMPose / RTMCC: x/y 分類 + gated token mixing",
+    "reference_source": "mmpose",
+    "alignment_gap": "ScaleNorm と RTMCCBlock を独自の小型 attention に置換しており不一致",
+    "implementation_status": "requires_upstream_alignment"
+  },
+  {
+    "id": "P5",
+    "group": "survey論文参考ベース",
+    "config": "configs/spatial_context.json",
+    "model": "spatial_context",
+    "year": 2019,
+    "mechanism": "SCN: local response と粗い spatial context の積",
+    "reference_source": "MedicalDataAugmentationTool-HeatmapRegression",
+    "alignment_gap": "local/context の構造・活性化・補間・損失を著者実装と未一致",
+    "implementation_status": "requires_upstream_alignment"
+  },
+  {
+    "id": "P6",
+    "group": "survey論文参考ベース",
+    "config": "configs/probability.json",
+    "model": "probability",
+    "year": 2025,
+    "mechanism": "ProbPose: sparsemax・期待リスク・期待類似度最大化・点属性",
+    "reference_source": "ProbPose",
+    "alignment_gap": "head・損失係数・正則化・decode を著者実装と未一致",
+    "implementation_status": "requires_upstream_alignment"
+  },
+  {
+    "id": "P7",
+    "group": "survey論文参考ベース",
+    "config": "configs/mask_probability.json",
+    "model": "mask_probability",
+    "year": 2026,
+    "mechanism": "PMPose: P6 + 背景減光・マスク特徴入力",
+    "reference_source": "BBoxMaskPose",
+    "alignment_gap": "現在の参照先に MaskPose と PMPose API が混在。対応する実装ファイルと版を未確定",
+    "implementation_status": "requires_upstream_alignment"
+  },
+  {
+    "id": "P8",
+    "group": "survey論文参考ベース",
+    "config": "configs/integral.json",
+    "model": "integral",
+    "year": 2018,
+    "mechanism": "Integral: 位置分布から期待座標・座標損失",
+    "reference_source": "mmpose",
+    "alignment_gap": "座標損失と heatmap 損失の独自の組み合わせ。原コードの loss/target/decode と未一致",
+    "implementation_status": "requires_upstream_alignment"
+  },
+  {
+    "id": "P9",
+    "group": "survey論文参考ベース",
+    "config": "configs/dsnt.json",
+    "model": "dsnt",
+    "year": 2018,
+    "mechanism": "DSNT: 期待座標 + Euclidean loss / JS 正則化",
+    "reference_source": "dsntnn",
+    "alignment_gap": "DSNT コアは著者コードと出力・損失・勾配を照合済み。実験全体の条件は確認中",
+    "implementation_status": "requires_upstream_alignment",
+    "verified_components": [
+      "bias-free 1x1 head",
+      "flat_softmax",
+      "DSNT coordinates",
+      "euclidean_losses",
+      "js_reg_losses(sigma_t=1.0)",
+      "average_loss(mask)",
+      "loss gradient"
+    ]
+  },
+  {
+    "id": "P10",
+    "group": "survey論文参考ベース",
+    "config": "configs/rle.json",
+    "model": "rle",
+    "year": 2021,
+    "mechanism": "RLE: 座標・尺度 + RealNVP 残差密度",
+    "reference_source": "res-loglikelihood-regression",
+    "alignment_gap": "flow 幅・構造・初期化・logQ・reduction が著者実装と不一致",
+    "implementation_status": "requires_upstream_alignment"
+  },
+  {
+    "id": "P11",
+    "group": "survey論文参考ベース",
+    "config": "configs/structured.json",
+    "model": "structured",
+    "year": 2025,
+    "mechanism": "Heatmap Regression without Soft-Argmax: margin 付き logsumexp",
+    "reference_source": "regression-without-softarg",
+    "alignment_gap": "画像依存 smoothing と Monte Carlo 学習を省略し、margin も不一致",
+    "implementation_status": "requires_upstream_alignment"
+  },
+  {
+    "id": "P12",
+    "group": "survey論文参考ベース",
+    "config": "configs/dark.json",
+    "model": "dark",
+    "year": 2020,
+    "mechanism": "DARK: Gaussian blur・対数 heatmap・Taylor 補正",
+    "reference_source": "mmpose",
+    "alignment_gap": "blur・Taylor 補正の差分、境界条件・clamp・座標系を未照合",
+    "implementation_status": "requires_upstream_alignment"
+  },
+  {
+    "id": "P13",
+    "group": "survey論文参考ベース",
+    "config": "configs/instances.json",
+    "model": "instances",
+    "year": 2023,
+    "mechanism": "ED-Pose: 対象 box query から点 box query への展開、集合割り当て",
+    "reference_source": "ED-Pose",
+    "alignment_gap": "deformable attention・query selection・denoising 等を省略。公開コードと不一致",
+    "implementation_status": "requires_upstream_alignment"
+  },
+  {
+    "id": "P14a",
+    "group": "survey論文参考ベース",
+    "config": "configs/multilevel.json",
+    "model": "multilevel",
+    "year": 2025,
+    "mechanism": "TRS 対照: 同じラベル割合、1 モデルの複数段教師あり学習",
+    "reference_source": null,
+    "alignment_gap": "TRS の公開コードの有無と対照条件を未確定",
+    "implementation_status": "requires_upstream_alignment"
+  },
+  {
+    "id": "P14b",
+    "group": "survey論文参考ベース",
+    "config": "configs/teacher_reviewer.json",
+    "model": "teacher_reviewer",
+    "year": 2025,
+    "mechanism": "TRS: 相互 teacher/student、EMA reviewer、複数段・Keypoint-Mix",
+    "reference_source": null,
+    "alignment_gap": "公開コードの有無が未確定。現実装は論文の交互更新からも変更している",
+    "implementation_status": "requires_upstream_alignment"
+  },
+  {
+    "id": "P15",
+    "group": "survey論文参考ベース",
+    "config": "configs/spatial_regression.json",
+    "model": "spatial_regression",
+    "year": 2024,
+    "mechanism": "SAR: 格子ごとの座標回帰・selector、品質の重み付き和の負の対数",
+    "reference_source": "SAR",
+    "alignment_gap": "著者実装の係数 16・補助 heatmap/GFL・decoder・decode と不一致",
+    "implementation_status": "requires_upstream_alignment"
+  },
+  {
+    "id": "P16",
+    "group": "survey論文参考ベース",
+    "config": "configs/yolo26.json",
+    "model": "yolo26",
+    "year": 2026,
+    "mechanism": "YOLO26: CSP/PAN、dual heads、TAL/STAL、DFL なし、点座標・可視性・尺度、OKS-like risk + RLE",
+    "reference_source": "ultralytics",
+    "alignment_gap": "neck/head・TAL/STAL・box/pose loss・progressive loss を独自に簡略化しており不一致",
+    "implementation_status": "requires_upstream_alignment"
+  },
+  {
+    "id": "R1",
+    "group": "公式実装ベース",
+    "config": "configs/yolo26_official_r50.json",
+    "model": "yolo26_official",
+    "year": 2026,
+    "mechanism": "vendor/ultralytics の公式 YOLO26-pose l、backbone のみ timm ResNet50 に差し替えて学習・共通評価",
+    "implementation_status": "upstream_delegation"
+  }
+]

@@ -77,8 +77,12 @@ class QuasiDenseMethod(ReIDMethod):
         super().__init__(cfg, eval_sets, rng)
         a = self.args
         cache = Path(cfg.out_dir) / "cache"
-        props = {s: load_proposals(s, cache) for s in ev.TRAIN_SETS}
         gt = {s: load_frame_gt(s) for s in ev.TRAIN_SETS}
+        if a.train_boxes == "det":
+            props = {s: load_proposals(s, cache) for s in ev.TRAIN_SETS}
+        else:  # 正解の枠だけ(PairDataset は正解の枠を候補に足すので、予測の枠の候補を空にする)
+            assert a.train_boxes == "gt", a.train_boxes
+            props = {s: {q.name: [np.zeros((0, 6), np.float32)] * q.num_frames for q in load_sequences(s)} for s in ev.TRAIN_SETS}
         keys = [(s, q.name, t) for s in ev.TRAIN_SETS for q in load_sequences(s)
                 for t in range(0, q.num_frames, cfg.train_stride) if t in gt[s].get(q.name, {})]
         self.pairs = PairDataset(keys, props, gt, self.pair_args, cfg.seed)
@@ -228,6 +232,7 @@ class QDTrack(QuasiDenseMethod):
             chunk: 1 回に GPU に通す切り出しの数(結果は変わらない)。
             eval_batch: 評価の batch の大きさ。
             workers: 読み込みの並列の数。
+            train_boxes: 学習の候補の枠。"det" = 保存した検出(予測の枠)+ 正解の枠、"gt" = 正解の枠だけ。
         """
         batch_size: int = 16
         momentum: float = 0.9
@@ -240,6 +245,7 @@ class QDTrack(QuasiDenseMethod):
         chunk: int = 64
         eval_batch: int = 256
         workers: int = 6
+        train_boxes: str = "det"
 
     # 長さ: 1 本 3 時間の上限(README)に合わせ、公式の 4 エポックを 3 エポックにする(1 エポック約 1,200 回 × 2〜3 秒、GPU を分け
     # 合った状態の実測)。学習率を下げる位置は公式と同じ割合(全体の 0.75)、warmup は公式と同じ 1,000 回(L1 と同じ扱い)

@@ -1,6 +1,8 @@
 """保存した検出(exp00003)ごとに見た目の特徴を計算して保存する(段階 2・3 の追跡で使う)。
 
 セットの範囲のフレームの、確信度が下限(ByteTrack の確信度の低い検出の下限 0.1)を超える検出の枠の切り出しを、特徴のモデルに通す。
+--min-score: その下限を変える。BoT-SORT は見た目の特徴を確信度が track_thresh を超える検出にしか使わないので、track_thresh の
+候補の最小値を下限にしても追跡の結果は同じで、計算する検出の数が減る。
 保存: runs/features/{特徴}/{検出のモデル}/{セット}/{動画}.npz(feat (N, C) の float16、frame (N,)(セットの中のフレームの番号、
 0 始まり)、index (N,)(そのフレームの検出の並びの中の番号))。
 --grid: Deep OC-SORT(U2)の公式の既定の grid の特徴。枠を縦に 3 等分した部分ごとに特徴を出し、feat (N, 3, C) を
@@ -25,7 +27,7 @@ from mot.lib_common.reid.train import load_trained
 from mot.lib_common.sets import load_sequences
 from mot.lib_common.tracking import dataset_of
 
-DETECTIONS_DIR = common.EXP_DIR.parent / "exp00003_detections" / "runs"
+DETECTIONS_DIR = common.DETECTIONS_DIR
 MIN_SCORE = 0.1  # 追跡の手法が使う検出の確信度の下限(ByteTrack の low_thresh)
 
 
@@ -58,6 +60,7 @@ def main() -> None:
     p.add_argument("--device", default="cuda")
     p.add_argument("--max-vram-gb", type=float, default=3.0)
     p.add_argument("--grid", action="store_true", help="枠を縦に 3 等分した部分ごとの特徴(U2 の Deep OC-SORT)")
+    p.add_argument("--min-score", type=float, default=MIN_SCORE, help="特徴を計算する検出の確信度の下限(これを超える検出だけ)")
     a = p.parse_args()
     if a.device == "cuda":
         torch.cuda.set_per_process_memory_fraction(a.max_vram_gb * 2**30 / torch.cuda.get_device_properties(0).total_memory)
@@ -72,12 +75,12 @@ def main() -> None:
         out_dir = common.RUNS_DIR / "features" / (a.feature + ("_grid" if a.grid else "")) / a.detector / s
         out_dir.mkdir(parents=True, exist_ok=True)
         for seq in load_sequences(s):
-            frames = load_detections(DETECTIONS_DIR / a.detector / dataset_of(s) / f"{seq.name}.json.gz")["frames"]
+            frames = load_detections(common.detections_file(a.detector, dataset_of(s), seq.name))["frames"]
             paths = seq.image_paths()
             items, fr, idx = [], [], []
             for t in range(seq.num_frames):
-                for j, d in enumerate(frames[seq.first_frame - 1 + t]):
-                    if d["score"] > MIN_SCORE:
+                for j, d in enumerate(frames[seq.start_index + t]):
+                    if d["score"] > a.min_score:
                         if a.grid:
                             items += [(paths[t], b) for b in grid_boxes(d["bbox"], seq.width, seq.height)]
                         else:

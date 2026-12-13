@@ -178,6 +178,13 @@ def train_reid(cfg: ReIDTrainConfig) -> dict:
         test = cfg.test_every > 0 and epoch > 0 and epoch % cfg.test_every == 0
         res = evaluate_sets(m, ev.VAL_SETS + (ev.TEST_SETS if test else []))
         rec = {"val_select": round(ev.select_value(res, "val"), 2), "val_r1_mAP_mINP_gap15": ev.summary(res, "val")}
+        m.eval()
+        with torch.no_grad():
+            own = m.own_select()  # 方式の公式の選び方があれば、それで選ぶ(共通の値は val_reid_select に残す)
+        torch.cuda.empty_cache()
+        if own is not None:
+            rec = {"val_select": round(own["value"], 2), "val_reid_select": rec["val_select"], "val_own": own,
+                   "val_r1_mAP_mINP_gap15": rec["val_r1_mAP_mINP_gap15"]}
         if test:
             rec |= {"test_select": round(ev.select_value(res, "test"), 2), "test_r1_mAP_mINP_gap15": ev.summary(res, "test")}
         return rec

@@ -40,7 +40,7 @@ def track_boxes(tracker_cls: type, cfg, seq: Sequence, frames: list[list[dict]],
     tracker = tracker_cls(cfg, seq.fps, **tracker_kwargs)
     out = []
     for t in range(seq.num_frames):
-        dets = [d for d in frames[seq.first_frame - 1 + t] if d["label"] == label]
+        dets = [d for d in frames[seq.start_index + t] if d["label"] == label]
         boxes = np.array([d["bbox"] for d in dets], float).reshape(-1, 4)
         scores = np.array([d["score"] for d in dets], float)
         extras = [{"rle": d["segmentation"], **({"feat": d["feat"]} if "feat" in d else {})} for d in dets]

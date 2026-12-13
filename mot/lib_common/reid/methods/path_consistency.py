@@ -9,12 +9,14 @@ ID の正解を使わない。部品(モデル・切り出し・損失)は reid/
     - 学習の前の準備(公式の script/preprocess_mot17.py): 検出から小さすぎる枠を除き、動きの追跡(ByteTrack、公式の既定の値)で
       仮の軌跡を作り、フレームの検出ごとの近い順を求める
 この exp の決まりで公式と違うもの(README にも書く):
-    - 検出: 公式の MOT17 は Tracktor で直した公開の検出。この exp は exp00003 の保存した検出の確信度 0.1 超(ByteTrack の公式の
-      確信度の低い検出の下限。この exp の追跡の手法が使う検出の全部)。KITTI MOTS は人と車を別々の動画として扱う(追跡もクラスごと)
+    - 学習の枠(Args.train_boxes): 公式の MOT17 は Tracktor で直した公開の検出。この exp は 2 通りを学習する。"det" は exp00003 の
+      保存した検出の確信度 0.1 超(ByteTrack の公式の確信度の低い検出の下限。この exp の追跡の手法が使う検出の全部)、"gt" は正解の
+      枠(確信度 1。ID は使わない)。KITTI MOTS は人と車を別々の動画として扱う(追跡もクラスごと)
     - 学習の動画: 3 データセットの train の役のセット(公式は MOT17 の train と test の全部の動画。ID の正解を使わないため)
     - 長さ: 1 本 3 時間の上限に合わせて、公式の 150 エポックを縮める(defaults.epochs。学習率は一定なので形は変わらない)
-    - 最良の重みの選び方: この exp の共通の決まり(val の ReID の mAP。特徴は CNN の 64 次元)。公式は train の動画の正解の ID で
-      測った照合の正しさ(1〜8 フレーム離れた組)で選ぶ
+    - 最良の重みの選び方: 公式は train の動画の正解の ID で測った照合の正しさ(1〜8 フレーム離れた組)で選ぶ。この exp は同じ
+      値を val の役のセットの正解の枠と ID で測って選ぶ(own_select)。共通の決まりの値(val の ReID の mAP。特徴は CNN の
+      64 次元)も記録する
     - 切り出しの拡大・縮小と PCL の計算のしかた(値は同じ): reid/path_consistency.py の説明を参照
 追跡(trackers/path_consistency.py)の照合の確率は window_alignment で出す(フレームの中の self-attention の後の特徴はフレームごとに
 決まるので、動画のフレームごとに 1 回だけ計算し、窓ごとには照合の点だけを計算する。公式の、窓ごとに全部を通す計算と同じ値)。
@@ -34,10 +36,11 @@ from mot.lib_common.reid import evaluate as ev
 from mot.lib_common.reid import path_consistency as pc
 from mot.lib_common.reid.crops import load_index
 from mot.lib_common.reid.methods.base import MethodDefaults, ReIDMethod, StepRunner
-from mot.lib_common.reid.proposals import load_proposals
+from mot.lib_common.reid.proposals import load_frame_gt, load_proposals
 from mot.lib_common.sets import load_sequences
 from mot.lib_common.trackers.bytetrack import ByteTrackConfig, ByteTracker
 
+OWN_GAP, OWN_STRIDE = 8, 24  # own_select: 1〜8 フレーム離れた組、始まりのフレームは 24 フレームおき(評価の時間を抑えるため)
 
 def read_rgb(path) -> np.ndarray:
     """画像を RGB の uint8 (H, W, 3) で読む。"""
@@ -240,6 +243,7 @@ class PathConsistency(ReIDMethod):
             cs・cs_min: DA の中心のずれの範囲(幅・高さに対する割合)。
             frames_per_iter: 1 エポックの更新の数 = フレームの数の合計 ÷ この値(公式の TrainDataLoader の 64)。
             eval_batch・workers: 評価の batch・読み込みの並列の数。
+            train_boxes: 学習の枠。"det" = 保存した検出(予測の枠。確信度 > min_score)、"gt" = 正解の枠(確信度 1。ID は使わない)。
         """
         clip_len: int = 48
         min_score: float = 0.1
@@ -256,6 +260,7 @@ class PathConsistency(ReIDMethod):
         frames_per_iter: int = 64
         eval_batch: int = 512
         workers: int = 6
+        train_boxes: str = "det"
 
     # 公式の 150 エポックを、1 本 3 時間の上限に合わせて 0.3 倍(1 エポック 665 回 × 約 0.30 秒 = 約 3.3 分。GPU をほかの学習と
     # 分け合った状態の実測。45 エポックで約 2.5 時間 + 評価)。学習率は一定なので、縮めるのはエポックの数だけ
@@ -273,7 +278,14 @@ class PathConsistency(ReIDMethod):
         a, t0 = self.args, time.time()
         videos = []
         for s in ev.TRAIN_SETS:
-            props = load_proposals(s, Path(self.cfg.out_dir) / "cache")
+            if a.train_boxes == "det":
+                props = load_proposals(s, Path(self.cfg.out_dir) / "cache")
+            else:  # 正解の枠(確信度 1。ID は使わない)を、保存した検出と同じ形 (N, 6) にする
+                assert a.train_boxes == "gt", a.train_boxes
+                gt = load_frame_gt(s)
+                empty = (np.zeros((0, 4), np.float32), None, np.zeros(0, np.int64))
+                props = {q.name: [np.c_[b, np.ones(len(b)), c].astype(np.float32) for b, _, c in
+                                  (gt.get(q.name, {}).get(t, empty) for t in range(q.num_frames))] for q in load_sequences(s)}
             classes = (0, 1) if s.startswith("kitti") else (0,)
             for seq in load_sequences(s):
                 paths = seq.image_paths()
@@ -314,6 +326,50 @@ class PathConsistency(ReIDMethod):
             feats = [self.model.image_features(x.to(self.cfg.device)).float().cpu()
                      for x in DataLoader(EvalCrops(d["files"]), batch_size=self.args.eval_batch, num_workers=self.args.workers)]
             out[s] = {"feat": torch.cat(feats).numpy(), **{k: d[k] for k in ("seq", "frame", "id", "cls")}}
+        return out
+
+    def own_select(self) -> dict:
+        """最良の重みを選ぶ値(公式の train.py の eval_pred の 1〜8 フレームの照合の正しさに合わせたもの)。
+
+        val の役のセットの正解の枠を入れ、OWN_STRIDE フレームおきのフレーム t と、その 1〜8 フレーム後のフレームの組で、後の
+        フレームの物体ごとに、照合の点(null を含む。null には距離の値を足す)が最も高い t の物体を選び、同じ ID なら正解とする。
+        t にいない物体は数えない。データは共通の決まりと同じ 3 つ(MOT17 の歩行者・DanceTrack の歩行者・KITTI MOTS の車)。
+
+        Returns:
+            {"value": 3 つの正しさ(%)の平均, "{データ}_{クラス}": 正しさ(%)}。
+        """
+        null = self.model.null_add().cpu()  # (T, T)
+        out = {}
+        for (d, cname), s in zip(ev.SELECT, ev.VAL_SETS):
+            c = 0 if cname == "pedestrian" else 1
+            gt = load_frame_gt(s)
+            hits = []
+            for seq in load_sequences(s):
+                fr, paths = gt.get(seq.name, {}), seq.image_paths()
+                starts = range(0, seq.num_frames - OWN_GAP, OWN_STRIDE)
+                need = sorted({t + k for t in starts for k in range(OWN_GAP + 1)})
+                dets, ids = [], []
+                for t in need:
+                    b, i, cl = fr.get(t, (np.zeros((0, 4), np.float32), np.zeros(0, np.int64), np.zeros(0, np.int64)))
+                    b, i = b[cl == c], i[cl == c]
+                    keep = model_inputs(b, np.ones(len(b)), seq.height, seq.width, self.args.min_score)
+                    dets.append(np.c_[b[keep], np.ones(keep.sum())].astype(np.float32))
+                    ids.append(i[keep])
+                emb = [e.float().cpu() for e in self.frame_embeddings([paths[t] for t in need], dets, seq.height, seq.width)]
+                pos = {t: j for j, t in enumerate(need)}
+                for t in starts:
+                    ea, ia = emb[pos[t]], ids[pos[t]]
+                    for k in range(1, OWN_GAP + 1):
+                        eb, ib = emb[pos[t + k]], ids[pos[t + k]]
+                        both = np.isin(ib, ia)
+                        if len(ia) == 0 or not both.any():
+                            continue
+                        score = eb[1:] @ ea.t()  # (後のフレームの物体, 1 + t の物体)。列 0 は null
+                        score[:, 0] += null[0, k]
+                        pred = score.argmax(1).numpy() - 1  # -1 は null
+                        hits.extend(pred[j] >= 0 and ia[pred[j]] == ib[j] for j in np.nonzero(both)[0])
+            out[f"{d}_{cname}"] = round(100 * float(np.mean(hits)), 2)
+        out["value"] = float(np.mean([out[f"{d}_{c}"] for d, c in ev.SELECT]))
         return out
 
     # ------------------------------------------------------------ 追跡の段階

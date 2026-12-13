@@ -1,0 +1,35 @@
+{
+ "botsort_l0b_sbs_r50_samevideo_infonce_th0.6": {
+  "config": {
+   "track_thresh": 0.6,
+   "low_thresh": 0.1,
+   "match_thresh": 0.8,
+   "second_thresh": 0.5,
+   "unconfirmed_thresh": 0.7,
+   "track_buffer": 30,
+   "fuse_score": true,
+   "min_box_area": 10.0,
+   "max_aspect": 1.6,
+   "duplicate_iou": 0.85,
+   "with_reid": true,
+   "proximity_thresh": 0.5,
+   "appearance_thresh": 0.25,
+   "feat_alpha": 0.9,
+   "new_track_thresh": 0.7
+  },
+  "tracker": "botsort",
+  "detector": "gt",
+  "feature": "l0b_sbs_r50_samevideo_infonce",
+  "metrics": {
+   "pedestrian": {
+    "HOTA": 76.30107044698559,
+    "DetA": 92.93970096941558,
+    "AssA": 62.654248593553916,
+    "LocA": 95.9336414672239,
+    "MOTA": 96.95711265478707,
+    "IDSW": 769.0,
+    "IDF1": 75.53774209083667
+   }
+  }
+ }
+}

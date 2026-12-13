@@ -30,6 +30,7 @@ from mot.lib_common.detections import load_detections
 from mot.lib_common.evaluate import evaluate_kitti_mots, evaluate_mot, write_kitti_mots_results, write_mot_results
 from mot.lib_common.gmc import cached_affines
 from mot.lib_common.sets import load_sequences
+from mot.lib_common.trackers.botsort import BoTSORTConfig, BoTSORTTracker
 from mot.lib_common.trackers.bytetrack import ByteTrackConfig, ByteTracker
 from mot.lib_common.trackers.deep_ocsort import DeepOCSortConfig, DeepOCSortTracker
 from mot.lib_common.trackers.hat_reid import HATReIDConfig, HATReIDTracker
@@ -37,25 +38,27 @@ from mot.lib_common.trackers.path_consistency import AlignSource, PathConsistenc
 from mot.lib_common.trackers.tracktrack import TrackTrackConfig, TrackTrackTracker
 from mot.lib_common.tracking import dataset_of, kitti_rows, track_boxes
 
-DETECTIONS_DIR = common.EXP_DIR.parent / "exp00003_detections" / "runs"
+# 段階 3 の基準: botsort = 公式と同じ全部入りの BoT-SORT(見た目の特徴を使う)、botsort_noreid = その見た目の特徴なし。
 # README の特徴の使い方(U): U1 = bytetrack_reid、U2 = deep_ocsort、U3 = hat_reid、U4 = tracktrack。
 # path_consistency は L8(Path Consistency)の公式の追跡(学習したモデルの照合の確率を使う。特徴のファイルは使わない)
 TRACKERS = {"bytetrack_reid": ByteTracker, "deep_ocsort": DeepOCSortTracker, "hat_reid": HATReIDTracker, "tracktrack": TrackTrackTracker,
-            "path_consistency": PathConsistencyTracker}
+            "path_consistency": PathConsistencyTracker,
+            "bytetrack": ByteTracker,  # 見た目の特徴なしの ByteTrack(exp00101 と同じ)
+            "botsort": BoTSORTTracker, "botsort_noreid": BoTSORTTracker}
 _ALIGN: dict = {}  # L8 の照合の確率の元((セット, 動画, クラス) ごと。閾値を変えても同じなので 1 回だけ作る)
 
 
-def attach_features(frames: list[list[dict]], first_frame: int, path) -> None:
+def attach_features(frames: list[list[dict]], start_index: int, path) -> None:
     """保存した特徴を、検出の dict の "feat" に入れる(その場で書き換える。特徴のない検出(確信度が下限以下)には入れない)。
 
     Args:
         frames: 動画の全部のフレームの検出(exp00003 の形)。
-        first_frame: セットの最初のフレームの、元の動画での番号(1 始まり)。
+        start_index: セットの最初のフレームの、frames での位置(Sequence.start_index)。
         path: make_features.py が保存した npz。
     """
     z = np.load(path)
     for f, t, j in zip(z["feat"], z["frame"], z["index"]):
-        frames[first_frame - 1 + int(t)][int(j)]["feat"] = f.astype(np.float32)
+        frames[start_index + int(t)][int(j)]["feat"] = f.astype(np.float32)
 
 
 def make_config(tracker: str, th: float, ds: str):
@@ -69,6 +72,10 @@ def make_config(tracker: str, th: float, ds: str):
     Returns:
         設定(dataclass)。
     """
+    if tracker == "bytetrack":
+        return ByteTrackConfig(track_thresh=th)
+    if tracker in ("botsort", "botsort_noreid"):  # 公式の既定の値(新しい物体の下限 0.7 は th + 0.1 と同じ)
+        return BoTSORTConfig(track_thresh=th, new_track_thresh=th + 0.1, with_reid=tracker == "botsort")
     if tracker == "bytetrack_reid":
         return ByteTrackConfig(track_thresh=th, with_reid=True)
     if tracker == "deep_ocsort":
@@ -110,11 +117,11 @@ def run(detector: str, feature: str, set_name: str, tracker: str, th: float, nam
         cfg = replace(cfg, set_relative=set_relative)
     out_dir = common.RUNS_DIR / "tracks" / detector / set_name
     for seq in load_sequences(set_name):
-        det = load_detections(DETECTIONS_DIR / detector / ds / f"{seq.name}.json.gz")
+        det = load_detections(common.detections_file(detector, ds, seq.name))
         label = dict(zip(["person", "car"], det["labels"]))
         frames = det["frames"]
-        if pc_model is None:
-            attach_features(frames, seq.first_frame, common.RUNS_DIR / "features" / feature / detector / set_name / f"{seq.name}.npz")
+        if pc_model is None and tracker not in ("bytetrack", "botsort_noreid"):
+            attach_features(frames, seq.start_index, common.RUNS_DIR / "features" / feature / detector / set_name / f"{seq.name}.npz")
         kw = {}
         if getattr(tracker_cls, "needs_affines", False):  # カメラの動き(セットの範囲のフレーム。動画ごとに 1 回だけ計算して保存)
             kw["affines"] = cached_affines(seq.image_paths(), common.RUNS_DIR / "gmc" / set_name / f"{seq.name}.npy")
@@ -125,7 +132,7 @@ def run(detector: str, feature: str, set_name: str, tracker: str, th: float, nam
                 return kw
             key = (set_name, seq.name, c)
             if key not in _ALIGN:
-                fr = [[d for d in frames[seq.first_frame - 1 + t] if d["label"] == label[c]] for t in range(seq.num_frames)]
+                fr = [[d for d in frames[seq.start_index + t] if d["label"] == label[c]] for t in range(seq.num_frames)]
                 _ALIGN[key] = AlignSource(pc_model, seq.image_paths(), [(np.array([d["bbox"] for d in f], float).reshape(-1, 4),
                                                                         np.array([d["score"] for d in f], float)) for f in fr],
                                           seq.height, seq.width)
@@ -166,6 +173,8 @@ def main() -> None:
         from mot.lib_common.reid.train import load_trained
         assert a.pc_model, "--pc-model が要る"
         pc_model, a.feature = load_trained(str(common.RUNS_DIR), a.pc_model).eval(), a.pc_model
+    if a.tracker in ("bytetrack", "botsort_noreid"):
+        a.feature = "nofeat"  # 特徴を使わない(結果の名前だけ)
     assert a.feature, "--feature が要る"
     (common.RESULTS_DIR / a.detector).mkdir(parents=True, exist_ok=True)
     for s in a.sets:

@@ -53,6 +53,11 @@ from segmentation.instance_segmentation.lib_common.models.eomt import EoMT
 from segmentation.instance_segmentation.lib_common.optim.musgd import MuSGD
 from segmentation.instance_segmentation.lib_common.models.pmt import PMT
 from segmentation.instance_segmentation.lib_common.models.gtr_seg import GTRSeg
+from segmentation.instance_segmentation.lib_common.models.vision_language import build_open_vocab_model
+from segmentation.instance_segmentation.lib_common.models.vision_language.clip_dense import CLIPDense, clip_ensemble
+from segmentation.instance_segmentation.lib_common.losses.vision_language.grounding_dino_criterion import GroundingDINOCriterion
+from segmentation.instance_segmentation.lib_common.losses.vision_language.sam3_criterion import SAM3Criterion
+from segmentation.instance_segmentation.lib_common.vision_language_eval import MAX_DETS as LVIS_MAX_DETS, evaluate_lvis
 from segmentation.instance_segmentation.lib_common.models.yolo_seg import YOLOSeg, decode_boxes
 from segmentation.instance_segmentation.lib_common.evaluate import evaluate, save_metrics
 from segmentation.instance_segmentation.lib_common.losses.ifan_criterion import IFANCriterion
@@ -60,8 +65,9 @@ from segmentation.instance_segmentation.lib_common.losses.mask2former_criterion 
 from segmentation.instance_segmentation.lib_common.losses.rfdetr_criterion import RFDETRCriterion
 from segmentation.instance_segmentation.lib_common.models.mask2former import Mask2Former
 from segmentation.instance_segmentation.lib_common.models.rfdetr_seg import RFDETRSeg, masks_from_parts
-from segmentation.instance_segmentation.lib_common.postprocess import (maskrcnn_to_predictions, rfdetr_to_predictions,
-                                                                       to_predictions, yolo_to_predictions)
+from segmentation.instance_segmentation.lib_common.postprocess import (TOP_K, maskrcnn_to_predictions,
+                                                                       rfdetr_to_predictions, to_predictions,
+                                                                       yolo_to_predictions)
 from segmentation.instance_segmentation.lib_common.models.maskrcnn import MaskRCNNLoss, MaskRCNNSeg
 from lib_common.plots import plot_per_class_ap, plot_training_curves
 from segmentation.instance_segmentation.lib_common.samples import (SAMPLE_COUNTS, render_compare, render_train_inputs,
@@ -73,6 +79,7 @@ WARMUP = 500
 DEVA_STEP_FRACS = (120000 / 150000, 140000 / 150000)  # schedule="deva_step" で 0.1 倍にする所(公式の DEVA の s3_steps / s3_iterations)
 MULTISTEP_WARMUP_FACTOR = 0.067  # schedule="multistep" の warmup の始めの倍率(detectron2 の new baselines)
 MULTISTEP_FRACS = (163889 / 184375, 177546 / 184375)  # schedule="multistep" で 1/10 にする所(全部の回数に対する割合。同上)
+GDINO_STEP_FRACS = (19 / 30, 26 / 30)  # schedule="gdino_step" で 1/10 にする所(MM-Grounding-DINO の milestones=[19, 26] / 30 エポック)
 LOG_EVERY = 50  # 損失などを記録する回数の間隔
 _LAST_LOG: dict = {}  # 前の記録の (回数, 時刻)。今の速さの計算に使う(train の初めに空にする)
 SAMPLE_SCORE = 0.3  # 途中の見本に描く予測のスコアの下限
@@ -144,6 +151,14 @@ class TrainConfig:
     tail_frac: float = 0.0  # schedule="flatcosine": 最後のこの割合は最小の学習率(lr × lrf)のまま
     backbone_warmup: int = 0  # 0 より大きいと 2 段の warmup(eomt): backbone は最初の warmup 回は 0、その後この回数で上げる
     llrd: float = 1.0  # eomt: ViT の層ごとの学習率の減衰(最後の層 1、1 つ前の層ほど llrd 倍)
+    # オープンボキャブラリー(クラスの名前の単語で分類する。exp00402 など)。空でなければ models/vision_language/ の版にする(arch で選ぶ: gtr_seg = S1〜S4、yolo_seg = P1、
+    # mask2former = P2、sam3_ov = P4、yolo_seg + "yolo_world" = P5、grounding_dino = P6)。空なら今までどおり。
+    # {"method": 方式の名前(s1 など。空にしないための印も兼ねる), "fusion": S2 の文との cross-attention,
+    # "vocab_size": S4 のまとめごとのクラスの数, "clip_ensemble": S3 の推論の掛け合わせ, "yoloe"・"fcclip"・"yolo_world": P1・P2・P5 の印,
+    # "prompts_per_image": P4 の学習で 1 枚に与えるクラスの名前の数, "eval_chunk": P4・P6 の推論で一度に計算する名前の数,
+    # "text_lr_mult": P5・P6 の文の符号化器の学習率の倍率}
+    open_vocab: dict = field(default_factory=dict)
+    lvis_eval: bool = False  # 評価を LVIS の数え方(vision_language_eval.py。1 枚あたり上位 300 個)にする(exp00401 の lvis_val・lvis_test)
 
 
 # 自作の RF-DETR-Seg を、公式の RF-DETR-Seg の学習の設定(1.12.0 の既定)で学習するときの値(exp のスクリプトで TrainConfig に渡す)。
@@ -251,7 +266,9 @@ def build_model(cfg: TrainConfig, num_classes: int) -> torch.nn.Module:
     Returns:
         Mask2Former / RFDETRSeg(cfg.arch)。
     """
-    if cfg.arch == "mask2former":
+    if cfg.open_vocab:  # オープンボキャブラリーの版(models/vision_language/)
+        model = build_open_vocab_model(cfg, load_set(cfg.eval_sets[0])["categories"])
+    elif cfg.arch == "mask2former":
         model = Mask2Former(num_classes, cfg.backbone, cfg.num_queries, pixel_decoder=cfg.pixel_decoder,
                             mask_pos=cfg.mask_pos)
     elif cfg.arch == "rfdetr_seg":
@@ -290,6 +307,10 @@ def build_criterion(cfg: TrainConfig, num_classes: int) -> torch.nn.Module:
         return RFDETRCriterion(cfg.groups).cuda()
     if cfg.arch == "yolo_seg":
         return YOLOCriterion(num_classes).cuda()
+    if cfg.arch == "sam3_ov":
+        return SAM3Criterion().cuda()
+    if cfg.arch == "grounding_dino":
+        return GroundingDINOCriterion().cuda()
     if cfg.arch == "gtr_seg":
         return GTRCriterion(groups=3, mask_loss=cfg.gtr_mask_loss, checkpoint=cfg.grad_checkpoint).cuda()
     if cfg.arch == "maskrcnn":  # 損失はモデルの中で計算する(models/maskrcnn.py)。内訳を足すだけ
@@ -314,10 +335,18 @@ def build_optimizer(model: torch.nn.Module, cfg: TrainConfig) -> torch.optim.Opt
         AdamW(学習率の記録に使う「backbone 以外の、元の学習率 lr の組」は param_groups[2])。
     """
     if cfg.optimizer == "sgd" or cfg.arch == "yolo_seg":  # YOLO 系: 重み(2 次元以上)だけ weight decay、BN の重みと bias は 0
-        named = list(model.named_parameters())
-        groups = [{"params": [p for n, p in named if p.ndim > 1], "weight_decay": cfg.weight_decay},
-                  {"params": [p for n, p in named if p.ndim == 1 and not n.endswith(".bias")], "weight_decay": 0.0},
-                  {"params": [p for n, p in named if p.ndim == 1 and n.endswith(".bias")], "weight_decay": 0.0}]
+        # 0 次元の値(P1・P5 の温度とバイアス)は BN の重みと同じ組(weight decay なし)。P5(YOLO-World)の文の符号化器
+        # (text_model.)は、同じ 3 つの組を学習率 × text_lr_mult で別に作る(公式の paramwise_cfg)
+        is_text = lambda n: n.startswith("text_model.")
+        named = [(n, p) for n, p in model.named_parameters() if not is_text(n)]
+        text_named = [(n, p) for n, p in model.named_parameters() if is_text(n)]
+        split = lambda ps, lr: [
+            {"params": [p for n, p in ps if p.ndim > 1], "weight_decay": cfg.weight_decay, "lr": lr},
+            {"params": [p for n, p in ps if p.ndim <= 1 and not n.endswith(".bias")], "weight_decay": 0.0, "lr": lr},
+            {"params": [p for n, p in ps if p.ndim <= 1 and n.endswith(".bias")], "weight_decay": 0.0, "lr": lr}]
+        groups = split(named, cfg.lr)
+        if text_named:
+            groups += split(text_named, cfg.lr * cfg.open_vocab.get("text_lr_mult", 1.0))
         if cfg.optimizer == "sgd":  # maskrcnn は detectron2 と同じ nesterov なし
             return torch.optim.SGD(groups, lr=cfg.lr, momentum=cfg.momentum, nesterov=cfg.arch != "maskrcnn")
         if cfg.optimizer == "musgd":  # exp00102 の Y1: YOLO26 の論文の MuSGD(値は ultralytics の公式の実装と同じ)
@@ -336,7 +365,7 @@ def build_optimizer(model: torch.nn.Module, cfg: TrainConfig) -> torch.optim.Opt
             return MuSGD(groups, lr=cfg.lr, momentum=cfg.momentum, nesterov=True)
         # YOLO 系の AdamW(exp00102 の Y1): 公式の ultralytics の AdamW と同じく、1 次の moment の係数に momentum を使う
         return torch.optim.AdamW(groups, lr=cfg.lr, betas=(cfg.momentum, 0.999), fused=True)
-    if cfg.arch == "gtr_seg":  # 公式の正規表現と同じ分け方: 名前に norm・bn・bias を含む重みは weight decay 0
+    if cfg.arch in ("gtr_seg", "sam3_ov"):  # 公式の正規表現と同じ分け方: 名前に norm・bn・bias を含む重みは weight decay 0
         named = list(model.named_parameters())
         nd = lambda n: any(s in n for s in ("norm", "bn", "bias"))
         lr_bb = cfg.lr * cfg.backbone_lr_mult
@@ -348,6 +377,14 @@ def build_optimizer(model: torch.nn.Module, cfg: TrainConfig) -> torch.optim.Opt
                   {"params": [p for n, p in bb if nd(n)], "lr": lr_bb, "weight_decay": 0.0},
                   {"params": [p for n, p in other if not nd(n)], "lr": cfg.lr, "weight_decay": cfg.weight_decay},
                   {"params": [p for n, p in other if nd(n)], "lr": cfg.lr, "weight_decay": 0.0}]
+        return torch.optim.AdamW(groups, fused=True)
+    if cfg.arch == "grounding_dino":  # P6: MM-Grounding-DINO の paramwise_cfg と同じ。backbone は lr × backbone_lr_mult、
+        # 文の符号化器(BERT)は lr × text_lr_mult、それ以外は lr。weight decay は全部の重みにかける
+        named = list(model.named_parameters())
+        mult = lambda n: cfg.backbone_lr_mult if n.startswith("backbone.") else \
+            cfg.open_vocab.get("text_lr_mult", 1.0) if n.startswith("bert.") else 1.0
+        groups = [{"params": [p for n, p in named if mult(n) == m], "lr": cfg.lr * m, "weight_decay": cfg.weight_decay}
+                  for m in sorted({mult(n) for n, _ in named})]
         return torch.optim.AdamW(groups, fused=True)
     if cfg.arch == "pmt":  # 公式と同じ: 学習する全部の重み(encoder は固定なので除く)に同じ学習率・weight decay
         return torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=cfg.lr,
@@ -438,7 +475,7 @@ def build_scheduler(optimizer: torch.optim.Optimizer, total_steps: int, warmup: 
         warmup: 学習率を上げていく回数(0 なら最初から元の学習率)。
         schedule: "poly" / "constant" / "linear"(1 から lrf へ直線で下げる)/ "flatcosine"(一定の後 cosine で lrf へ)/
             "cosine"(warmup の後 cosine で 0 へ)/ "multistep"(0.067 倍からの warmup の後、MULTISTEP_FRACS の所で 1/10。
-            detectron2)。
+            detectron2)/ "gdino_step"(0.1 倍からの warmup の後、GDINO_STEP_FRACS の所で 1/10。MM-Grounding-DINO)。
         lrf: schedule="linear" の最後の倍率 / "flatcosine" の最小の倍率。
         flat_frac: schedule="flatcosine" の一定の所までの割合。
         tail_frac: schedule="flatcosine" の最後の最小のままの割合。
@@ -474,6 +511,11 @@ def build_scheduler(optimizer: torch.optim.Optimizer, total_steps: int, warmup: 
             return up * ((1 - step / total_steps) * (1 - lrf) + lrf)
         if schedule == "deva_step":  # 公式の DEVA の stage 3(MultiStepLR。120k・140k / 150k 回で 0.1 倍。warmup の後に同じ割合で下げる)
             return up * 0.1 ** sum(step >= round(f * total_steps) for f in DEVA_STEP_FRACS)
+        if schedule == "gdino_step":  # P6: MM-Grounding-DINO の事前学習(LinearLR を 0.1 倍から warmup 回 + MultiStepLR を
+            # 30 エポックの 19・26 エポックで 0.1 倍。割合で全部の回数に合わせる)
+            if step < warmup:
+                return 0.1 + 0.9 * step / warmup
+            return 0.1 ** sum(step >= round(f * total_steps) for f in GDINO_STEP_FRACS)
         if schedule == "multistep":  # detectron2 の WarmupParamScheduler + MultiStepParamScheduler(new baselines の値)
             if step < warmup:  # 0.067 倍から直線で 1 へ
                 return MULTISTEP_WARMUP_FACTOR + (1 - MULTISTEP_WARMUP_FACTOR) * step / warmup
@@ -560,7 +602,8 @@ def train_one_epoch(forward, model: torch.nn.Module, criterion: torch.nn.Module,
         with amp_autocast(cfg):
             if cfg.arch == "gtr_seg":  # denoising のクエリを作るために正解(枠・クラス)も渡す
                 outs = forward(images, targets_from_masks(targets, tuple(targets[0]["masks"].shape[-2:])))
-            elif cfg.arch == "maskrcnn":  # 損失をモデルの中で計算するので正解も渡す
+            elif cfg.arch in ("maskrcnn", "sam3_ov", "grounding_dino") or (cfg.arch == "yolo_seg" and cfg.open_vocab):
+                # 損失をモデルの中で計算する / YOLOE・SAM 3 型・YOLO-World・Grounding DINO は画像ごとに与えるクラスを正解から選ぶので、正解も渡す
                 outs = forward(images, targets)
             else:
                 outs = forward(images)
@@ -598,6 +641,20 @@ def train_one_epoch(forward, model: torch.nn.Module, criterion: torch.nn.Module,
     return step, {k: v / max(n, 1) for k, v in sums.items()}
 
 
+_CLIP = {}
+
+
+def _clip_dense() -> CLIPDense:
+    """S3 の凍結した CLIP の画像の部分を、1 回だけ作って使い回す。
+
+    Returns:
+        GPU に置いた CLIPDense。
+    """
+    if "m" not in _CLIP:
+        _CLIP["m"] = CLIPDense().cuda()
+    return _CLIP["m"]
+
+
 @torch.no_grad()
 def predict(model: torch.nn.Module, set_name: str, cfg: TrainConfig, workers: int | None = None) -> tuple[list[dict], float]:
     """評価のセットの全部の画像を予測する(cfg.eval_resize の変換。cfg.arch の後処理)。
@@ -618,24 +675,37 @@ def predict(model: torch.nn.Module, set_name: str, cfg: TrainConfig, workers: in
     loader = DataLoader(ds, batch_size=cfg.batch_size, num_workers=cfg.workers if workers is None else workers,
                         collate_fn=collate)
     preds, t0 = [], time.perf_counter()
+    # open_vocab・lvis_eval を持たない cfg(exp00502 の finalize などの SimpleNamespace)でも動くように getattr で読む
+    ov = getattr(cfg, "open_vocab", {})
+    top_k = LVIS_MAX_DETS if getattr(cfg, "lvis_eval", False) else TOP_K
+    clip = _clip_dense() if ov.get("clip_ensemble") else None  # S3: 凍結した CLIP(推論だけ)
     for batch in loader:
         with amp_autocast(cfg):
-            out = model(batch["image"].cuda(non_blocking=True).contiguous(memory_format=torch.channels_last))
+            images = batch["image"].cuda(non_blocking=True).contiguous(memory_format=torch.channels_last)
+            if cfg.arch in ("sam3_ov", "grounding_dino"):  # P4: 名前を 1 つずつプロンプトに / P6: 名前を 40 個ずつの文にして、
+                last = model.predict(images, top_k=top_k, chunk=ov.get("eval_chunk", 64))  # 上位の候補を残す
+                masks = last["masks"]
+            else:
+                out = model(images)
             if cfg.arch in ("rfdetr_seg", "gtr_seg"):
                 last = out["layers"][-1]
                 masks = masks_from_parts(last["mask_parts"])  # (B, Q, mh, mw)
-        if cfg.arch in ("rfdetr_seg", "gtr_seg"):
+                if clip is not None:  # S3: 学習したモデルの確率と、CLIP のマスクの中の分類を掛け合わせる
+                    last = last | {"logits": clip_ensemble(last["logits"], masks, clip(images), model.vocab.text,
+                                                           model.vocab.in_train)}
+        if cfg.arch in ("rfdetr_seg", "gtr_seg", "sam3_ov", "grounding_dino"):
             preds += rfdetr_to_predictions(last["logits"], last["boxes"], masks, batch["meta"],
                                            pad_size=cfg.size if cfg.eval_resize == "pad" else None,
-                                           crop_to_box=cfg.arch == "gtr_seg" and cfg.gtr_mask_loss == "box_crop")
+                                           crop_to_box=cfg.arch == "gtr_seg" and cfg.gtr_mask_loss == "box_crop",
+                                           top_k=top_k)
         elif cfg.arch == "maskrcnn":
             preds += maskrcnn_to_predictions(out, batch["meta"], cfg.size)
         elif cfg.arch == "yolo_seg":
             o = out["o2o"]
             preds += yolo_to_predictions(o["logits"], decode_boxes(o["ltrb"], out["anchors"], out["strides"]), o["coef"],
-                                         out["protos"], batch["meta"], cfg.size)
+                                         out["protos"], batch["meta"], cfg.size, top_k=top_k)
         else:
-            preds += to_predictions(out[-1]["logits"], out[-1]["masks"], batch["meta"], cfg.size, out[-1].get("quality"))
+            preds += to_predictions(out[-1]["logits"], out[-1]["masks"], batch["meta"], cfg.size, out[-1].get("quality"), top_k=top_k)
     ms = (time.perf_counter() - t0) / len(ds) * 1000
     model.train()
     torch.cuda.empty_cache()
@@ -669,6 +739,22 @@ def timestamp(t0: float) -> dict:
     return {"time": datetime.now().isoformat(timespec="seconds"), "elapsed_s": round(time.perf_counter() - t0, 1)}
 
 
+def _evaluate_ap(cfg: TrainConfig, set_name: str, preds: list[dict]) -> dict:
+    """途中の評価の mask・box の AP(cfg.lvis_eval なら LVIS の数え方。予測がなければ 0)。
+
+    Args:
+        cfg: 学習の設定。
+        set_name: 評価のセット名。
+        preds: 予測のリスト。
+
+    Returns:
+        {"segm": {...}, "bbox": {...}, ("per_class_segm_AP")}。
+    """
+    if not preds:
+        return {"segm": {"AP": 0.0}, "bbox": {"AP": 0.0}}
+    return evaluate_lvis(set_name, preds) if cfg.lvis_eval else evaluate(set_name, preds, boundary=False, pixel=False)
+
+
 def evaluate_quick(model: torch.nn.Module, cfg: TrainConfig, quick_set: str, epoch: int, step: int, log) -> dict:
     """途中の評価: quick_set で mask と box の AP を測り、見本の画像の予測を描く。
 
@@ -685,7 +771,7 @@ def evaluate_quick(model: torch.nn.Module, cfg: TrainConfig, quick_set: str, epo
     """
     te = time.perf_counter()
     preds, _ = predict(model, quick_set, cfg)
-    m = evaluate(quick_set, preds, boundary=False, pixel=False) if preds else {"segm": {"AP": 0.0}, "bbox": {"AP": 0.0}}
+    m = _evaluate_ap(cfg, quick_set, preds)
     rec = {"epoch": epoch, "step": step, "set": quick_set, "segm": m["segm"], "bbox": m["bbox"],
            "per_class_segm_AP": m.get("per_class_segm_AP", {}), "time": datetime.now().isoformat(timespec="seconds"),
            "eval_s": round(time.perf_counter() - te, 1)}  # 予測と AP の計算の秒数(見本の画像の描画は含めない)
@@ -747,7 +833,7 @@ def evaluate_test(model: torch.nn.Module, cfg: TrainConfig, epoch: int, log) -> 
     for s in cfg.test_sets:
         te = time.perf_counter()
         preds, _ = predict(model, s, cfg)
-        m = evaluate(s, preds, boundary=False, pixel=False) if preds else {"segm": {"AP": 0.0}, "bbox": {"AP": 0.0}}
+        m = _evaluate_ap(cfg, s, preds)
         out[s] = {"segm": m["segm"], "bbox": m["bbox"], "per_class_segm_AP": m.get("per_class_segm_AP", {}),
                   "eval_s": round(time.perf_counter() - te, 1)}
         log.write(json.dumps({"test": {"epoch": epoch, "set": s, **out[s]}}) + "\n"), log.flush()
@@ -770,6 +856,12 @@ def evaluate_final(model: torch.nn.Module, cfg: TrainConfig) -> dict:
         preds, ms = predict(model, s, cfg)
         if not preds:  # 学習の初めなどで予測が 1 つもないときは 0 として記録する
             results[s] = {"segm": {"AP": 0.0}, "pq": {"SQ": 0.0}, "n_predictions": 0, "ms_per_image_batch": ms}
+            continue
+        if cfg.lvis_eval:  # LVIS の数え方(学習に含まれる / 含まれないクラスの AP。PQ・Boundary AP は測らない)
+            m = evaluate_lvis(s, preds)
+            results[s] = m | {"ms_per_image_batch": ms}
+            print(f"[final] {s}: mask AP {m['segm']['AP']:.4f} 学習に含まれないクラス {m['segm']['AP_novel']:.4f} "
+                  f"学習に含まれるクラス {m['segm']['AP_base']:.4f} | box AP {m['bbox']['AP']:.4f}", flush=True)
             continue
         m = evaluate(s, preds, score_threshold=threshold)
         threshold = threshold if threshold is not None else m["pq"]["score_threshold"]
@@ -883,8 +975,9 @@ def train(cfg: TrainConfig) -> dict:
         with open(out_dir / "train_log.jsonl", "a") as log:
             result["video_eval"] = evaluate_video(eval_model, cfg, cfg.video_test_set, best_epoch, log)
     save_metrics(res_dir / f"{cfg.name}.json", result)
-    plot_per_class_ap({s: m["per_class_segm_AP"] for s, m in result["eval"].items() if "per_class_segm_AP" in m},
-                      result["train_class_images"], res_dir / "curves" / f"{cfg.name}_per_class.png", cfg.name)
+    if not cfg.lvis_eval:  # クラスごとの図は 1,203 クラスでは読めないので、LVIS では描かない(値は結果の JSON にある)
+        plot_per_class_ap({s: m["per_class_segm_AP"] for s, m in result["eval"].items() if "per_class_segm_AP" in m},
+                          result["train_class_images"], res_dir / "curves" / f"{cfg.name}_per_class.png", cfg.name)
     return result
 
 
@@ -907,8 +1000,9 @@ def evaluate_saved(cfg: TrainConfig) -> dict:
     result["eval"] = evaluate_final(model, cfg)
     result["eval_weights"] = weights.name
     save_metrics(res_dir / f"{cfg.name}.json", result)
-    plot_per_class_ap({s: m["per_class_segm_AP"] for s, m in result["eval"].items() if "per_class_segm_AP" in m},
-                      result["train_class_images"], res_dir / "curves" / f"{cfg.name}_per_class.png", cfg.name)
+    if not cfg.lvis_eval:  # クラスごとの図は 1,203 クラスでは読めないので、LVIS では描かない(値は結果の JSON にある)
+        plot_per_class_ap({s: m["per_class_segm_AP"] for s, m in result["eval"].items() if "per_class_segm_AP" in m},
+                          result["train_class_images"], res_dir / "curves" / f"{cfg.name}_per_class.png", cfg.name)
     return result
 
 

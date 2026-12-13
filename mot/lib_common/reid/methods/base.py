@@ -162,3 +162,11 @@ class ReIDMethod(nn.Module, ABC):
         Returns:
             {セット: {"feat": (N, D), "seq", "frame", "id", "cls"}}。
         """
+
+    def own_select(self) -> dict | None:
+        """方式の公式の、最良の重みの選び方の値(val で測る。呼ぶ側で eval・no_grad にする)。None なら共通の決まり(ReID の mAP)で選ぶ。
+
+        Returns:
+            None か {"value": 選ぶ値(大きいほど良い), ほかに記録する値}。
+        """
+        return None

@@ -162,7 +162,9 @@ class YOLOCriterion(nn.Module):
         o2o = self._head(out["o2o"], out, tg, topk=7, topk2=1)
         alpha = 0.8 - 0.7 * self.progress
         weighted = lambda l: W_CLS * l["cls"] + W_BOX * l["box"] + W_L1 * l["l1"] + W_MASK * l["mask"]
-        sem = semantic_loss(out["semantic"].float(), targets, self.num_classes)
+        # 意味のマスクの補助の損失(YOLOE-26 は意味のマスクを出さないので 0。models/vision_language/yoloe.py)
+        sem = semantic_loss(out["semantic"].float(), targets, self.num_classes) if out["semantic"] is not None \
+            else out["protos"].new_zeros(())
         total = (alpha * weighted(o2m) + (1 - alpha) * weighted(o2o) + W_SEM * sem) * len(targets)
         return total, {**{k: float(v.detach()) for k, v in o2o.items()}, "sem": float(sem.detach())}
 

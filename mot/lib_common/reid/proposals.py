@@ -44,7 +44,7 @@ def load_proposals(set_name: str, cache: Path, detector: str = DETECTOR) -> dict
             label = dict(zip(["person", "car"], det["labels"]))
             keep = {label["person"]: 0} if not set_name.startswith("kitti") else {label["person"]: 0, label["car"]: 1}
             for t in range(seq.num_frames):
-                ds = [d for d in det["frames"][seq.first_frame - 1 + t] if d["label"] in keep]
+                ds = [d for d in det["frames"][seq.start_index + t] if d["label"] in keep]
                 arrays[f"{seq.name}/{t}"] = np.array([[*d["bbox"], d["score"], keep[d["label"]]] for d in ds],
                                                      np.float32).reshape(-1, 6)
         np.savez(path, **arrays)

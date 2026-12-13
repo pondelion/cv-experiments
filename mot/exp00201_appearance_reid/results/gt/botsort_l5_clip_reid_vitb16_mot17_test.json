@@ -1,0 +1,35 @@
+{
+ "botsort_l5_clip_reid_vitb16_th0.6": {
+  "config": {
+   "track_thresh": 0.6,
+   "low_thresh": 0.1,
+   "match_thresh": 0.8,
+   "second_thresh": 0.5,
+   "unconfirmed_thresh": 0.7,
+   "track_buffer": 30,
+   "fuse_score": true,
+   "min_box_area": 10.0,
+   "max_aspect": 1.6,
+   "duplicate_iou": 0.85,
+   "with_reid": true,
+   "proximity_thresh": 0.5,
+   "appearance_thresh": 0.25,
+   "feat_alpha": 0.9,
+   "new_track_thresh": 0.7
+  },
+  "tracker": "botsort",
+  "detector": "gt",
+  "feature": "l5_clip_reid_vitb16",
+  "metrics": {
+   "pedestrian": {
+    "HOTA": 98.14149108551324,
+    "DetA": 98.915816923998,
+    "AssA": 97.38273476640478,
+    "LocA": 98.24918431901916,
+    "MOTA": 99.93349835593158,
+    "IDSW": 12.0,
+    "IDF1": 98.49632393689734
+   }
+  }
+ }
+}

@@ -1,0 +1,44 @@
+{
+ "botsort_noreid_nofeat_th0.6": {
+  "config": {
+   "track_thresh": 0.6,
+   "low_thresh": 0.1,
+   "match_thresh": 0.8,
+   "second_thresh": 0.5,
+   "unconfirmed_thresh": 0.7,
+   "track_buffer": 30,
+   "fuse_score": true,
+   "min_box_area": 10.0,
+   "max_aspect": 1.6,
+   "duplicate_iou": 0.85,
+   "with_reid": false,
+   "proximity_thresh": 0.5,
+   "appearance_thresh": 0.25,
+   "feat_alpha": 0.9,
+   "new_track_thresh": 0.7
+  },
+  "tracker": "botsort_noreid",
+  "detector": "gt",
+  "feature": "nofeat",
+  "metrics": {
+   "car": {
+    "HOTA": 93.18618134313192,
+    "DetA": 100.0,
+    "AssA": 86.8366439331507,
+    "LocA": 100.0,
+    "MOTA": 98.49296300909204,
+    "IDSW": 121.0,
+    "IDF1": 90.90795864989414
+   },
+   "pedestrian": {
+    "HOTA": 91.36243451163229,
+    "DetA": 100.0,
+    "AssA": 83.47094439892298,
+    "LocA": 100.0,
+    "MOTA": 97.28114729608605,
+    "IDSW": 91.0,
+    "IDF1": 90.82760681207051
+   }
+  }
+ }
+}

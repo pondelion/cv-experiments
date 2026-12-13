@@ -1,0 +1,200 @@
+{
+ "botsort_dinov3_vitb_th0.15": {
+  "config": {
+   "track_thresh": 0.15,
+   "low_thresh": 0.1,
+   "match_thresh": 0.8,
+   "second_thresh": 0.5,
+   "unconfirmed_thresh": 0.7,
+   "track_buffer": 30,
+   "fuse_score": true,
+   "min_box_area": 10.0,
+   "max_aspect": 1.6,
+   "duplicate_iou": 0.85,
+   "with_reid": true,
+   "proximity_thresh": 0.5,
+   "appearance_thresh": 0.25,
+   "feat_alpha": 0.9,
+   "new_track_thresh": 0.25
+  },
+  "tracker": "botsort",
+  "detector": "gtr_cnxtb_dinov3_bighead640s4_frames_cls8_ep100_const",
+  "feature": "dinov3_vitb",
+  "metrics": {
+   "pedestrian": {
+    "HOTA": 36.10736763946511,
+    "DetA": 58.52769522013249,
+    "AssA": 22.589813933955234,
+    "LocA": 83.53812994125235,
+    "MOTA": 62.262732302454246,
+    "IDSW": 2223.0,
+    "IDF1": 34.39654946380345
+   }
+  }
+ },
+ "botsort_dinov3_vitb_th0.2": {
+  "config": {
+   "track_thresh": 0.2,
+   "low_thresh": 0.1,
+   "match_thresh": 0.8,
+   "second_thresh": 0.5,
+   "unconfirmed_thresh": 0.7,
+   "track_buffer": 30,
+   "fuse_score": true,
+   "min_box_area": 10.0,
+   "max_aspect": 1.6,
+   "duplicate_iou": 0.85,
+   "with_reid": true,
+   "proximity_thresh": 0.5,
+   "appearance_thresh": 0.25,
+   "feat_alpha": 0.9,
+   "new_track_thresh": 0.30000000000000004
+  },
+  "tracker": "botsort",
+  "detector": "gtr_cnxtb_dinov3_bighead640s4_frames_cls8_ep100_const",
+  "feature": "dinov3_vitb",
+  "metrics": {
+   "pedestrian": {
+    "HOTA": 36.635308358603226,
+    "DetA": 62.91168262349074,
+    "AssA": 21.59578225328311,
+    "LocA": 83.67764783320914,
+    "MOTA": 71.34629025393673,
+    "IDSW": 1766.0,
+    "IDF1": 36.01419278533412
+   }
+  }
+ },
+ "botsort_dinov3_vitb_th0.3": {
+  "config": {
+   "track_thresh": 0.3,
+   "low_thresh": 0.1,
+   "match_thresh": 0.8,
+   "second_thresh": 0.5,
+   "unconfirmed_thresh": 0.7,
+   "track_buffer": 30,
+   "fuse_score": true,
+   "min_box_area": 10.0,
+   "max_aspect": 1.6,
+   "duplicate_iou": 0.85,
+   "with_reid": true,
+   "proximity_thresh": 0.5,
+   "appearance_thresh": 0.25,
+   "feat_alpha": 0.9,
+   "new_track_thresh": 0.4
+  },
+  "tracker": "botsort",
+  "detector": "gtr_cnxtb_dinov3_bighead640s4_frames_cls8_ep100_const",
+  "feature": "dinov3_vitb",
+  "metrics": {
+   "pedestrian": {
+    "HOTA": 39.09757512121092,
+    "DetA": 65.5224171996598,
+    "AssA": 23.57066754674185,
+    "LocA": 83.96542817628941,
+    "MOTA": 77.40104979429707,
+    "IDSW": 1316.0,
+    "IDF1": 39.75253125581795
+   }
+  }
+ },
+ "botsort_dinov3_vitb_th0.4": {
+  "config": {
+   "track_thresh": 0.4,
+   "low_thresh": 0.1,
+   "match_thresh": 0.8,
+   "second_thresh": 0.5,
+   "unconfirmed_thresh": 0.7,
+   "track_buffer": 30,
+   "fuse_score": true,
+   "min_box_area": 10.0,
+   "max_aspect": 1.6,
+   "duplicate_iou": 0.85,
+   "with_reid": true,
+   "proximity_thresh": 0.5,
+   "appearance_thresh": 0.25,
+   "feat_alpha": 0.9,
+   "new_track_thresh": 0.5
+  },
+  "tracker": "botsort",
+  "detector": "gtr_cnxtb_dinov3_bighead640s4_frames_cls8_ep100_const",
+  "feature": "dinov3_vitb",
+  "metrics": {
+   "pedestrian": {
+    "HOTA": 40.501470375406775,
+    "DetA": 66.1771330657996,
+    "AssA": 25.013276124083315,
+    "LocA": 84.35126991527487,
+    "MOTA": 79.9304865938431,
+    "IDSW": 976.0,
+    "IDF1": 41.69916619361117
+   }
+  }
+ },
+ "botsort_dinov3_vitb_th0.5": {
+  "config": {
+   "track_thresh": 0.5,
+   "low_thresh": 0.1,
+   "match_thresh": 0.8,
+   "second_thresh": 0.5,
+   "unconfirmed_thresh": 0.7,
+   "track_buffer": 30,
+   "fuse_score": true,
+   "min_box_area": 10.0,
+   "max_aspect": 1.6,
+   "duplicate_iou": 0.85,
+   "with_reid": true,
+   "proximity_thresh": 0.5,
+   "appearance_thresh": 0.25,
+   "feat_alpha": 0.9,
+   "new_track_thresh": 0.6
+  },
+  "tracker": "botsort",
+  "detector": "gtr_cnxtb_dinov3_bighead640s4_frames_cls8_ep100_const",
+  "feature": "dinov3_vitb",
+  "metrics": {
+   "pedestrian": {
+    "HOTA": 41.173173375351276,
+    "DetA": 64.62183127636787,
+    "AssA": 26.403704678086942,
+    "LocA": 85.00523282867721,
+    "MOTA": 78.3359341750603,
+    "IDSW": 739.0,
+    "IDF1": 43.617896083328255
+   }
+  }
+ },
+ "botsort_dinov3_vitb_th0.6": {
+  "config": {
+   "track_thresh": 0.6,
+   "low_thresh": 0.1,
+   "match_thresh": 0.8,
+   "second_thresh": 0.5,
+   "unconfirmed_thresh": 0.7,
+   "track_buffer": 30,
+   "fuse_score": true,
+   "min_box_area": 10.0,
+   "max_aspect": 1.6,
+   "duplicate_iou": 0.85,
+   "with_reid": true,
+   "proximity_thresh": 0.5,
+   "appearance_thresh": 0.25,
+   "feat_alpha": 0.9,
+   "new_track_thresh": 0.7
+  },
+  "tracker": "botsort",
+  "detector": "gtr_cnxtb_dinov3_bighead640s4_frames_cls8_ep100_const",
+  "feature": "dinov3_vitb",
+  "metrics": {
+   "pedestrian": {
+    "HOTA": 39.34854530178911,
+    "DetA": 61.38960442243979,
+    "AssA": 25.342174249549103,
+    "LocA": 85.62000067776474,
+    "MOTA": 74.23748049368704,
+    "IDSW": 531.0,
+    "IDF1": 42.5029757916394
+   }
+  }
+ }
+}

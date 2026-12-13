@@ -1,0 +1,35 @@
+{
+ "botsort_l2_qdtrack_r50_th0.6": {
+  "config": {
+   "track_thresh": 0.6,
+   "low_thresh": 0.1,
+   "match_thresh": 0.8,
+   "second_thresh": 0.5,
+   "unconfirmed_thresh": 0.7,
+   "track_buffer": 30,
+   "fuse_score": true,
+   "min_box_area": 10.0,
+   "max_aspect": 1.6,
+   "duplicate_iou": 0.85,
+   "with_reid": true,
+   "proximity_thresh": 0.5,
+   "appearance_thresh": 0.25,
+   "feat_alpha": 0.9,
+   "new_track_thresh": 0.7
+  },
+  "tracker": "botsort",
+  "detector": "gt",
+  "feature": "l2_qdtrack_r50",
+  "metrics": {
+   "pedestrian": {
+    "HOTA": 98.3315819188587,
+    "DetA": 98.99454539107697,
+    "AssA": 97.68220650607293,
+    "LocA": 98.27375887885381,
+    "MOTA": 99.97783278531053,
+    "IDSW": 4.0,
+    "IDF1": 98.621938153471
+   }
+  }
+ }
+}

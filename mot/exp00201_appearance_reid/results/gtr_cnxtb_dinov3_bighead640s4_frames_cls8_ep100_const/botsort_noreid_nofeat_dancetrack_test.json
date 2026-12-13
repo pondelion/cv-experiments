@@ -1,0 +1,35 @@
+{
+ "botsort_noreid_nofeat_th0.5": {
+  "config": {
+   "track_thresh": 0.5,
+   "low_thresh": 0.1,
+   "match_thresh": 0.8,
+   "second_thresh": 0.5,
+   "unconfirmed_thresh": 0.7,
+   "track_buffer": 30,
+   "fuse_score": true,
+   "min_box_area": 10.0,
+   "max_aspect": 1.6,
+   "duplicate_iou": 0.85,
+   "with_reid": false,
+   "proximity_thresh": 0.5,
+   "appearance_thresh": 0.25,
+   "feat_alpha": 0.9,
+   "new_track_thresh": 0.6
+  },
+  "tracker": "botsort_noreid",
+  "detector": "gtr_cnxtb_dinov3_bighead640s4_frames_cls8_ep100_const",
+  "feature": "nofeat",
+  "metrics": {
+   "pedestrian": {
+    "HOTA": 39.4729604703749,
+    "DetA": 60.30692416944902,
+    "AssA": 26.09683654173806,
+    "LocA": 85.027462349605,
+    "MOTA": 72.06815072752146,
+    "IDSW": 1807.0,
+    "IDF1": 41.71167712767648
+   }
+  }
+ }
+}

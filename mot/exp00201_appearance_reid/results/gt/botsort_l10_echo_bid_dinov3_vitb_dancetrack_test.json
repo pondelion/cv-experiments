@@ -1,0 +1,35 @@
+{
+ "botsort_l10_echo_bid_dinov3_vitb_th0.6": {
+  "config": {
+   "track_thresh": 0.6,
+   "low_thresh": 0.1,
+   "match_thresh": 0.8,
+   "second_thresh": 0.5,
+   "unconfirmed_thresh": 0.7,
+   "track_buffer": 30,
+   "fuse_score": true,
+   "min_box_area": 10.0,
+   "max_aspect": 1.6,
+   "duplicate_iou": 0.85,
+   "with_reid": true,
+   "proximity_thresh": 0.5,
+   "appearance_thresh": 0.25,
+   "feat_alpha": 0.9,
+   "new_track_thresh": 0.7
+  },
+  "tracker": "botsort",
+  "detector": "gt",
+  "feature": "l10_echo_bid_dinov3_vitb",
+  "metrics": {
+   "pedestrian": {
+    "HOTA": 74.58487529918413,
+    "DetA": 92.68168867866757,
+    "AssA": 60.038322066177265,
+    "LocA": 95.82316401072276,
+    "MOTA": 96.91402988256613,
+    "IDSW": 825.0,
+    "IDF1": 73.20237020900238
+   }
+  }
+ }
+}

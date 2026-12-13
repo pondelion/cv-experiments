@@ -70,6 +70,17 @@ class Sequence:
         """
         return [Path(self.image_dir) / self.image_pattern.format(self.first_frame + i) for i in range(self.num_frames)]
 
+    @property
+    def start_index(self) -> int:
+        """セットの最初のフレームの、動画の全部のフレームの並び(番号順の画像のファイル・保存した検出の frames)での位置(0 始まり)。
+
+        元の動画のフレームの番号は、MOT17・DanceTrack は 1 始まり、KITTI MOTS は 0 始まりなので、first_frame から引く数が違う。
+
+        Returns:
+            位置。セットの t 番目(0 始まり)のフレームは start_index + t。
+        """
+        return self.first_frame - (0 if Path(self.image_dir).is_relative_to(KITTI_MOTS_DIR) else 1)
+
 
 def _seqinfo(seq_dir: Path) -> dict:
     """MOTChallenge の seqinfo.ini を読む。
