@@ -1,4 +1,4 @@
-"""Spatial probability models with explicit point-existence attributes."""
+"""ProbPose/PMPose adapters with their public head, targets and decoding."""
 
 from __future__ import annotations
 
@@ -7,110 +7,102 @@ import torch.nn.functional as F
 from torch import nn
 
 from ..interfaces import KeypointOutput
-from .blocks.distributions import minimum_risk, sparsemax
-from .heatmap import HeatmapModel
+from ..postprocess.probability import expected_oks_coordinates
+from .base import KeypointModel
+from .probabilistic import ProbabilisticHead
 
 
-class ProbabilityMapModel(HeatmapModel):
-    """Predict spatial distributions and separate point attributes."""
+class ProbabilityMapModel(KeypointModel):
+    """Adapt timm features to the public probabilistic head's interface."""
 
     def __init__(
         self,
         backbone: nn.Module,
         channels: tuple[int, ...],
         num_keypoints: int,
-        width: int = 128,
+        width: int = 384,
         mask_condition: bool = False,
-        decode_radius: float = 0.05,
+        input_size: tuple[int, int] = (256, 192),
+        schema_sigmas: tuple[float, ...] | None = None,
         input_mean: tuple[float, ...] = (0.485, 0.456, 0.406),
         input_std: tuple[float, ...] = (0.229, 0.224, 0.225),
     ) -> None:
-        """Add point attributes and an optional explicit mask branch.
+        """Replace only the backbone interface and dataset-specific schema.
 
         Args:
-            backbone: Common image feature extractor.
-            channels: Backbone stage widths.
-            num_keypoints: Dataset point count.
-            width: Spatial feature width.
-            mask_condition: Require an additional foreground mask as input.
-            decode_radius: Normalized Bayes-decode error radius.
-            input_mean: Mean used to normalize incoming RGB images.
-            input_std: Standard deviations used to normalize incoming images.
+            backbone: Configured timm feature extractor.
+            channels: Backbone feature widths.
+            num_keypoints: Dataset-specific point count.
+            width: Public head feature width, or a small test width.
+            mask_condition: Apply public PMPose RGB background dimming.
+            input_size: Input image height and width.
+            schema_sigmas: Dataset OKS tolerances, defaulting to uniform .05.
+            input_mean: RGB normalization means.
+            input_std: RGB normalization standard deviations.
         """
-        super().__init__(backbone, channels, num_keypoints, width)
-        if decode_radius <= 0:
-            raise ValueError("decode_radius must be positive")
-        self.decode_radius = decode_radius
+        super().__init__()
+        self.backbone = backbone
+        self.adapter = nn.Conv2d(channels[-1], width, 1)
+        self.head = ProbabilisticHead(width, num_keypoints, min(256, width))
+        self.mask_condition = mask_condition
+        self.input_size = input_size
+        self.sigmas = tuple(schema_sigmas or (0.05,) * num_keypoints)
+        if len(self.sigmas) != num_keypoints or min(self.sigmas) <= 0:
+            raise ValueError("Provide one positive sigma per point")
         self.register_buffer(
             "input_mean", torch.tensor(input_mean)[None, :, None, None]
         )
         self.register_buffer(
             "input_std", torch.tensor(input_std)[None, :, None, None]
         )
-        self.mask_condition = mask_condition
-        self.mask_projection = (
-            nn.Conv2d(1, width, 3, padding=1) if mask_condition else None
-        )
-        self.attributes = nn.Linear(width, num_keypoints * 3)
 
     def forward(
         self, images: torch.Tensor, masks: torch.Tensor | None = None
     ) -> KeypointOutput:
-        """Predict position distributions and point attributes.
+        """Predict public probability maps and detached quality attributes.
 
         Args:
-            images: Normalized image batch.
-            masks: Required Bx1xHxW foreground masks for mask-conditioned
-                models.
+            images: Normalized RGB images.
+            masks: Bx1xHxW foreground masks, required for PMPose.
 
         Returns:
-            Spatial logits, expected coordinates, and three point-attribute
-                logits.
+            Common coordinates/scores plus unmodified public branch outputs.
 
         Raises:
-            ValueError: A required mask is absent or has an invalid shape.
+            ValueError: A mask-conditioned input has no valid mask.
         """
         if self.mask_condition:
-            if masks is None or masks.shape[:2] != (images.shape[0], 1):
+            if masks is None or masks.shape != images[:, :1].shape:
                 raise ValueError("Mask conditioning requires Bx1xHxW masks")
-            # PMPose-style dimming retains background context at alpha=0.25.
-            factor = 0.25 + 0.75 * masks.float()
-            # Dim RGB intensity before normalization. Multiplying normalized
-            # pixels alone would move the background toward the image mean.
+            # cv2.addWeighted(img, 1-alpha, img*mask, alpha, 0), alpha=.25.
             pixels = images * self.input_std + self.input_mean
-            images = (pixels * factor - self.input_mean) / self.input_std
-        features = self.decoder(self.backbone(images))
-        if self.mask_condition:
-            if masks is None or masks.shape[:2] != (images.shape[0], 1):
-                raise ValueError(
-                    "This architecture explicitly requires Bx1xHxW masks"
-                )
-            features = features + self.mask_projection(
-                F.interpolate(
-                    masks.float(), size=features.shape[-2:], mode="nearest"
-                )
-            )
-        logits = self.head(features)
-        probabilities = sparsemax(logits.flatten(2)).reshape_as(logits)
-        coordinates, _ = minimum_risk(probabilities, self.decode_radius)
-        result = {
-            "heatmaps": logits,
-            "probabilities": probabilities,
+            pixels = pixels * (0.75 + 0.25 * (masks > 0).to(images.dtype))
+            images = (pixels - self.input_mean) / self.input_std
+        features = self.adapter(self.backbone(images)[-1])
+        # Original ViT stride16 yields 16x12 features; ResNet stride32 needs
+        # an explicit interface resize before the unchanged pooling branches.
+        features = F.interpolate(
+            features, size=(16, 12), mode="bilinear", align_corners=False
+        )
+        maps, presence, visible, quality, error = self.head(features)
+        attrs = [
+            tensor.flatten(1) for tensor in (presence, visible, quality, error)
+        ]
+        coordinates = expected_oks_coordinates(
+            maps, self.sigmas, self.input_size
+        )
+        return {
+            "heatmaps": maps,
+            "probabilities": maps,
             "coordinates": coordinates,
+            "confidence": attrs[2],
+            "presence_logits": torch.logit(attrs[0].clamp(1e-6, 1 - 1e-6)),
+            "visibility_logits": torch.logit(attrs[1].clamp(1e-6, 1 - 1e-6)),
+            "quality_logits": torch.logit(attrs[2].clamp(1e-6, 1 - 1e-6)),
+            "reference_outputs": {
+                "presence": attrs[0],
+                "visibility": attrs[1],
+                "quality": attrs[2],
+                "error": attrs[3],
+            },
         }
-        values = self.attributes(features.mean((-2, -1))).reshape(
-            images.shape[0], -1, 3
-        )
-        # Existence in the crop differs from visibility: an occluded point can
-        # exist.
-        for i, name in enumerate(
-            ("presence_logits", "visibility_logits", "quality_logits")
-        ):
-            result[name] = values[..., i]
-        # Hidden points remain valid targets; visibility does not suppress
-        # their ranking scores. Presence and localization quality do.
-        result["confidence"] = (
-            result["presence_logits"].sigmoid()
-            * result["quality_logits"].sigmoid()
-        )
-        return result

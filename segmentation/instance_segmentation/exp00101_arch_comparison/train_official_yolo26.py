@@ -50,7 +50,7 @@ MODEL_YAML = common.EXP_DIR / "yolo26-seg-timm-r50.yaml"
 def prepare_data(train_set: str, val_set: str, root: Path) -> Path:
     """学習・val のセットを ultralytics の形式にし、data.yaml のパスを返す(作ってあればそのまま使う)。
 
-    注釈の変換(多角形の正規化、複数の部分からなる物体の多角形のつなぎ方、群衆の領域を除くこと)は公式の
+    アノテーションの変換(多角形の正規化、複数の部分からなる物体の多角形のつなぎ方、群衆の領域を除くこと)は公式の
     ultralytics.data.converter.convert_coco に任せる。画像はリンクにする。
 
     Args:

@@ -1,0 +1,28 @@
+{
+  "name": "threedpw_val_every10",
+  "source": "3DPW",
+  "split": "validation",
+  "frame_stride": 10,
+  "sequences": 11,
+  "excluded_sequences": [
+    "outdoors_crosscountry_00.pkl"
+  ],
+  "images": 788,
+  "people": 997,
+  "missing_image_files": 0,
+  "json": "datasets/sets/keypoint3d/threedpw_val_every10.json",
+  "sha256": "1851b28613debc3875eedad3d50af701811009099a8ae92c575b9ba7012e42d5",
+  "source_sha256": {
+    "courtyard_basketball_01.pkl": "28254ae11adac5d9d9dc4edd4861d23f059da24b6a76074dad9e5e03071a7249",
+    "courtyard_dancing_00.pkl": "8992c28484e486f3ad1c3bc3c86aaf2ef23f48c6271e3a89f100506f5608d428",
+    "courtyard_drinking_00.pkl": "34b2bf62dc33ae9835e885bcfcd991b60a964ad37909a36ca1b1f42e422abd13",
+    "courtyard_hug_00.pkl": "3bb5370ac32315c5d1c6bb20ee01ef672305f1bba4f7485122370d26d075d94f",
+    "courtyard_jumpBench_01.pkl": "de8595b56175c85d62c0fa33d0dec26f0182df48d356ba3ade2edc95fe8d1822",
+    "courtyard_rangeOfMotions_01.pkl": "e1228dc5d29acaf58adaa054d757a54a9d5cffdfcca28ec2f5743713bfa6d0b4",
+    "downtown_walkDownhill_00.pkl": "306955fd9e630113ef5cf1107179a6de3c2df2721870bef1e5f00a393cf793a3",
+    "outdoors_freestyle_01.pkl": "e718a9557803b7e20ecd09da7371e9aae789358765517f195a7fce914eee2f3d",
+    "outdoors_golf_00.pkl": "9e53109586697c8d233e60cf13fcd12a185fc54c6bf4fb2f401e42a7d5b37ae4",
+    "outdoors_parcours_00.pkl": "3453b16855f0cec91f683d3b38959b44c8a0b343df1ddd15bacdd8d6e1dea41c",
+    "outdoors_parcours_01.pkl": "bd4087d8261887edc7a33e002411b788b50bc6f1fe0ce221e142795dd81ca55a"
+  }
+}

@@ -4,8 +4,8 @@
     256,
     192
   ],
-  "width": 128,
-  "pretrained": false,
+  "width": 256,
+  "pretrained": true,
   "frozen_backbone": false,
   "schema": {
     "names": [
@@ -153,12 +153,12 @@
     "test": "datasets/sets/keypoint_detection/coco_keypoints_2k_v1_test.json"
   },
   "target": "gaussian",
-  "sigma_pixels": 4.0,
+  "sigma_pixels": 8,
   "padding": 1.25,
   "flip_probability": 0.5,
   "mask_source": "none",
   "epochs": 100,
-  "batch_size": 2,
+  "batch_size": 16,
   "learning_rate": 0.001,
   "weight_decay": 0.01,
   "max_grad_norm": 1.0,
@@ -166,5 +166,25 @@
   "model": "teacher_reviewer",
   "comparison_id": "P14b",
   "labeled_fraction": 0.1,
-  "implementation_status": "requires_upstream_alignment"
+  "implementation_status": "paper_implementation_no_public_code",
+  "eval_every_epochs": 5,
+  "test_every_epochs": 10,
+  "max_val_time_fraction": 0.1,
+  "max_test_eval_seconds": 300.0,
+  "log_every": 200,
+  "eval_batch_size": 32,
+  "amp": true,
+  "labeled_per_batch": 8,
+  "gradient_accumulation": 1,
+  "public_code_check": {
+    "checked_on": "2026-12-23",
+    "paper": "https://arxiv.org/html/2501.09565v1",
+    "author_page": "https://jueduilingdu.github.io/",
+    "code_link_target": "https://github.com/Lumos0507/HP-MCoRe",
+    "finding": "Author-page code link resolves to a different action-quality-assessment paper. No matching TRS implementation located by title/arxiv-ID searches.",
+    "implementation_notes": "../lib_common/keypoints/models/trs_porting.md"
+  },
+  "gpu_memory_fraction": 0.92,
+  "num_workers": 4,
+  "threads": 8
 }

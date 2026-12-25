@@ -296,7 +296,11 @@ class YOLOSeg(nn.Module):
     def __init__(self, num_classes: int = 8, backbone: str = "resnet50.a1_in1k", pretrained: bool = True,
                  widths: tuple[int, int, int] = (256, 512, 512), depth: int = 2, proto: int = 256):
         super().__init__()
-        self.backbone = timm.create_model(backbone, pretrained=pretrained, features_only=True, out_indices=(2, 3, 4))
+        # P3・P4・P5(1/8・1/16・1/32)の段を使う。段の番号は backbone で違う(ResNet は 2・3・4、ConvNeXt は 1・2・3)ので、
+        # 縮小の倍率から選ぶ
+        reduction = timm.create_model(backbone, pretrained=False, features_only=True).feature_info.reduction()
+        out_indices = tuple(reduction.index(r) for r in (8, 16, 32))
+        self.backbone = timm.create_model(backbone, pretrained=pretrained, features_only=True, out_indices=out_indices)
         self.neck = Neck(tuple(self.backbone.feature_info.channels()), tuple(widths), depth)
         self.o2m = Head(widths, num_classes)
         self.o2o = copy.deepcopy(self.o2m)

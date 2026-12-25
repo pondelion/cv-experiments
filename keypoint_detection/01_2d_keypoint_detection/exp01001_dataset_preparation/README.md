@@ -4,7 +4,7 @@
 
 対象に依存しない 2D keypoint detection の手法を評価する最初のデータとして、既存 COCO の人体 17 点を準備する。
 タスクは人体専用ではなく、ここで作る分割・点順・可視性は COCO というデータの仕様とする。
-既存画像と注釈を流用し、画像 ID・元注釈のハッシュ・分割の役を記録する。
+既存画像とアノテーションを流用し、画像 ID・元アノテーションのハッシュ・分割の役を記録する。
 
 ## 元データ
 
@@ -13,7 +13,7 @@
 | train2017 | 118,287 | 56,599 | 149,813 | `datasets/coco/train2017/` |
 | val2017 | 5,000 | 2,346 | 6,352 | `datasets/coco/val2017/` |
 
-元注釈は `datasets/coco/annotations/person_keypoints_{train2017,val2017}.json`。
+元アノテーションは `datasets/coco/annotations/person_keypoints_{train2017,val2017}.json`。
 キーポイント付き人物は `num_keypoints > 0` かつ `iscrowd == 0` で数える。
 対象は `person` 1 クラス。点順・可視性・既存データの確認結果は [exp00001](../../00_common/exp00001_data_and_eval/README.md#手元の-coco-の確認) を参照。
 
@@ -21,7 +21,7 @@
 
 01xxx の初期比較には `coco_keypoints_2k_v1` を使用する。
 
-| split | 画像 | 全人物注釈 | キーポイント付き人物 | 元の集合・役 |
+| split | 画像 | 全人物アノテーション | キーポイント付き人物 | 元の集合・役 |
 |---|---:|---:|---:|---|
 | train | 2,000 | 8,307 | 5,382 | COCO train2017。学習 |
 | val | 500 | 2,046 | 1,302 | COCO train2017。設定・checkpoint 選択 |
@@ -33,8 +33,8 @@
 
 - train2017 から、キーポイント付き人物を 1 人以上含む画像を抽出する。
 - 各 image ID の `sha256(keypoints:42:{image_id})` を昇順に並べ、先頭 500 枚を val、次の 2,000 枚を train にする。予測・精度による選別はしない。
-- test は val2017 全 5,000 枚を保持する。人物の点注釈がある 2,346 枚だけに限定しない。
-- 選んだ画像の人物注釈は crowd・`num_keypoints=0` を含めて保持する。学習で使う人物の抽出と、評価の ignore 処理は別に扱う。
+- test は val2017 全 5,000 枚を保持する。人物の点アノテーションがある 2,346 枚だけに限定しない。
+- 選んだ画像の人物アノテーションは crowd・`num_keypoints=0` を含めて保持する。学習で使う人物の抽出と、評価の ignore 処理は別に扱う。
 - `area`・`bbox`・`keypoints`・`num_keypoints`・`iscrowd` と category の点順を保持する。
 - 画像 ID の split 間交差は 0。ファイルの存在を確認したが、画像の全件デコードは行っていない。
 

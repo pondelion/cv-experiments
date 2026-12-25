@@ -8,18 +8,22 @@ from ..interfaces import MODEL_NAMES
 from .backbones import TimmBackbone
 from .base import KeypointModel
 from .dark import DarkKeypointModel
+from .dkd import DKDKeypointModel
 from .dsnt import DSNTKeypointModel
+from .edpose.model import EDPoseKeypointModel
 from .graph import GraphKeypointModel
 from .heatmap import HeatmapModel
-from .instances import InstanceQueryModel
 from .integral import IntegralKeypointModel
 from .offset import OffsetKeypointModel
 from .probability import ProbabilityMapModel
 from .regression import CoordinateRegressionModel
+from .rle import RLEKeypointModel
 from .simcc import SimCCModel
+from .simple_baseline import SimpleBaselineModel
 from .spatial_context import SpatialContextModel
 from .spatial_regression import SpatialRegressionModel
 from .teacher_reviewer import MultiLevelModel, TeacherReviewerModel
+from .unet import ReferenceUNetModel
 from .yolo import YoloKeypointModel
 
 
@@ -37,11 +41,14 @@ def build_model(
     edges: tuple[tuple[int, int], ...] = (),
     num_queries: int = 100,
     decode_radius: float = 0.05,
+    dkd_radius: int = 2,
+    schema_sigmas: tuple[float, ...] | None = None,
 ) -> KeypointModel:
     """Build an architecture from configured or injected image features.
 
     Args:
         name: Registered architecture name.
+        schema_sigmas: Dataset point tolerances for probabilistic decoding.
         num_keypoints: Number of dataset-specific point labels.
         input_size: Input height and width.
         width: Head width, divisible by eight.
@@ -53,6 +60,7 @@ def build_model(
         target: Spatial target type, used to interpret map confidence.
         edges: Dataset-defined graph edges.
         num_queries: Maximum objects predicted by the full-image set model.
+        dkd_radius: DKD local window radius in map pixels.
         decode_radius: Normalized probabilistic decode radius.
 
     Returns:
@@ -71,12 +79,27 @@ def build_model(
         if not backbone_name:
             raise ValueError("Provide backbone_name or an injected backbone")
         backbone = TimmBackbone(
-            backbone_name, pretrained=pretrained, frozen=frozen_backbone
+            backbone_name,
+            pretrained=pretrained,
+            frozen=frozen_backbone,
+            strides=(2, 4, 8, 16, 32)
+            if name in ("unet_heatmap", "structured")
+            else (4, 8, 16, 32),
         )
         channels = backbone.channels
     elif channels is None:
         raise ValueError(
             "Injected backbones must declare their feature channels"
+        )
+    if name in ("unet_heatmap", "structured"):
+        return ReferenceUNetModel(
+            backbone, channels, num_keypoints, width, target
+        )
+    if name == "deconv_heatmap":
+        return SimpleBaselineModel(backbone, channels, num_keypoints, width)
+    if name == "dkd":
+        return DKDKeypointModel(
+            backbone, channels, num_keypoints, width, dkd_radius
         )
     if name in ("simcc", "simcc_plain"):
         return SimCCModel(
@@ -96,8 +119,13 @@ def build_model(
             max_detections=num_queries,
         )
     if name == "instances":
-        return InstanceQueryModel(
-            backbone, channels, num_keypoints, width, queries=num_queries
+        return EDPoseKeypointModel(
+            backbone,
+            channels,
+            num_keypoints,
+            width,
+            queries=num_queries,
+            input_size=input_size,
         )
     if name == "graph":
         return GraphKeypointModel(
@@ -107,14 +135,15 @@ def build_model(
         "offset": OffsetKeypointModel,
         "spatial_regression": SpatialRegressionModel,
         "dark": DarkKeypointModel,
-        "structured": HeatmapModel,
         "dsnt": DSNTKeypointModel,
         "teacher_reviewer": TeacherReviewerModel,
         "multilevel": MultiLevelModel,
     }
     if name in constructors:
         return constructors[name](backbone, channels, num_keypoints, width)
-    if name in ("coordinate_regression", "rle"):
+    if name == "rle":
+        return RLEKeypointModel(backbone, channels, num_keypoints, width)
+    if name == "coordinate_regression":
         return CoordinateRegressionModel(
             backbone, channels, num_keypoints, width
         )
@@ -125,7 +154,8 @@ def build_model(
             num_keypoints,
             width,
             mask_condition=name == "mask_probability",
-            decode_radius=decode_radius,
+            input_size=input_size,
+            schema_sigmas=schema_sigmas,
         )
     if name == "spatial_context":
         return SpatialContextModel(
@@ -141,16 +171,12 @@ def build_model(
             channels,
             num_keypoints,
             width,
-            heatmap_activation="sigmoid" if target == "disk" else "identity",
         )
     return HeatmapModel(
         backbone,
         channels,
         num_keypoints,
         width,
-        decoder={"deconv_heatmap": "deconv", "plain_heatmap": "plain"}.get(
-            name, "unet"
-        ),
         heatmap_activation="sigmoid" if target == "disk" else "identity",
     )
 

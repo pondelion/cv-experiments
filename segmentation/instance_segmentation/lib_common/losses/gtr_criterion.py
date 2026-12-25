@@ -47,7 +47,29 @@ def paired_iou(a: torch.Tensor, b: torch.Tensor) -> torch.Tensor:
     """
     if len(a) == 0:
         return a.new_zeros(0)
-    return box_iou(to_xyxy(a), box_convert(b, "cxcywh", "xyxy")).diagonal()
+    return paired_iou_giou(to_xyxy(a), box_convert(b, "cxcywh", "xyxy"))[0]
+
+
+def paired_iou_giou(a: torch.Tensor, b: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+    """組になった枠どうしの IoU と GIoU(torchvision の box_iou・generalized_box_iou の対角と同じ式)。
+
+    全部の組み合わせの (A, A) の表を作ってから対角を取ると、組の数が多い(LVIS の物体の多い画像の denoising など)ときに
+    メモリが組の数の 2 乗で増えるので、組ごとにだけ計算する。
+
+    Args:
+        a: 枠 (A, 4) x1, y1, x2, y2。
+        b: 枠 (A, 4) x1, y1, x2, y2。
+
+    Returns:
+        (IoU (A,), GIoU (A,))。
+    """
+    area_a = (a[:, 2] - a[:, 0]) * (a[:, 3] - a[:, 1])  # (A,)
+    area_b = (b[:, 2] - b[:, 0]) * (b[:, 3] - b[:, 1])
+    inter = (torch.min(a[:, 2:], b[:, 2:]) - torch.max(a[:, :2], b[:, :2])).clamp(min=0).prod(1)  # (A,) 重なりの面積
+    union = area_a + area_b - inter
+    iou = inter / union
+    hull = (torch.max(a[:, 2:], b[:, 2:]) - torch.min(a[:, :2], b[:, :2])).clamp(min=0).prod(1)  # (A,) 両方を囲む枠の面積
+    return iou, iou - (hull - union) / hull
 
 
 def distance_targets(ref: torch.Tensor, xyxy: torch.Tensor, bins: torch.Tensor) -> tuple:
@@ -179,7 +201,7 @@ class GTRCriterion(nn.Module):
             z = out["boxes"].sum() * 0
             return z, z
         l1 = F.l1_loss(src, tgt, reduction="sum") / n
-        giou = (1 - generalized_box_iou(to_xyxy(src), box_convert(tgt, "cxcywh", "xyxy")).diagonal()).sum() / n
+        giou = (1 - paired_iou_giou(to_xyxy(src), box_convert(tgt, "cxcywh", "xyxy"))[1]).sum() / n
         return l1, giou
 
     def _fgl(self, out: dict, bi, qi, ti, tg: dict, ious, n, cache: dict, key: str) -> torch.Tensor:

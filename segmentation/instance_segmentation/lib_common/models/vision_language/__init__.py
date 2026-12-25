@@ -55,12 +55,14 @@ def build_open_vocab_model(cfg, categories: list[dict]) -> nn.Module:
         return YOLOESeg(text, train_ids, backbone=cfg.backbone, **cfg.model_kwargs)
     if cfg.arch == "mask2former":  # P2
         from .fcclip import FCCLIP
-        return FCCLIP(categories, train_ids, text_cache=Path(f"{cache}_fcclip_convnext_l.pt"))
+        return FCCLIP(categories, train_ids, text_cache=Path(f"{cache}_fcclip_convnext_l.pt"),
+                      init_logit_scale=ov.get("init_logit_scale", 1 / 0.07), clip_lora_rank=ov.get("clip_lora_rank", 0))
     if cfg.arch == "grounding_dino":  # P6
         from .grounding_dino import GroundingDINOSeg
         return GroundingDINOSeg(categories, train_ids, cfg.backbone, cfg.size)
     if cfg.arch == "sam3_ov":  # P4
         from .sam3 import SAM3OV
         text = ovt.load_or_build_tokens(Path(f"{cache}_clip_b16_tokens.pt"), categories)
-        return SAM3OV(text, train_ids, cfg.backbone, prompts_per_image=ov.get("prompts_per_image", 8))
+        return SAM3OV(text, train_ids, cfg.backbone, prompts_per_image=ov.get("prompts_per_image", 8),
+                      two_stage=ov.get("two_stage", False))
     raise ValueError(f"オープンボキャブラリーの版がないモデルの方式: {cfg.arch}")

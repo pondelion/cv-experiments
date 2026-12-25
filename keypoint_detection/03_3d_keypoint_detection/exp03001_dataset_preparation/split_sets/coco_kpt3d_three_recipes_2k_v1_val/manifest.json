@@ -1,0 +1,11 @@
+{
+  "name": "coco_kpt3d_three_recipes_2k_v1_val",
+  "source": "COCO train2017 + three_recipes",
+  "split": "val",
+  "images": 500,
+  "people": 1302,
+  "people_without_pseudo": [],
+  "json": "datasets/sets/keypoint3d/coco_kpt3d_three_recipes_2k_v1_val.json",
+  "sha256": "98e2b9ed38484dabc642d98d8c257dd760bb222d691de6b4ff8fed28599dc1ef",
+  "pseudo_sha256": "8ce400d54c80c44cf005746cbbb39d6f1f88452fd78eb2722758900d04d0bfec"
+}

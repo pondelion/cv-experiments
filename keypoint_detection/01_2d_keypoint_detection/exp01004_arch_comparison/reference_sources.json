@@ -11,7 +11,14 @@
       "mmpose/models/heads/regression_heads/integral_regression_head.py": "fbc079f25993338b4613aa1b6c5a3984b4fcd92ee7b13cfa4375d62b3481a07e",
       "mmpose/models/heads/regression_heads/dsnt_head.py": "877a9ad5d9811822067d4dde4f2cec272fcc4a651bc8a48dac38c12c04ca00a9",
       "mmpose/models/losses/regression_loss.py": "62b26c36b7117b9aa3871931d26b8a53d3ef5cf089b6ccb1aa97b129278b8fbb",
-      "mmpose/codecs/utils/refinement.py": "7868752e0dd383b5e072ada7b14ac5f455445349e9f5c6ba981a16585afbc2d9"
+      "mmpose/codecs/utils/refinement.py": "7868752e0dd383b5e072ada7b14ac5f455445349e9f5c6ba981a16585afbc2d9",
+      "mmpose/codecs/utils/gaussian_heatmap.py": "536d69a37a7bec793c637c09383c56faca491e16180f08c4e8c43c07bedfbcec",
+      "mmpose/codecs/utils/post_processing.py": "51d121bcb5a359ceda78848514b351120cdf50ba57ac310f59e43f8196cfea9f",
+      "mmpose/codecs/msra_heatmap.py": "006362d603c1a86abd5d6fc83ce5676164af62970a4839f9789215d54965f7f7",
+      "mmpose/models/losses/heatmap_loss.py": "659b3080c40065847953779e79ff1f61b1853355b8251f684d80364f84c1e769",
+      "mmpose/models/utils/transformer.py": "c35034032a2ca7f8627edf87a206d71712e61da25ae2fd913b3f3570f3f80f8c",
+      "mmpose/models/losses/classification_loss.py": "8fb9ecb959d160d202b46f250d22fc85872110f69f7d3e92498d8a357e062170",
+      "mmpose/codecs/simcc_label.py": "343da9376514f3d74dbe7c37da7ac3fbcfd7dc0209095c9dd73f9ebe5a6e6b09"
     }
   },
   "ProbPose": {
@@ -20,7 +27,16 @@
     "commit": "1b20a3000e461d795625af02836a00e0511c23c3",
     "files": {
       "mmpose/models/heads/hybrid_heads/probmap_head.py": "12eebce0540231af0a333b35b3162fa8db5b628d6ccc31f0b63a1cf8d92c0687",
-      "mmpose/codecs/probmap.py": "e9c9020693d3ed91766daa3265706b70d1c372b90b820ea1f60de26ed0bfa390"
+      "mmpose/codecs/probmap.py": "e9c9020693d3ed91766daa3265706b70d1c372b90b820ea1f60de26ed0bfa390",
+      "mmpose/models/losses/heatmap_loss.py": "551374f44770c0eda4cf4f71e48072285d2f96eecf0eba3088b7c6b62c1dc339",
+      "mmpose/models/losses/regression_loss.py": "02dc524f6edf4de37f8f2fb8c9957cbdd06a67d763a3bb62965441f3f645068b",
+      "mmpose/models/losses/classification_loss.py": "14ab575b7da94207329035418c04ea5302262ee8d19d296cb2868d7f263e58e4",
+      "mmpose/codecs/utils/oks_map.py": "16768c18ca710ae684e41126587cfb8a9dec481176a187d552e634c387855629",
+      "mmpose/codecs/utils/post_processing.py": "546339a3e055c3a486e257a10adf2cdaa09b68529a69f2ff1da367263520ad1f",
+      "mmpose/codecs/utils/refinement.py": "b8c602f766eabdad1e96d7344d7eb5a73bfb400b04cc0ca9fbf062aeaa62fc42",
+      "mmpose/codecs/argmax_probmap.py": "c93cd22a6924e9ad9303894bb0cd976640ea8532ecc9883f0740a73c121b0a57",
+      "configs/body_2d_keypoint/topdown_probmap/coco/td-pm_ProbPose-small_8xb64-210e_coco-256x192.py": "2e49ea2d4695cafa7dab0fcdadfd1b8861a9aa660052efca42fdef1e3a3dadcc",
+      "LICENSE": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
     }
   },
   "BBoxMaskPose": {
@@ -29,7 +45,12 @@
     "commit": "49a070a6f8396147323b1c4959474077dbe2ce8e",
     "files": {
       "pmpose/api.py": "2920f6d69ebb9c736dd73a6f9f92e502d053b9ab42fff36e8baacc2e35a5177a",
-      "pmpose/mm_utils.py": "6a22e8e36d87c2f2c09750d101007f93d6a27e6ab1163964f081c2e4925b893b"
+      "pmpose/mm_utils.py": "6a22e8e36d87c2f2c09750d101007f93d6a27e6ab1163964f081c2e4925b893b",
+      "mmpose/models/heads/hybrid_heads/multi_head.py": "e97c419ca1e860567dd6ab7b9ed468d5bf9e9bcde51c9234da55568f313b3d64",
+      "mmpose/models/losses/heatmap_loss.py": "f99cb625aede34ed23697488678765188d25cf3873d9d299c6237e99e2183a9e",
+      "mmpose/datasets/transforms/common_transforms.py": "8eccce2359ce2297334b971679d5e19095f52a3d8ec00de53e56eb90c7749d3a",
+      "mmpose/configs/ProbMaskPose/PMPose-b-1.0.0.py": "afe2795bdfbc9f46672204d302fd7bc50a88ceb0baa52d9b6b8a48e82144c848",
+      "LICENSE": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
     }
   },
   "SAR": {
@@ -38,7 +59,8 @@
     "commit": "8614f61404cc06c62c80326a55ed1e364675be4e",
     "files": {
       "SAR/model.py": "98601a1dff6837d02b3365b2f87b4426d84e54bb94e2fd519b64d2f6ec4aa17a",
-      "configs/coco-res50.py": "b6d52465ad64d8c66b23f60915c908cf5422ba373d32f2ddf4b16054fa5b61a5"
+      "configs/coco-res50.py": "b6d52465ad64d8c66b23f60915c908cf5422ba373d32f2ddf4b16054fa5b61a5",
+      "SAR/data.py": "e2a5b1c9aaed829c5b87fd263ece632c44579bf164cacf60b52ca49fc39811ef"
     }
   },
   "regression-without-softarg": {
@@ -48,7 +70,9 @@
     "files": {
       "trainers/losses/taskLoss.py": "3868cba7d6ec1bebb0e6d944a5f60841639d01c9e463a2e2dc1579916a82498d",
       "trainers/losses/smoothL1Loss.py": "5f1eafc8d1649bc4e7067aae7ba0b35b42026ce337f3c2c9fed595cb5fe9e0aa",
-      "trainers/losses/utils.py": "5179614d29b77579d9e90db87c324408731cc7c8b50c09c668033f11c1dee2d1"
+      "trainers/losses/utils.py": "5179614d29b77579d9e90db87c324408731cc7c8b50c09c668033f11c1dee2d1",
+      "data/dataset.py": "f3cb0911b84185fb84145f359a1373356828dab052698c097918a4e3ec3a2b37",
+      "configs/rwsa.yaml": "3cb2d43750f8ab2ebddf6562da9c6df47d1dee66f997b3ac97e69a936477c47b"
     }
   },
   "ED-Pose": {
@@ -59,7 +83,33 @@
       "models/edpose/edpose.py": "f04f3f9f93514ad0def6cbcfcd07da479f049eda5de39afde72c8a25466c9369",
       "models/edpose/criterion.py": "66b104952dc97ce03297cafd73d9e91351aaa8a24052b99f315c5ea15a1e60fe",
       "models/edpose/transformer.py": "37f65343a9232ce15b92eb923a11f62c548604c8873ff31bb33901b51e593c9a",
-      "models/edpose/matcher.py": "9ac4d65d407f55ff5991c6c7b93c35fbd53493ef3b0c8f240bded100754e343f"
+      "models/edpose/matcher.py": "9ac4d65d407f55ff5991c6c7b93c35fbd53493ef3b0c8f240bded100754e343f",
+      "models/edpose/transformer_deformable.py": "41c8d859625ab304bdec03c3f188064e260526972037b4e0c110c8e70a4c9a3e",
+      "models/edpose/utils.py": "63797524a0ae9701147a49224cd2daf19f3ca2d77c8a9334f682f1fa2aef9d6a",
+      "models/edpose/ops/functions/ms_deform_attn_func.py": "71fe43e6ffde15e62e7012592c82c19fcd5747c31a6a5da850e1f35b032bbfeb",
+      "models/edpose/ops/modules/ms_deform_attn.py": "bfba63b6d71cf12059d4fb6deb0b9b6201c4d9c4c897404c2b7669aafac4a80a",
+      "config/edpose.cfg.py": "8a529a51b9fbe4b19974a8d771862f8fa4f1bfde550c1e847a427bde4a0f128a",
+      "config/coco_transformer.py": "81cf195dad65084c436b033686a48914a85b1caf65dc735365300cbe07075ce7",
+      "models/edpose/ops/src/vision.cpp": "8dec032236873cee3ae86921dabbbb02c62ffd95ddbb83aef0b1b856771e8a61",
+      "models/edpose/ops/src/ms_deform_attn.h": "58fc2b39b37a210ef14b713a38c4b70234ce9ef496ad889c83f30f98a0e380d1",
+      "models/edpose/ops/src/cpu/ms_deform_attn_cpu.cpp": "d7f7c3d2df2484f3905005e13c8dc12dd943fd4451a59a059bda367eefa4dccd",
+      "models/edpose/ops/src/cpu/ms_deform_attn_cpu.h": "b9114ab52ea7610184b3eb9672731c3d1a7ce92e69bfdec6cf661ae988416aef",
+      "models/edpose/ops/src/cuda/ms_deform_attn_cuda.h": "c9cd9345e0881dfeebbfa5e98b6e6990a3d415a430bcbaaba3706ce5a2379401",
+      "models/edpose/ops/src/cuda/ms_deform_attn_cuda.cu": "e547e741ed6e99d5b5f33ab51fe0ffa7b1486332d554fa8010d335287911a4da",
+      "models/edpose/ops/src/cuda/ms_deform_im2col_cuda.cuh": "136729520587cbf0593209d692af61a1e8af5909bcf34b8bacb8844878496bad"
+    },
+    "cuda_compatibility": {
+      "reason": "Current torch Tensor API only; numerical CUDA code unchanged.",
+      "files": {
+        "ms_deform_attn.h": {
+          "before": "2fdc244f99e3e3b9af8dae02e09139de3f546eef83748495c3f175f48278cf41",
+          "after": "58fc2b39b37a210ef14b713a38c4b70234ce9ef496ad889c83f30f98a0e380d1"
+        },
+        "cuda/ms_deform_attn_cuda.cu": {
+          "before": "65cf318c67d99d6b163027e7190bc8776ff16a7197b332ad537f70cf6cc12be0",
+          "after": "e547e741ed6e99d5b5f33ab51fe0ffa7b1486332d554fa8010d335287911a4da"
+        }
+      }
     }
   },
   "res-loglikelihood-regression": {
@@ -87,7 +137,8 @@
     "commit": "20560277bc4f2ed94f0fb49ad786e840bf0bf585",
     "files": {
       "hand_xray/network.py": "80dcb1a672a2d58aece0f7d516931041dd8f17f4fe87b45d15657cbaf5fb4f53",
-      "cep/network.py": "e3467f67aa45a3ec47b19801e5e56efadc993e8b6fb5afa1254910bd5f6bd389"
+      "cep/network.py": "e3467f67aa45a3ec47b19801e5e56efadc993e8b6fb5afa1254910bd5f6bd389",
+      "hand_xray/main.py": "3dde6ae096f10ad34f71d8461c19943ed0c8fe65ce8444bda7af16d7c3e71f11"
     }
   },
   "ultralytics": {
@@ -99,7 +150,43 @@
       "ultralytics/cfg/models/26/yolo26-pose.yaml": "07ba82d9637023f261e526c38fa9aeb8ab05d911766ffd8cf4f48cd33f27188d",
       "ultralytics/nn/modules/block.py": "913aa9c1fab22652832abc9a00232a8524993cbdc3473b0f2e6125355d608d64",
       "ultralytics/nn/modules/head.py": "43220ade0c47ee3b8c349324c0e539d0cd276b6df7c2282b83dab637d2e2a957",
-      "ultralytics/utils/loss.py": "7a3be83c56725e02bc23f8bcb486daf287f964e827644ab9c232f62c3e412724"
+      "ultralytics/utils/loss.py": "7a3be83c56725e02bc23f8bcb486daf287f964e827644ab9c232f62c3e412724",
+      "ultralytics/nn/modules/conv.py": "9b552d146792572bf60b1ed0edeb8eb0c7d7ed26d79cd079643e5b9ef9423c1f",
+      "ultralytics/utils/tal.py": "f4a1d6efc1220db304b144da0e8e481e7499935033388923e2eeffffaa93dd09",
+      "ultralytics/utils/metrics.py": "58e1815d9dd77be9927598573ad62068a75e7726fedfc86bc101950d79fff5ba",
+      "ultralytics/utils/ops.py": "50267c27f8364c3c895b78986c7006b72d9c26d273ccd422cba5776d26c29039",
+      "ultralytics/cfg/default.yaml": "b5ba0fd566d5c256f37d2de0a700e6fceac125e44bc44c21e81a584426c9853d",
+      "LICENSE": "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0"
+    }
+  },
+  "ALIKED": {
+    "path": "vendor/ALIKED",
+    "url": "https://github.com/Shiaoming/ALIKED.git",
+    "commit": "683d7c65197395c0b3f01ebe76e1084a27e73a65",
+    "files": {
+      "nets/soft_detect.py": "b02633d9820f2035f5a4e9c7e288f920f2637be7878ce1e20293cdfe03c29044",
+      "LICENSE": "c48ae933e262f77087a1956ae95f4675bfe20895b52fb328eed5b4e11d477bfb"
+    }
+  },
+  "Pytorch-UNet": {
+    "path": "vendor/Pytorch-UNet",
+    "url": "https://github.com/milesial/Pytorch-UNet.git",
+    "commit": "21d7850f2af30a9695bbeea75f3136aa538cfc4a",
+    "files": {
+      "unet/unet_parts.py": "4b0441f549caf588642f7e5ef3ba2dfb1032c1ded0ba350e46f96f43caa93ea1",
+      "unet/unet_model.py": "f042e977a90ac4b5b0c7529613ade1ebbcdfe6015f80df82e4fcd8f5753368b0",
+      "LICENSE": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+    }
+  },
+  "MedicalDataAugmentationTool": {
+    "path": "vendor/MedicalDataAugmentationTool",
+    "url": "https://github.com/christianpayer/MedicalDataAugmentationTool.git",
+    "commit": "34e3723397ac5b343f14ec0a8ee49f792e13aeca",
+    "files": {
+      "tensorflow_train/layers/interpolation.py": "85285ae72128e775bc796ae40595edeb440274550674e3ecb18480af34eb53ec",
+      "tensorflow_train/layers/initializers.py": "02baa822338e544c493248128766a1d22633cc178c6e971a7897404a663447d4",
+      "utils/landmark/heatmap_image_generator.py": "aed9ed4b248cc68933e7a4b9e88e14ba696f5fdb7994cce26ab2f2c41c26b682",
+      "utils/np_image.py": "996073fa61ba14d49c13cf99879d9a9894252aff26c7ca8d5a95f58ab24821bf"
     }
   }
 }

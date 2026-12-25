@@ -30,9 +30,6 @@ configuration = import_module(
 )
 data_adapter = import_module("keypoints.integrations.ultralytics.data")
 pipeline = import_module("keypoints.integrations.ultralytics.pipeline")
-task_aligned_assignment = import_module(
-    "keypoints.losses.yolo"
-).task_aligned_assignment
 
 
 def official_config() -> dict:
@@ -61,9 +58,9 @@ class YoloTests(unittest.TestCase):
             losses["total"].backward()
             for module in (
                 model.backbone,
-                model.one_to_many,
-                model.one_to_one,
-                criterion.flow,
+                model.head.one_to_many.pose,
+                model.head.one_to_one.pose,
+                model.head.flow,
             ):
                 gradients = [
                     p.grad for p in module.parameters() if p.grad is not None
@@ -90,32 +87,28 @@ class YoloTests(unittest.TestCase):
             all(p.grad is None for p in model.backbone.parameters())
         )
         self.assertTrue(
-            any(p.grad is not None for p in model.one_to_one.parameters())
+            any(p.grad is not None for p in model.head.one_to_one.parameters())
         )
         self.assertTrue(
-            all(p.grad is None for p in model.one_to_many.parameters())
+            all(p.grad is None for p in model.head.one_to_many.parameters())
         )
 
     def test_tal_small_box_surrogate_and_negative_targets(self) -> None:
-        """Assign tiny boxes without changing regression targets."""
+        """Widen tiny boxes for the inside test without changing the boxes."""
         anchors = torch.tensor(
-            [[0.25, 0.25], [0.75, 0.25], [0.25, 0.75], [0.75, 0.75]]
+            [[4.0, 4.0], [12.0, 4.0], [4.0, 12.0], [12.0, 12.0]]
         )
-        output = {
-            "anchors": anchors,
-            "anchor_strides": torch.full((4, 2), 0.5),
-            "object_logits": torch.zeros(4),
-            "boxes": torch.cat((anchors, torch.full_like(anchors, 0.4)), -1),
-        }
-        target = torch.tensor([[0.5, 0.5, 0.01, 0.01]])
+        target = torch.tensor([[[7.9, 7.9, 8.1, 8.1]]])
         original = target.clone()
-        one, _ = task_aligned_assignment(output, target, 1)
-        many, _ = task_aligned_assignment(output, target, 10)
-        self.assertEqual(len(one), 1)
-        self.assertGreater(len(many), len(one))
+        inside = import_module("keypoints.losses.yolo26.assigner").candidate_mask(
+            anchors,
+            torch.full((4,), 8.0),
+            target,
+            torch.ones(1, 1, dtype=torch.bool),
+            min_size=16.0,
+        )
+        self.assertTrue(inside.all())
         torch.testing.assert_close(target, original)
-        empty, _ = task_aligned_assignment(output, target[:0], 1)
-        self.assertEqual(len(empty), 0)
         model = tiny_model("yolo26")
         batch = instance_batch()
         batch["instance_valid"].fill_(False)
@@ -170,7 +163,7 @@ class YoloTests(unittest.TestCase):
         self.assertEqual(original, unchanged)
         self.assertEqual(definition["backbone"][0][2], "TimmBackbone")
         self.assertEqual(
-            definition["backbone"][0][3][1:], ["resnet50", [2, 3, 4], False]
+            definition["backbone"][0][3][1:], ["resnet50", [2, 3, 4], True]
         )
         self.assertEqual(definition["backbone"][4:], original["backbone"][9:])
         for old, new in zip(original["head"], definition["head"]):

@@ -12,7 +12,7 @@ LVIS の評価に要る情報はそのまま残す: 画像の neg_category_ids(�
 (全部には付けていないクラス)、クラスの frequency・synonyms・def(定義の文)。クラスの ID は LVIS のまま(1〜1203 の通し番号)。
 
 使い方(このフォルダで): ../../../.venv/bin/python -u make_lvis_sets.py
-(LVIS train の注釈 1.1 GB を読むので、メモリを約 10 GB 使う)
+(LVIS train のアノテーション 1.1 GB を読むので、メモリを約 10 GB 使う)
 """
 import json
 import random

@@ -77,6 +77,10 @@ def load_config(path: Path) -> dict:
         raise ValueError(
             "Specify a labeled_fraction below one for semi-supervision"
         )
+    if value["model"] == "dkd":
+        radius = value.get("dkd_radius", 2)
+        if type(radius) is not int or radius < 1:
+            raise ValueError("dkd_radius must be a positive integer")
     queries = value.get("num_queries", 100)
     if type(queries) is not int or queries < 1:
         raise ValueError("num_queries must be a positive integer")

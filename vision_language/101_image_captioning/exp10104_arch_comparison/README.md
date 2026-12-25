@@ -994,7 +994,7 @@ models/
 |---|---|
 | [run.py](run.py) | 実験ディレクトリを指定し、共通CLIを呼び出す |
 | [captioning/cli.py](../lib_common/captioning/cli.py) | 引数の検証、コマンドの振り分け、条件の順次実行 |
-| [captioning/data/](../lib_common/captioning/data/) | 注釈・固定split・語彙、PyTorch Datasetとcollate処理 |
+| [captioning/data/](../lib_common/captioning/data/) | アノテーション・固定split・語彙、PyTorch Datasetとcollate処理 |
 | [transformer_captioner.py](../lib_common/captioning/models/transformer_captioner.py) | 完成した画像captionモデル。backboneとdecoderの接続、学習forward・生成 |
 | [models/blocks/](../lib_common/captioning/models/blocks/) | 種類別のbackbone・encoder・decoder・attention部品 |
 | [captioning/losses/](../lib_common/captioning/losses/) | 損失の共通I/F、cross-entropy wrapper、損失の選択・設定 |

@@ -1,0 +1,43 @@
+{
+  "run": "unet_heatmap_r50_coco_kpt_2k_v1_256x192_imagenet_ep100",
+  "comparison_id": "P2a",
+  "test_AP": 0.42808246949312806,
+  "selection": "Lowest image AP at or above whole-test AP among six existing common samples; image AP explicitly disclosed, not an unbiased performance estimate.",
+  "samples": [
+    {
+      "image_id": 35682,
+      "file": "results/samples/unet_heatmap_r50_coco_kpt_2k_v1_256x192_imagenet_ep100/test/000000035682.jpg",
+      "AP": 0.2297029702970297
+    },
+    {
+      "image_id": 263068,
+      "file": "results/samples/unet_heatmap_r50_coco_kpt_2k_v1_256x192_imagenet_ep100/test/000000263068.jpg",
+      "AP": 0.09999999999999999
+    },
+    {
+      "image_id": 392722,
+      "file": "results/samples/unet_heatmap_r50_coco_kpt_2k_v1_256x192_imagenet_ep100/test/000000392722.jpg",
+      "AP": 0.8326732673267326
+    },
+    {
+      "image_id": 425702,
+      "file": "results/samples/unet_heatmap_r50_coco_kpt_2k_v1_256x192_imagenet_ep100/test/000000425702.jpg",
+      "AP": 0.6999999999999998
+    },
+    {
+      "image_id": 484893,
+      "file": "results/samples/unet_heatmap_r50_coco_kpt_2k_v1_256x192_imagenet_ep100/test/000000484893.jpg",
+      "AP": 0.10099009900990097
+    },
+    {
+      "image_id": 511999,
+      "file": "results/samples/unet_heatmap_r50_coco_kpt_2k_v1_256x192_imagenet_ep100/test/000000511999.jpg",
+      "AP": 0.800990099009901
+    }
+  ],
+  "selected": {
+    "image_id": 425702,
+    "file": "results/samples/unet_heatmap_r50_coco_kpt_2k_v1_256x192_imagenet_ep100/test/000000425702.jpg",
+    "AP": 0.6999999999999998
+  }
+}

@@ -52,8 +52,8 @@
     "year": 2018,
     "mechanism": "SimpleBaseline: 3 段の転置畳み込み",
     "reference_source": "mmpose",
-    "alignment_gap": "BN/ReLU、decoder 幅、初期化、MSE の重み・reduction を公開コードと未照合",
-    "implementation_status": "requires_upstream_alignment"
+    "alignment_gap": "公開の ConvTranspose-BN-ReLU head・初期化・MSRA 教師/復元を自作。P8 は公開の零原点の期待座標・座標のみの Smooth L1、P12 は unbiased Gaussian と DARK 復元を使用。backbone と共通データ I/F のみ差し替え。",
+    "implementation_status": "self_made_verified"
   },
   {
     "id": "P2a",
@@ -62,9 +62,9 @@
     "model": "unet_heatmap",
     "year": 2015,
     "mechanism": "U-Net: 多解像度 skip 融合 + Gaussian MSE",
-    "reference_source": null,
-    "alignment_gap": "U-Net の参照公開コードと必要な encoder 差し替え範囲を未確定",
-    "implementation_status": "requires_upstream_alignment"
+    "reference_source": "Pytorch-UNet",
+    "alignment_gap": "公開 Pytorch-UNet の DoubleConv/Up（bilinear=True、BN/ReLU・padding・concat）を自作し照合。timm の stride 2/4/8/16/32 と1x1の幅 adapter で encoder を置換。K maps と Gaussian 教師は点検出への接続。",
+    "implementation_status": "self_made_verified"
   },
   {
     "id": "P2b",
@@ -73,9 +73,9 @@
     "model": "unet_heatmap",
     "year": 2015,
     "mechanism": "U-Net: 同じ decoder + 円領域 BCE / Dice",
-    "reference_source": null,
-    "alignment_gap": "P2a と同じ。二値領域の教師・損失を独自に変更している",
-    "implementation_status": "requires_upstream_alignment"
+    "reference_source": "Pytorch-UNet",
+    "alignment_gap": "P2a と同じ公開 decoder。円領域教師・BCE+Dice は点検出への明示的な接続。",
+    "implementation_status": "self_made_verified"
   },
   {
     "id": "P3",
@@ -85,8 +85,8 @@
     "year": 2022,
     "mechanism": "SimCC: 独立した x/y 分類",
     "reference_source": "mmpose",
-    "alignment_gap": "軸 target、decode、head の pooling と分類層を公開コードと未一致",
-    "implementation_status": "requires_upstream_alignment"
+    "alignment_gap": "公開 SimpleBaseline deconv と平坦化後の x/y Linear を自作。SimCCLabel sigma=6・正規化 Gaussian と KLDiscretLoss の係数・reduction を照合。",
+    "implementation_status": "self_made_verified"
   },
   {
     "id": "P4",
@@ -96,8 +96,8 @@
     "year": 2023,
     "mechanism": "RTMPose / RTMCC: x/y 分類 + gated token mixing",
     "reference_source": "mmpose",
-    "alignment_gap": "ScaleNorm と RTMCCBlock を独自の小型 attention に置換しており不一致",
-    "implementation_status": "requires_upstream_alignment"
+    "alignment_gap": "公開 RTMCCHead の7x7 Conv、ScaleNorm、Linear、SiLU/二乗ReLUのGAUを自作。公開COCO設定 sigma=(4.9,5.66)、beta=10・label softmax・reductionを照合。",
+    "implementation_status": "self_made_verified"
   },
   {
     "id": "P5",
@@ -107,8 +107,8 @@
     "year": 2019,
     "mechanism": "SCN: local response と粗い spatial context の積",
     "reference_source": "MedicalDataAugmentationTool-HeatmapRegression",
-    "alignment_gap": "local/context の構造・活性化・補間・損失を著者実装と未一致",
-    "implementation_status": "requires_upstream_alignment"
+    "alignment_gap": "著者hand_xray/network.pyの5x5局所3段・他点のみの15x15 context・固定線形transpose補間と積・二乗和/batchをTorchで自作。TF依存だけTorch演算に置換した原graph、公開補間kernel・Gaussian生成と照合。timm feature接続と未知点maskのみ共通I/Fに適応。",
+    "implementation_status": "self_made_verified"
   },
   {
     "id": "P6",
@@ -118,8 +118,8 @@
     "year": 2025,
     "mechanism": "ProbPose: sparsemax・期待リスク・期待類似度最大化・点属性",
     "reference_source": "ProbPose",
-    "alignment_gap": "head・損失係数・正則化・decode を著者実装と未一致",
-    "implementation_status": "requires_upstream_alignment"
+    "alignment_gap": "著者ProbMapHeadの2段deconv、temperature=.5 sparsemax、4属性Conv headとdetach/freeze、期待OKS/Sobel・BCE・calibration損失、期待OKS復元を自作。原head・codec・全損失と勾配を照合。timm接続は1x1幅変換と16x12へのresize、点数/sigmaのみschema化。",
+    "implementation_status": "self_made_verified"
   },
   {
     "id": "P7",
@@ -127,10 +127,10 @@
     "config": "configs/mask_probability.json",
     "model": "mask_probability",
     "year": 2026,
-    "mechanism": "PMPose: P6 + 背景減光・マスク特徴入力",
+    "mechanism": "PMPose: P6の確率head + RGB空間の背景減光（alpha=.25）",
     "reference_source": "BBoxMaskPose",
-    "alignment_gap": "現在の参照先に MaskPose と PMPose API が混在。対応する実装ファイルと版を未確定",
-    "implementation_status": "requires_upstream_alignment"
+    "alignment_gap": "著者BBoxMaskPose/MultiHeadをP6と別途照合。MaskBackgroundのalpha=.25をRGB空間で適用（背景強度.75）。追加mask特徴分岐は使用しない。公開23点をschema点数へ変更。公開task重みの読み込み/凍結は共通ImageNet初期化・学習条件へ変更。",
+    "implementation_status": "self_made_verified"
   },
   {
     "id": "P8",
@@ -140,8 +140,8 @@
     "year": 2018,
     "mechanism": "Integral: 位置分布から期待座標・座標損失",
     "reference_source": "mmpose",
-    "alignment_gap": "座標損失と heatmap 損失の独自の組み合わせ。原コードの loss/target/decode と未一致",
-    "implementation_status": "requires_upstream_alignment"
+    "alignment_gap": "公開の ConvTranspose-BN-ReLU head・初期化・MSRA 教師/復元を自作。P8 は公開の零原点の期待座標・座標のみの Smooth L1、P12 は unbiased Gaussian と DARK 復元を使用。backbone と共通データ I/F のみ差し替え。",
+    "implementation_status": "self_made_verified"
   },
   {
     "id": "P9",
@@ -151,8 +151,8 @@
     "year": 2018,
     "mechanism": "DSNT: 期待座標 + Euclidean loss / JS 正則化",
     "reference_source": "dsntnn",
-    "alignment_gap": "DSNT コアは著者コードと出力・損失・勾配を照合済み。実験全体の条件は確認中",
-    "implementation_status": "requires_upstream_alignment",
+    "alignment_gap": "著者の任意 FCN を timm に置換。1x1 bias-free head・DSNT・Euclidean+JS・RMSprop を自作。共通 COCO データへの接続のみ変更。",
+    "implementation_status": "self_made_verified",
     "verified_components": [
       "bias-free 1x1 head",
       "flat_softmax",
@@ -171,8 +171,8 @@
     "year": 2021,
     "mechanism": "RLE: 座標・尺度 + RealNVP 残差密度",
     "reference_source": "res-loglikelihood-regression",
-    "alignment_gap": "flow 幅・構造・初期化・logQ・reduction が著者実装と不一致",
-    "implementation_status": "requires_upstream_alignment"
+    "alignment_gap": "著者の空間平均・正規化 Linear 座標 head・sigmoid sigma・64幅6段RealNVP・logQ・batch reduction を自作。密度・損失・勾配を著者コードと照合。",
+    "implementation_status": "self_made_verified"
   },
   {
     "id": "P11",
@@ -182,8 +182,8 @@
     "year": 2025,
     "mechanism": "Heatmap Regression without Soft-Argmax: margin 付き logsumexp",
     "reference_source": "regression-without-softarg",
-    "alignment_gap": "画像依存 smoothing と Monte Carlo 学習を省略し、margin も不一致",
-    "implementation_status": "requires_upstream_alignment"
+    "alignment_gap": "公開TaskLossとOneHotMaskを自作。輪郭由来のPCA smoothing・radial SmoothL1 margin・10回categorical sampling・weight50000を維持し、原コードとloss/勾配を照合。P2aと同じ公開UNet decoderに損失部品として接続。輪郭はschema edgeから生成、未知点と特異共分散のみguard。",
+    "implementation_status": "self_made_verified"
   },
   {
     "id": "P12",
@@ -193,8 +193,8 @@
     "year": 2020,
     "mechanism": "DARK: Gaussian blur・対数 heatmap・Taylor 補正",
     "reference_source": "mmpose",
-    "alignment_gap": "blur・Taylor 補正の差分、境界条件・clamp・座標系を未照合",
-    "implementation_status": "requires_upstream_alignment"
+    "alignment_gap": "公開の ConvTranspose-BN-ReLU head・初期化・MSRA 教師/復元を自作。P8 は公開の零原点の期待座標・座標のみの Smooth L1、P12 は unbiased Gaussian と DARK 復元を使用。backbone と共通データ I/F のみ差し替え。",
+    "implementation_status": "self_made_verified"
   },
   {
     "id": "P13",
@@ -204,8 +204,8 @@
     "year": 2023,
     "mechanism": "ED-Pose: 対象 box query から点 box query への展開、集合割り当て",
     "reference_source": "ED-Pose",
-    "alignment_gap": "deformable attention・query selection・denoising 等を省略。公開コードと不一致",
-    "implementation_status": "requires_upstream_alignment"
+    "alignment_gap": "著者のdeformable attention・encoder/decoder・query selection・denoising・Hungarian matching/criterionを自作。deformable attention は公式の PyTorch 版と同じ grid_sample 計算（公式 CUDA kernel は使わない）。公式 model・criterion と出力・全損失・勾配を照合。timm・schema・共通I/Fを接続。",
+    "implementation_status": "self_made_verified"
   },
   {
     "id": "P14a",
@@ -215,8 +215,16 @@
     "year": 2025,
     "mechanism": "TRS 対照: 同じラベル割合、1 モデルの複数段教師あり学習",
     "reference_source": null,
-    "alignment_gap": "TRS の公開コードの有無と対照条件を未確定",
-    "implementation_status": "requires_upstream_alignment"
+    "alignment_gap": "公開TRS codeは未発見。論文指定SimpleBaselineの2段階feature教師をP1公開headで実装。最後/最後から2番目の独立3段/2段deconv、2level MSE。P14bと同じ10%ラベル・mixed batch。",
+    "implementation_status": "paper_implementation_no_public_code",
+    "public_code_check": {
+      "checked_on": "2026-12-23",
+      "paper": "https://arxiv.org/html/2501.09565v1",
+      "author_page": "https://jueduilingdu.github.io/",
+      "code_link_target": "https://github.com/Lumos0507/HP-MCoRe",
+      "finding": "Author-page code link resolves to a different action-quality-assessment paper. No matching TRS implementation located by title/arxiv-ID searches.",
+      "implementation_notes": "../lib_common/keypoints/models/trs_porting.md"
+    }
   },
   {
     "id": "P14b",
@@ -226,8 +234,16 @@
     "year": 2025,
     "mechanism": "TRS: 相互 teacher/student、EMA reviewer、複数段・Keypoint-Mix",
     "reference_source": null,
-    "alignment_gap": "公開コードの有無が未確定。現実装は論文の交互更新からも変更している",
-    "implementation_status": "requires_upstream_alignment"
+    "alignment_gap": "公開TRS codeは未発見。論文Eq9-12/Algorithm1から実装。2方向teacher/student、4networkの教師あり2level loss、detachしたweak target、K=5の同一画像patch平均、lambda=.5、gradient更新後EMA。未記載のmomentum/patch幅/auxiliary構成は明示。",
+    "implementation_status": "paper_implementation_no_public_code",
+    "public_code_check": {
+      "checked_on": "2026-12-23",
+      "paper": "https://arxiv.org/html/2501.09565v1",
+      "author_page": "https://jueduilingdu.github.io/",
+      "code_link_target": "https://github.com/Lumos0507/HP-MCoRe",
+      "finding": "Author-page code link resolves to a different action-quality-assessment paper. No matching TRS implementation located by title/arxiv-ID searches.",
+      "implementation_notes": "../lib_common/keypoints/models/trs_porting.md"
+    }
   },
   {
     "id": "P15",
@@ -237,8 +253,8 @@
     "year": 2024,
     "mechanism": "SAR: 格子ごとの座標回帰・selector、品質の重み付き和の負の対数",
     "reference_source": "SAR",
-    "alignment_gap": "著者実装の係数 16・補助 heatmap/GFL・decoder・decode と不一致",
-    "implementation_status": "requires_upstream_alignment"
+    "alignment_gap": "公開SARHeadのBN/ReLU deconv・ゼロ原点location-minus-offset・selector正規化・係数16・補助Gaussian/GFL・decodeを自作し、forward/loss/gradientを原コードと照合。",
+    "implementation_status": "self_made_verified"
   },
   {
     "id": "P16",
@@ -248,8 +264,27 @@
     "year": 2026,
     "mechanism": "YOLO26: CSP/PAN、dual heads、TAL/STAL、DFL なし、点座標・可視性・尺度、OKS-like risk + RLE",
     "reference_source": "ultralytics",
-    "alignment_gap": "neck/head・TAL/STAL・box/pose loss・progressive loss を独自に簡略化しており不一致",
-    "implementation_status": "requires_upstream_alignment"
+    "alignment_gap": "vendor UltralyticsのConv/CSP/SPPF/PSA/PAN/Pose26・両head/RealNVP・TAL/STAL・box/pose/RLE/E2E lossとepoch重み減衰を自作。公式l-scale YAML graph、3点/17点のloss・出力・勾配を照合。timm置換とschema・共通I/Fのみ適応し、損失簡略化は使用しない。",
+    "implementation_status": "self_made_verified"
+  },
+  {
+    "id": "P17",
+    "group": "survey論文参考ベース",
+    "config": "configs/dkd.json",
+    "model": "dkd",
+    "year": 2023,
+    "mechanism": "ALIKED DKD: NMS + 局所 soft-argmax・補間スコア・スコア分散度。点種別ごとの教師あり adapter",
+    "reference_source": "ALIKED",
+    "implementation_status": "self_made_verified",
+    "verified_components": [
+      "DKD NMS",
+      "top-k / threshold selection",
+      "local soft-argmax",
+      "sampled scores",
+      "score dispersity",
+      "score-map gradients"
+    ],
+    "alignment_gap": "DKD 部品のみを自作。timm + 共通 U-Net decoder の K maps に各 top-1 を適用し、Gaussian MSE + 座標 Smooth L1 で学習する独自 adapter。ALIKED 全体や記述子・学習損失の再現ではない。"
   },
   {
     "id": "R1",
@@ -258,6 +293,15 @@
     "model": "yolo26_official",
     "year": 2026,
     "mechanism": "vendor/ultralytics の公式 YOLO26-pose l、backbone のみ timm ResNet50 に差し替えて学習・共通評価",
+    "implementation_status": "upstream_delegation"
+  },
+  {
+    "id": "R2",
+    "group": "公式実装ベース",
+    "config": "configs/yolo26_official_r50_gtcrop.json",
+    "model": "yolo26_official",
+    "year": 2026,
+    "mechanism": "公式YOLO26 / GT crop学習・評価",
     "implementation_status": "upstream_delegation"
   }
 ]

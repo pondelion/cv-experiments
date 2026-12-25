@@ -27,6 +27,7 @@
   results/curves/{名前}.png(学習曲線: 損失・学習率・途中の評価の AP。途中の評価のたびに描き直す)、
   results/samples/{名前}/train_inputs.jpg(学習の初めに、データ拡張の後の学習の画像 8 枚に正解を描いたもの)
 """
+import functools
 import json
 import os
 import random
@@ -97,6 +98,9 @@ class TrainConfig:
     eval_n: int = 500  # 途中の評価に使う枚数(最初の評価のセットの先頭)
     test_sets: list = field(default_factory=list)  # 学習の途中に全部の画像で評価して記録する test の役のセット(選択には使わない)
     test_every: int = 10  # test_sets の評価の間隔(エポック。eval_every の倍数にする)
+    # 途中の test の評価で box の AP も測るか(LVIS のとき)。予測の多い方式(P2: 1 枚 300 個 × 約 2 万枚)では box も測ると
+    # 学習のプロセスの RAM が 36 GB に達して落ちたので、mask だけにできるようにする(最後の評価は常に両方)
+    test_bbox: bool = True
     # 動画の評価(exp00502 の MinVIS): 画像のモデルに MinVIS のフレーム間の照合をかけて、動画のモデルと同じ動画の AP・画像 AP を測る。
     # video_dev_set があれば、途中の評価ごとに dev の動画で測り、最良の重みは dev の動画の AP で選ぶ。video_test_set は test_every ごと
     video_dev_set: str | None = None
@@ -308,7 +312,7 @@ def build_criterion(cfg: TrainConfig, num_classes: int) -> torch.nn.Module:
     if cfg.arch == "yolo_seg":
         return YOLOCriterion(num_classes).cuda()
     if cfg.arch == "sam3_ov":
-        return SAM3Criterion().cuda()
+        return SAM3Criterion(hard_target=cfg.open_vocab.get("hard_target", False)).cuda()
     if cfg.arch == "grounding_dino":
         return GroundingDINOCriterion().cuda()
     if cfg.arch == "gtr_seg":
@@ -344,7 +348,12 @@ def build_optimizer(model: torch.nn.Module, cfg: TrainConfig) -> torch.optim.Opt
             {"params": [p for n, p in ps if p.ndim > 1], "weight_decay": cfg.weight_decay, "lr": lr},
             {"params": [p for n, p in ps if p.ndim <= 1 and not n.endswith(".bias")], "weight_decay": 0.0, "lr": lr},
             {"params": [p for n, p in ps if p.ndim <= 1 and n.endswith(".bias")], "weight_decay": 0.0, "lr": lr}]
-        groups = split(named, cfg.lr)
+        # backbone は学習率 × backbone_lr_mult(公式のコードで学習した P1・P5 と同じ分け方。以前はこの倍率をかけておらず、
+        # 学習済みの backbone を lr そのままで学習していた)
+        in_bb = lambda n: n.startswith("backbone.")
+        groups = split([(n, p) for n, p in named if not in_bb(n)], cfg.lr) \
+            + split([(n, p) for n, p in named if in_bb(n)], cfg.lr * cfg.backbone_lr_mult)
+        groups = [g for g in groups if g["params"]]
         if text_named:
             groups += split(text_named, cfg.lr * cfg.open_vocab.get("text_lr_mult", 1.0))
         if cfg.optimizer == "sgd":  # maskrcnn は detectron2 と同じ nesterov なし
@@ -418,8 +427,9 @@ def build_optimizer(model: torch.nn.Module, cfg: TrainConfig) -> torch.optim.Opt
     norm_types = (torch.nn.modules.batchnorm._BatchNorm, torch.nn.GroupNorm, torch.nn.LayerNorm, torch.nn.Embedding)
     no_decay = {id(p) for mod in model.modules() if isinstance(mod, norm_types) for p in mod.parameters(recurse=False)}
     groups = []
-    # ViT の adapter の STA と融合の層は学習済みの重みがないので、backbone の倍率をかけない(gtr_seg と同じ。ほかの backbone は今までと同じ)
-    in_bb = lambda n: n.startswith("backbone.") and not n.startswith(("backbone.sta.", "backbone.fuse."))
+    # ViT の adapter の STA と融合の層、P2 の CLIP の LoRA(名前に .lora_ を含む)は学習済みの重みがないので、backbone の倍率を
+    # かけない(gtr_seg と同じ。ほかの backbone は今までと同じ)
+    in_bb = lambda n: n.startswith("backbone.") and not n.startswith(("backbone.sta.", "backbone.fuse.")) and ".lora_" not in n
     for is_bb, lr in [(True, cfg.lr * cfg.backbone_lr_mult), (False, cfg.lr)]:
         ps = [p for n, p in model.named_parameters() if in_bb(n) == is_bb]
         groups += [{"params": [p for p in ps if id(p) not in no_decay], "lr": lr, "weight_decay": cfg.weight_decay},
@@ -597,8 +607,7 @@ def train_one_epoch(forward, model: torch.nn.Module, criterion: torch.nn.Module,
             s = random.Random(step).choice(scales)
             images = F.interpolate(images, size=(s, s), mode="bilinear", align_corners=False)  # (B, 3, S, S) -> (B, 3, s, s)
         images = images.contiguous(memory_format=torch.channels_last)
-        targets = [{"masks": t["masks"].cuda(non_blocking=True), "labels": t["labels"].cuda(non_blocking=True)}
-                   for t in batch["targets"]]
+        targets = [{k: v.cuda(non_blocking=True) for k, v in t.items()} for t in batch["targets"]]
         with amp_autocast(cfg):
             if cfg.arch == "gtr_seg":  # denoising のクエリを作るために正解(枠・クラス)も渡す
                 outs = forward(images, targets_from_masks(targets, tuple(targets[0]["masks"].shape[-2:])))
@@ -627,6 +636,9 @@ def train_one_epoch(forward, model: torch.nn.Module, criterion: torch.nn.Module,
             ema.update_parameters(model)
         step += 1
         if step % LOG_EVERY == 0 or step == 1:
+            if hasattr(model, "collapse_probe"):  # P4(SAM 3 型): 推論のモードでクエリが全部同じになっていないかを記録する
+                with amp_autocast(cfg):
+                    rec |= model.collapse_probe(images, targets)
             now = time.perf_counter()
             prev_step, prev_t = _LAST_LOG.get("step", 0), _LAST_LOG.get("t", t0)
             # img_per_s は学習を始めてからの平均、recent_img_per_s は前の記録からの速さ(今の速さ)
@@ -752,7 +764,24 @@ def _evaluate_ap(cfg: TrainConfig, set_name: str, preds: list[dict]) -> dict:
     """
     if not preds:
         return {"segm": {"AP": 0.0}, "bbox": {"AP": 0.0}}
-    return evaluate_lvis(set_name, preds) if cfg.lvis_eval else evaluate(set_name, preds, boundary=False, pixel=False)
+    return evaluate_lvis(set_name, preds, novel_ids=novel_ids(cfg)) if cfg.lvis_eval else \
+        evaluate(set_name, preds, boundary=False, pixel=False)
+
+
+@functools.cache
+def _novel_ids_of(train_json: str) -> frozenset[int]:
+    with open(train_json) as f:
+        d = json.load(f)
+    return frozenset({c["id"] for c in d["categories"]} - {a["category_id"] for a in d["annotations"]})
+
+
+def novel_ids(cfg: TrainConfig) -> set[int]:
+    """学習に含まれないクラスの ID = 学習のセットに正解が 1 つもないクラス(LVIS の評価の AP_novel・AP_base の分け方)。
+
+    exp00401 の split(lvis_train_10k)では frequency が "r" の 337 クラスと同じ。exp00402 のそろえた split
+    (lvis_bal_train_10k)では、そのセットで学習から外した 301 クラスになる。
+    """
+    return set(_novel_ids_of(str(cfg.train_json)))
 
 
 def evaluate_quick(model: torch.nn.Module, cfg: TrainConfig, quick_set: str, epoch: int, step: int, log) -> dict:
@@ -777,7 +806,7 @@ def evaluate_quick(model: torch.nn.Module, cfg: TrainConfig, quick_set: str, epo
            "eval_s": round(time.perf_counter() - te, 1)}  # 予測と AP の計算の秒数(見本の画像の描画は含めない)
     log.write(json.dumps({"eval": rec}) + "\n"), log.flush()
     print(f"[eval] epoch {epoch} step {step} {quick_set}: " + " ".join(f"mask {k} {v:.4f}" for k, v in m["segm"].items())
-          + f" | box AP {m['bbox']['AP']:.4f}", flush=True)
+          + f" | box AP {m['bbox']['AP']:.4f}" + _split_text(m), flush=True)
     render_samples(model, cfg, f"{cfg.name}/epoch{epoch:03d}", SAMPLE_SCORE, cfg.eval_sets[:1])
     return rec
 
@@ -833,12 +862,25 @@ def evaluate_test(model: torch.nn.Module, cfg: TrainConfig, epoch: int, log) -> 
     for s in cfg.test_sets:
         te = time.perf_counter()
         preds, _ = predict(model, s, cfg)
-        m = _evaluate_ap(cfg, s, preds)
+        m = evaluate_lvis(s, preds, bbox=False, novel_ids=novel_ids(cfg)) if preds and cfg.lvis_eval and not cfg.test_bbox \
+            else _evaluate_ap(cfg, s, preds)
+        del preds
+        m.setdefault("bbox", {})
         out[s] = {"segm": m["segm"], "bbox": m["bbox"], "per_class_segm_AP": m.get("per_class_segm_AP", {}),
                   "eval_s": round(time.perf_counter() - te, 1)}
         log.write(json.dumps({"test": {"epoch": epoch, "set": s, **out[s]}}) + "\n"), log.flush()
-        print(f"[test] epoch {epoch} {s}: mask AP {m['segm']['AP']:.4f} | box AP {m['bbox']['AP']:.4f}", flush=True)
+        print(f"[test] epoch {epoch} {s}: mask AP {m['segm']['AP']:.4f} | box AP {m['bbox'].get('AP', float('nan')):.4f}"
+              + _split_text(m), flush=True)
     return out
+
+
+def _split_text(m: dict) -> str:
+    """オープンボキャブラリーの評価(AP_base・AP_novel があるとき)の、学習に含まれる / 含まれないクラスの mask・box の AP の文字列。"""
+    if "AP_base" not in m["segm"]:
+        return ""
+    s, b = m["segm"], m["bbox"]
+    return (f" | 学習に含まれる mask {s['AP_base']:.4f} box {b.get('AP_base', float('nan')):.4f}"
+            f" / 含まれない mask {s['AP_novel']:.4f} box {b.get('AP_novel', float('nan')):.4f}")
 
 
 def evaluate_final(model: torch.nn.Module, cfg: TrainConfig) -> dict:
@@ -858,7 +900,7 @@ def evaluate_final(model: torch.nn.Module, cfg: TrainConfig) -> dict:
             results[s] = {"segm": {"AP": 0.0}, "pq": {"SQ": 0.0}, "n_predictions": 0, "ms_per_image_batch": ms}
             continue
         if cfg.lvis_eval:  # LVIS の数え方(学習に含まれる / 含まれないクラスの AP。PQ・Boundary AP は測らない)
-            m = evaluate_lvis(s, preds)
+            m = evaluate_lvis(s, preds, novel_ids=novel_ids(cfg))
             results[s] = m | {"ms_per_image_batch": ms}
             print(f"[final] {s}: mask AP {m['segm']['AP']:.4f} 学習に含まれないクラス {m['segm']['AP_novel']:.4f} "
                   f"学習に含まれるクラス {m['segm']['AP_base']:.4f} | box AP {m['bbox']['AP']:.4f}", flush=True)
@@ -903,6 +945,11 @@ def train(cfg: TrainConfig) -> dict:
     forward = torch.compile(model) if cfg.compile else model  # 重みは model と共有
     criterion = build_criterion(cfg, num_classes)
     optimizer = build_optimizer(model, cfg)
+    # 実際に最適化に渡った学習率を、backbone とそれ以外に分けて出す(設定の値ではなく、組の中身で確かめるため)
+    is_bb = {id(p) for n, p in model.named_parameters() if n.startswith("backbone.")}
+    for g in optimizer.param_groups:
+        n_bb = sum(id(p) in is_bb for p in g["params"])
+        print(f"[optimizer] lr {g['lr']:.2e} wd {g['weight_decay']} 重み {len(g['params'])} 個(backbone {n_bb})", flush=True)
     ema = build_ema(model, cfg)
     eval_model = ema.module if ema is not None else model  # 評価する重み(EMA を使うときは EMA だけ。公式の RF-DETR と同じ)
     if cfg.compile_backbone and not cfg.compile:  # その場で compile するので、保存する重みの名前は変わらない(EMA の複製の後に行う)

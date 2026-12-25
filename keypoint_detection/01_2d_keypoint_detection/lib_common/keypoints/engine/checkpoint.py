@@ -7,6 +7,8 @@ from pathlib import Path
 
 import torch
 
+from .resume import capture_rng
+
 
 def save_checkpoint(
     path: Path,
@@ -18,10 +20,12 @@ def save_checkpoint(
     epoch: int,
     best_score: float,
     criterion: torch.nn.Module | None = None,
+    loader_generator: torch.Generator | None = None,
 ) -> None:
     """Save training state and dataset identity atomically.
 
     Args:
+        loader_generator: Optional DataLoader random stream to preserve.
         path: Destination inside the experiment's own run directory.
         model: Complete keypoint model.
         optimizer: Current optimizer.
@@ -35,6 +39,10 @@ def save_checkpoint(
     temporary = path.with_suffix(".tmp")
     torch.save(
         {
+            "rng": capture_rng(),
+            "loader_rng": loader_generator.get_state()
+            if loader_generator is not None
+            else None,
             "model": model.state_dict(),
             "criterion": criterion.state_dict()
             if criterion is not None

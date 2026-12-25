@@ -8,7 +8,7 @@ from torch import nn
 from ..interfaces import KeypointOutput
 from .base import KeypointModel
 from .blocks.coordinates import spatial_peak
-from .blocks.decoders import FineFeatureDecoder, UNetDecoder, UpsampleDecoder
+from .blocks.decoders import UNetDecoder
 
 
 class HeatmapModel(KeypointModel):
@@ -20,10 +20,9 @@ class HeatmapModel(KeypointModel):
         channels: tuple[int, ...],
         num_keypoints: int,
         width: int = 128,
-        decoder: str = "unet",
         heatmap_activation: str = "identity",
     ) -> None:
-        """Compose a feature extractor, spatial decoder, and point head.
+        """Compose a feature extractor, U-Net decoder, and point head.
 
         Args:
             backbone: Common image feature extractor.
@@ -31,18 +30,13 @@ class HeatmapModel(KeypointModel):
             num_keypoints: Number of dataset point labels.
             width: Decoder feature width.
             heatmap_activation: identity for MSE or sigmoid for binary logits.
-            decoder: unet for lateral skips or deconv for deepest-stage
-                upsampling.
         """
         super().__init__()
         self.heatmap_activation = heatmap_activation
         self.backbone = backbone
-        decoder_class = {
-            "unet": UNetDecoder,
-            "deconv": UpsampleDecoder,
-            "plain": FineFeatureDecoder,
-        }[decoder]
-        self.decoder = decoder_class(channels, width)
+        # Deep stages are fused in: the finest stage alone cannot tell body
+        # parts (e.g. left from right) apart.
+        self.decoder = UNetDecoder(channels, width)
         self.head = nn.Conv2d(width, num_keypoints, 1)
 
     def forward(

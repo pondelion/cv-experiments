@@ -66,7 +66,7 @@ def _to_rle(seg, h: int, w: int) -> dict:
     """正解の多角形・RLE を RLE にそろえる。
 
     Args:
-        seg: COCO の注釈の segmentation(多角形・非圧縮の RLE・圧縮の RLE)。
+        seg: COCO のアノテーションの segmentation(多角形・非圧縮の RLE・圧縮の RLE)。
         h: 画像の縦の画素数。
         w: 画像の横の画素数。
 

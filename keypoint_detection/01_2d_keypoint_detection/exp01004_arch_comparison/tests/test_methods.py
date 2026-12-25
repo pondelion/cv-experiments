@@ -129,7 +129,7 @@ class MethodTests(unittest.TestCase):
         """Validate every comparison config and its implementation."""
         root = TASK / "exp01004_arch_comparison"
         catalog = json.loads((root / "comparisons.json").read_text())
-        self.assertEqual(len(catalog), 24)
+        self.assertEqual(len(catalog), 26)
         self.assertEqual(len({row["id"] for row in catalog}), len(catalog))
         for row in catalog:
             config = load_config(root / row["config"])
@@ -189,8 +189,10 @@ class MethodTests(unittest.TestCase):
     def test_residual_flow_has_correct_identity_density_and_gradients(
         self,
     ) -> None:
-        """Check initial Gaussian density and flow learning."""
+        """Check identity-coupling density and flow learning."""
         flow = ResidualFlow()
+        for parameter in flow.parameters():
+            torch.nn.init.zeros_(parameter)
         residual = torch.tensor([[0.1, 0.7], [1.2, -0.3]])
         expected = -0.5 * (residual.square() + math.log(2 * math.pi)).sum(-1)
         torch.testing.assert_close(flow.log_prob(residual), expected)
@@ -286,8 +288,8 @@ class MethodTests(unittest.TestCase):
             self.assertFalse(hidden[0]["visible"].any())
             self.assertEqual(hidden[0]["coordinates"].abs().sum().item(), 0)
 
-    def test_reviewers_are_frozen_and_updated_by_ema(self) -> None:
-        """Train both students and update frozen reviewers by EMA."""
+    def test_reviewers_are_supervised_and_updated_by_ema(self) -> None:
+        """Train both students/reviewers, then apply the paper EMA update."""
         model = tiny_model("teacher_reviewer")
         model.train()
         batch = synthetic_batch(3)
@@ -304,7 +306,10 @@ class MethodTests(unittest.TestCase):
                 )
             )
         self.assertTrue(
-            all(p.grad is None for p in model.reviewers.parameters())
+            any(
+                p.grad is not None and p.grad.abs().sum() > 0
+                for p in model.reviewers.parameters()
+            )
         )
         reviewer = next(model.reviewers[0].parameters())
         student = next(model.students[0].parameters())
@@ -314,7 +319,7 @@ class MethodTests(unittest.TestCase):
         expected = before * model.decay + student.detach() * (1 - model.decay)
         model.update_state()
         torch.testing.assert_close(reviewer, expected)
-        self.assertFalse(model.reviewers[0].training)
+        self.assertTrue(model.reviewers[0].training)
 
     def test_structured_loss_pushes_up_target_score(self) -> None:
         """Push GT scores up and incorrect scores down."""
@@ -368,7 +373,7 @@ class MethodTests(unittest.TestCase):
             {"dense_coordinates": dense, "selection_logits": selection}, batch
         )["total"]
         self.assertAlmostEqual(
-            loss.item(), -math.log((1 + math.exp(-11)) / 2), places=5
+            loss.item(), -math.log((1 + math.exp(-17.6)) / 2 + 1e-6), places=5
         )
         loss.backward()
         self.assertLess(selection.grad[0, 0, 0, 0].item(), 0)

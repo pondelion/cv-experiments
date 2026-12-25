@@ -76,7 +76,9 @@ def make_model(
         target=config.get("target", "gaussian"),
         edges=tuple(tuple(edge) for edge in config["schema"].get("edges", [])),
         num_queries=config.get("num_queries", 100),
+        dkd_radius=config.get("dkd_radius", 2),
         decode_radius=config.get("decode_radius", 0.05),
+        schema_sigmas=tuple(config["schema"].get("sigmas", ())) or None,
     )
 
 
@@ -92,4 +94,25 @@ def move_batch(
     Returns:
         Tensor batch on that device.
     """
-    return {key: value.to(device) for key, value in batch.items()}
+    return {
+        key: value.to(device, non_blocking=device.type == "cuda")
+        for key, value in batch.items()
+    }
+
+
+def loader_options(device: torch.device, workers: int = 0) -> dict:
+    """Configure bounded data-loading parallelism without changing samples.
+
+    Args:
+        device: Explicit execution device.
+        workers: Number of image-loading worker processes.
+
+    Returns:
+        Shared DataLoader keyword arguments.
+    """
+    if workers < 0:
+        raise ValueError("num_workers must be nonnegative")
+    options = {"num_workers": workers, "pin_memory": device.type == "cuda"}
+    if workers:
+        options.update(persistent_workers=True, prefetch_factor=2)
+    return options

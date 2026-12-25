@@ -7,7 +7,7 @@ import torch.nn.functional as F
 from torch import nn
 
 from ..interfaces import KeypointOutput
-from .blocks.coordinates import expectation
+from .blocks.coordinates import spatial_peak
 from .heatmap import HeatmapModel
 
 
@@ -57,7 +57,11 @@ class GraphKeypointModel(HeatmapModel):
         """
         features = self.decoder(self.backbone(images))
         heatmaps = self.head(features)
-        coordinates = expectation(heatmaps)
+        # Start from the map peak: a softmax expectation over MSE-trained
+        # maps (values in 0..1) is nearly uniform and collapses to the centre.
+        coordinates, confidence = spatial_peak(
+            heatmaps, self.heatmap_activation
+        )
         tokens = (
             F.grid_sample(
                 features,
@@ -73,6 +77,6 @@ class GraphKeypointModel(HeatmapModel):
         )
         return {
             "coordinates": coordinates + 0.1 * delta.tanh(),
-            "confidence": heatmaps.flatten(2).softmax(-1).amax(-1),
+            "confidence": confidence,
             "heatmaps": heatmaps,
         }

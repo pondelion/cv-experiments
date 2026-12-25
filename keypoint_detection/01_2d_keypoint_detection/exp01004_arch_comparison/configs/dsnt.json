@@ -5,7 +5,7 @@
     192
   ],
   "width": 128,
-  "pretrained": false,
+  "pretrained": true,
   "frozen_backbone": false,
   "schema": {
     "names": [
@@ -155,15 +155,32 @@
   "target": "gaussian",
   "sigma_pixels": 4.0,
   "padding": 1.25,
-  "flip_probability": 0.5,
+  "flip_probability": 0.0,
   "mask_source": "none",
   "epochs": 100,
   "batch_size": 2,
-  "learning_rate": 0.001,
-  "weight_decay": 0.01,
-  "max_grad_norm": 1.0,
+  "learning_rate": 0.00025,
+  "weight_decay": 0.0,
+  "max_grad_norm": null,
   "seed": 42,
   "model": "dsnt",
   "comparison_id": "P9",
-  "implementation_status": "requires_upstream_alignment"
+  "implementation_status": "self_made_verified",
+  "optimizer": "RMSprop",
+  "scheduler": "constant",
+  "image_mean": [
+    0,
+    0,
+    0
+  ],
+  "image_std": [
+    1,
+    1,
+    1
+  ],
+  "eval_every_epochs": 5,
+  "test_every_epochs": 10,
+  "max_val_time_fraction": 0.1,
+  "max_test_eval_seconds": 300.0,
+  "log_every": 200
 }

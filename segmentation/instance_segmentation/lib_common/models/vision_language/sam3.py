@@ -222,7 +222,8 @@ class Decoder(nn.Module):
         return rearrange(b, "p q h w n -> (p n) q (h w)")
 
     def forward(self, memory: torch.Tensor, memory_pos: torch.Tensor, hw: tuple[int, int], prompt: torch.Tensor,
-                prompt_pad: torch.Tensor, dac: bool) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+                prompt_pad: torch.Tensor, dac: bool, init_ref: torch.Tensor | None = None
+                ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
         """クエリを層ごとに更新する。
 
         Args:
@@ -230,6 +231,7 @@ class Decoder(nn.Module):
             hw: (h, w)。
             prompt: (P, T, d)。prompt_pad: (P, T)。
             dac: 1 対 1 のクエリの複製(1 対多の割り当て用)を足すか(学習のとき)。
+            init_ref: 初期の枠 (P, Q, 4) cx, cy, w, h(two-stage で encoder の出力から選んだもの)。None なら学習した固定の枠。
 
         Returns:
             (層ごとの正規化したクエリ (L, P, Q', d), 層ごとの入力の枠 (L, P, Q', 4), 層ごとの presence の値 (L, P))。
@@ -237,7 +239,7 @@ class Decoder(nn.Module):
         """
         p = len(memory)
         tgt = repeat(self.query.weight, "q d -> p q d", p=p)
-        ref = repeat(self.ref_boxes.weight, "q c -> p q c", p=p).sigmoid()
+        ref = repeat(self.ref_boxes.weight, "q c -> p q c", p=p).sigmoid() if init_ref is None else init_ref
         if dac:
             tgt, ref = torch.cat([tgt, tgt], dim=1), torch.cat([ref, ref], dim=1)
         n_self = 1 + NUM_QUERIES  # presence + 1 対 1 のクエリ
@@ -322,12 +324,17 @@ class SegHead(nn.Module):
 
 
 class FPN(nn.Module):
-    """ConvNeXt の stride 4・8・16・32 の段を、上の段から足し込んで d チャンネルの stride 4・8・16 にする(自分で決めた neck)。"""
+    """ConvNeXt の stride 4・8・16・32 の段を、上の段から足し込んで d チャンネルの stride 4・8・16 にする(自分で決めた neck)。
+
+    畳み込みのあとに GroupNorm を入れる(detectron2・Mask2Former の FPN の norm="GN" と同じ)。入れないと、学習の途中で出力の
+    大きさが 1,000 倍以上にふくらみ、decoder の画像への注意の出力がクエリを押しつぶして、全部のクエリが同じになった。
+    """
 
     def __init__(self, channels: list[int]):
         super().__init__()
-        self.lateral = nn.ModuleList(nn.Conv2d(c, D_MODEL, 1) for c in channels)
-        self.out = nn.ModuleList(nn.Conv2d(D_MODEL, D_MODEL, 3, padding=1) for _ in channels[:-1])
+        gn = lambda: nn.GroupNorm(32, D_MODEL)
+        self.lateral = nn.ModuleList(nn.Sequential(nn.Conv2d(c, D_MODEL, 1), gn()) for c in channels)
+        self.out = nn.ModuleList(nn.Sequential(nn.Conv2d(D_MODEL, D_MODEL, 3, padding=1), gn()) for _ in channels[:-1])
 
     def forward(self, feats: list[torch.Tensor]) -> list[torch.Tensor]:
         """[stride 4, 8, 16, 32] → [stride 4, 8, 16] の (B, d, ·, ·)。"""
@@ -348,10 +355,14 @@ class SAM3OV(nn.Module):
         backbone: timm の名前。
         pretrained: backbone の学習済みの重みを読むか。
         prompts_per_image: 学習で 1 枚に与えるクラスの名前の数。
+        two_stage: decoder の初期の枠を、encoder の出力の各位置の候補(プロンプトとの点数の上位 Q 個)から選ぶか
+            (DINO の混合のクエリの選び方。クエリの中身は学習した固定のまま)。公式の SAM 3 にはない(公式は固定のクエリと枠。
+            大量のデータで事前学習するので収束の遅さが問題にならない)。少ないデータで一から学習すると固定の枠では位置が
+            学習されにくいので足せるようにする。
     """
 
     def __init__(self, text: dict, train_ids: list[int], backbone: str = "convnext_tiny.dinov3_lvd1689m",
-                 pretrained: bool = True, prompts_per_image: int = PROMPTS_PER_IMAGE):
+                 pretrained: bool = True, prompts_per_image: int = PROMPTS_PER_IMAGE, two_stage: bool = False):
         super().__init__()
         self.backbone = timm.create_model(backbone, pretrained=pretrained, features_only=True, out_indices=(0, 1, 2, 3))
         self.neck = FPN(self.backbone.feature_info.channels())
@@ -361,6 +372,9 @@ class SAM3OV(nn.Module):
         self.resizer = nn.Linear(text["tokens"].shape[-1], D_MODEL)
         self.image_token = ImageToken()
         self.encoder = nn.ModuleList(PreNormLayer(True, False) for _ in range(ENC_LAYERS))
+        # pre-norm の encoder の出力は正規化されないので、最後に LayerNorm をかけて大きさをそろえる(公式にはない。公式は学習済みの
+        # ViT と neck の特徴の大きさが安定しているが、ここは neck を新しく学習するので、ふくらまないようにする)
+        self.encoder_norm = nn.LayerNorm(D_MODEL)
         self.decoder = Decoder()
         self.scoring = DotProductScoring()
         self.seg_head = SegHead()
@@ -368,6 +382,34 @@ class SAM3OV(nn.Module):
         in_train[train_ids] = True
         self.register_buffer("in_train", in_train, persistent=False)
         self.prompts_per_image = prompts_per_image
+        self.two_stage = two_stage
+        if two_stage:  # encoder の出力の各位置の候補: 特徴を直す層・枠の head・プロンプトとの点数
+            self.enc_output = nn.Sequential(nn.Linear(D_MODEL, D_MODEL), nn.LayerNorm(D_MODEL))
+            self.enc_box_head = MLP(D_MODEL, D_MODEL, 4, 3)
+            self.enc_scoring = DotProductScoring()
+
+    def proposals(self, memory: torch.Tensor, hw: tuple[int, int], prompt: torch.Tensor,
+                  prompt_pad: torch.Tensor) -> tuple[torch.Tensor, dict]:
+        """two-stage の候補: encoder の出力の各位置で、格子の点を中心にした一辺 0.1 の枠(stride 16 の段。DINO の
+        0.05 × 2^段 と同じ)からのずれと、プロンプトとの点数を出し、点数の上位 Q 個を選ぶ。
+
+        Args:
+            memory: (P, hw, d)。hw: (h, w)。prompt: (P, T, d)。prompt_pad: (P, T)。
+
+        Returns:
+            (decoder の初期の枠 (P, Q, 4)。勾配は流さない, {"enc_logits": (P, Q), "enc_boxes": (P, Q, 4)} 損失用)。
+        """
+        h, w = hw
+        ys, xs = torch.meshgrid((torch.arange(h, device=memory.device) + 0.5) / h,
+                                (torch.arange(w, device=memory.device) + 0.5) / w, indexing="ij")
+        anchor = torch.stack([xs, ys, torch.full_like(xs, 0.1), torch.full_like(xs, 0.1)], dim=-1)  # (h, w, 4)
+        anchor = rearrange(anchor, "h w c -> (h w) c")  # (hw, 4)
+        o = self.enc_output(memory)  # (P, hw, d)
+        logits = self.enc_scoring(o[None], prompt, prompt_pad)[0]  # (P, hw)
+        boxes = (self.enc_box_head(o).float() + inverse_sigmoid(anchor)).sigmoid()  # (P, hw, 4)
+        top = logits.topk(NUM_QUERIES, dim=1).indices  # (P, Q)
+        sel_boxes = boxes.gather(1, repeat(top, "p q -> p q c", c=4))  # (P, Q, 4)
+        return sel_boxes.detach(), {"enc_logits": logits.gather(1, top), "enc_boxes": sel_boxes}
 
     def sample_prompts(self, targets: list[dict]) -> tuple[torch.Tensor, torch.Tensor]:
         """学習のプロンプト: 画像ごとに、写っているクラス(多ければ無作為に prompts_per_image 個)と、写っていない学習に含まれる
@@ -387,6 +429,8 @@ class SAM3OV(nn.Module):
             pos = pos[torch.randperm(len(pos), device=pos.device)[:n]]
             absent = self.in_train.clone()
             absent[pos] = False
+            if "neg_labels" in t:  # LVIS: 写っていないと確かめたクラスだけ(アノテーションがないだけのクラスは写っている物体があり得る)
+                absent &= torch.isin(torch.arange(len(absent), device=absent.device), t["neg_labels"])
             neg = absent.nonzero()[:, 0]
             neg = neg[torch.randperm(len(neg), device=neg.device)[:n - len(pos)]]
             c = torch.cat([pos, neg])
@@ -415,12 +459,14 @@ class SAM3OV(nn.Module):
         memory = src
         for layer in self.encoder:
             memory = layer(memory, prompt, pos=pos, memory_pad=pad)
-        hs, refs, presence = self.decoder(memory, pos, hw, prompt, pad, dac=self.training)
+        memory = self.encoder_norm(memory)
+        init_ref, enc = self.proposals(memory, hw, prompt, pad) if self.two_stage else (None, {})
+        hs, refs, presence = self.decoder(memory, pos, hw, prompt, pad, dac=self.training, init_ref=init_ref)
         logits = self.scoring(hs, prompt, pad)
         boxes = (self.decoder.box_head(hs) + inverse_sigmoid(refs)).sigmoid()
         pixel, semantic = self.seg_head([f[img] for f in feats[:-1]], memory, hw, prompt, pad)
         return {"logits": logits, "boxes": boxes, "presence": presence, "queries": hs[-1], "pixel": pixel,
-                "semantic": semantic}
+                "semantic": semantic} | enc
 
     def forward(self, images: torch.Tensor, targets: list[dict]) -> dict:
         """学習の forward(プロンプトを選んで検出する)。
@@ -436,6 +482,24 @@ class SAM3OV(nn.Module):
         out = self.detect(self.features(images), img, cls)
         out["masks"] = torch.einsum("pqd,pdhw->pqhw", self.seg_head.mask_embed(out["queries"]), out["pixel"])
         return out | {"img": img, "cls": cls}
+
+    @torch.no_grad()
+    def collapse_probe(self, images: torch.Tensor, targets: list[dict]) -> dict:
+        """確認用: 推論のモード(dropout なし・1 対多の複製なし)で、画像ごとに写っているクラスを 1 つプロンプトにし、最後の層の
+        クエリと点数が、クエリの間でどれだけ違うか(クエリの間の標準偏差の平均)を返す。0 に近いと、全部のクエリが同じ物を出して
+        AP が 0 になる(前の学習で起きた不具合)。学習のモードの値は dropout の揺れが大きく、この確認には使えない。
+        """
+        keep = [i for i, t in enumerate(targets) if len(t["labels"])]
+        if not keep:
+            return {}
+        was = self.training
+        self.eval()
+        img = torch.as_tensor(keep, device=images.device)
+        cls = torch.stack([targets[i]["labels"][0] for i in keep]).long()
+        out = self.detect(self.features(images), img, cls)
+        self.train(was)
+        return {"probe_query_std": float(out["queries"].float().std(1).mean()),
+                "probe_logit_std": float(out["logits"][-1].float().std(1).mean())}
 
     @torch.no_grad()
     def predict(self, images: torch.Tensor, top_k: int = 300, chunk: int = 64) -> dict:

@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Any, NotRequired, TypedDict
 
 if TYPE_CHECKING:
     from torch import Tensor
 
 MODEL_NAMES = (
+    "dkd",
     "deconv_heatmap",
     "unet_heatmap",
     "simcc",
@@ -60,6 +61,7 @@ class KeypointOutput(TypedDict):
         peer_auxiliary: Second student auxiliary maps.
         teacher_heatmaps: Two detached weak-view student maps.
         reviewer_heatmaps: Two detached historical reviewer maps.
+        dispersity: Optional BxK local score spatial dispersity.
         heatmaps: Optional BxKxHxW maps or spatial logits.
         x_logits: Optional x-coordinate class logits.
         y_logits: Optional y-coordinate class logits.
@@ -69,6 +71,10 @@ class KeypointOutput(TypedDict):
         quality_logits: Optional expected localization-quality logits.
     """
 
+    reference_outputs: NotRequired[dict[str, Any]]
+    reference_hidden_dim: NotRequired[int]
+    reference_num_queries: NotRequired[int]
+    dispersity: NotRequired[Tensor]
     coordinates: Tensor
     confidence: Tensor
     dense_coordinates: NotRequired[Tensor]

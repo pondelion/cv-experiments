@@ -5,7 +5,7 @@
     192
   ],
   "width": 128,
-  "pretrained": false,
+  "pretrained": true,
   "frozen_backbone": false,
   "schema": {
     "names": [
@@ -153,17 +153,22 @@
     "test": "datasets/sets/keypoint_detection/coco_keypoints_2k_v1_test.json"
   },
   "target": "disk",
-  "sigma_pixels": 4.0,
+  "sigma_pixels": 8.0,
   "padding": 1.25,
   "flip_probability": 0.5,
   "mask_source": "none",
   "epochs": 100,
-  "batch_size": 2,
+  "batch_size": 16,
   "learning_rate": 0.001,
   "weight_decay": 0.01,
   "max_grad_norm": 1.0,
   "seed": 42,
   "model": "plain_heatmap",
   "comparison_id": "O2",
-  "implementation_status": "original"
+  "implementation_status": "original",
+  "eval_every_epochs": 5,
+  "test_every_epochs": 10,
+  "max_val_time_fraction": 0.1,
+  "max_test_eval_seconds": 300.0,
+  "log_every": 200
 }

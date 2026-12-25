@@ -20,10 +20,10 @@ from lib_common import DATASETS_DIR
 
 
 def ann_mask(ann: dict, h: int, w: int) -> np.ndarray:
-    """COCO の注釈の 1 物体のマスクを、0/1 の配列にする(多角形・非圧縮の RLE・圧縮の RLE のどれにも対応)。
+    """COCO のアノテーションの 1 物体のマスクを、0/1 の配列にする(多角形・非圧縮の RLE・圧縮の RLE のどれにも対応)。
 
     Args:
-        ann: COCO の注釈(segmentation を持つ)。
+        ann: COCO のアノテーション(segmentation を持つ)。
         h: 画像の縦の画素数。
         w: 画像の横の画素数。
 
@@ -105,7 +105,13 @@ class InstanceDataset(Dataset):
         else:  # albumentations は 0 枚のマスクを受け付けないので、画像だけを変換する
             out = self.transforms(image=img)
             masks = torch.zeros((0, *out["image"].shape[1:]), dtype=torch.uint8)  # (0, S, S)
-        return {"image": out["image"], "masks": masks, "labels": labels, "image_id": info["id"], "orig_size": (h, w)}
+        # LVIS の画像ごとのアノテーションの情報(クラスの ID − 1): 写っていないと確かめたクラス(neg_category_ids)と、全部の物体には
+        # アノテーションを付けていないクラス(not_exhaustive_category_ids)。アノテーションがないクラスは「写っていない」とは限らない
+        # (LVIS は画像ごとに一部のクラスだけを確かめてアノテーションを付けている)
+        fed = {k: torch.as_tensor([c - 1 for c in info.get(src, [])], dtype=torch.int64)
+               for k, src in (("neg_labels", "neg_category_ids"), ("not_exhaustive_labels", "not_exhaustive_category_ids"))
+               if src in info}  # LVIS 以外(全部のクラスにアノテーションがある)では付けない
+        return {"image": out["image"], "masks": masks, "labels": labels, "image_id": info["id"], "orig_size": (h, w)} | fed
 
 
 class MosaicInstanceDataset(InstanceDataset):
@@ -161,5 +167,5 @@ def collate(batch: list[dict]) -> dict:
          "meta": 画像ごとの {"image_id", "orig_size"}}。
     """
     return {"image": torch.stack([b["image"] for b in batch]),
-            "targets": [{"masks": b["masks"], "labels": b["labels"]} for b in batch],
+            "targets": [{k: b[k] for k in ("masks", "labels", "neg_labels", "not_exhaustive_labels") if k in b} for b in batch],
             "meta": [{k: b[k] for k in ("image_id", "orig_size")} for b in batch]}

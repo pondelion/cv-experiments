@@ -1,0 +1,206 @@
+{
+  "id": "P4",
+  "name": "simcc_r50_coco_kpt_2k_v1_256x192_imagenet_ep100",
+  "seed": 42,
+  "initialization": "imagenet",
+  "epochs": 100,
+  "selected_epoch": 15,
+  "val_scores": {
+    "AP": 0.2866383706161446,
+    "AP50": 0.6274965344590836,
+    "AP75": 0.22267739298501651,
+    "AP_medium": 0.2777814249890105,
+    "AP_large": 0.3027145645087625,
+    "AR": 0.3242703533026114,
+    "AR50": 0.6566820276497696,
+    "AR75": 0.2803379416282642,
+    "AR_medium": 0.3039492242595204,
+    "AR_large": 0.3485666104553119
+  },
+  "test_scores": {
+    "AP": 0.26658054713918045,
+    "AP50": 0.6039167384569162,
+    "AP75": 0.20091396552630494,
+    "AP_medium": 0.2647309970669526,
+    "AP_large": 0.27363903709549553,
+    "AR": 0.30453400503778333,
+    "AR50": 0.6368073047858942,
+    "AR75": 0.25834382871536526,
+    "AR_medium": 0.29412728762633156,
+    "AR_large": 0.31980676328502416
+  },
+  "config": {
+    "backbone": "resnet50",
+    "input_size": [
+      256,
+      192
+    ],
+    "width": 256,
+    "pretrained": true,
+    "frozen_backbone": false,
+    "schema": {
+      "names": [
+        "nose",
+        "left_eye",
+        "right_eye",
+        "left_ear",
+        "right_ear",
+        "left_shoulder",
+        "right_shoulder",
+        "left_elbow",
+        "right_elbow",
+        "left_wrist",
+        "right_wrist",
+        "left_hip",
+        "right_hip",
+        "left_knee",
+        "right_knee",
+        "left_ankle",
+        "right_ankle"
+      ],
+      "category_id": 1,
+      "edges": [
+        [
+          15,
+          13
+        ],
+        [
+          13,
+          11
+        ],
+        [
+          16,
+          14
+        ],
+        [
+          14,
+          12
+        ],
+        [
+          11,
+          12
+        ],
+        [
+          5,
+          11
+        ],
+        [
+          6,
+          12
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          5,
+          7
+        ],
+        [
+          6,
+          8
+        ],
+        [
+          7,
+          9
+        ],
+        [
+          8,
+          10
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          4,
+          6
+        ]
+      ],
+      "flip_indices": [
+        0,
+        2,
+        1,
+        4,
+        3,
+        6,
+        5,
+        8,
+        7,
+        10,
+        9,
+        12,
+        11,
+        14,
+        13,
+        16,
+        15
+      ],
+      "sigmas": [
+        0.026,
+        0.025,
+        0.025,
+        0.035,
+        0.035,
+        0.079,
+        0.079,
+        0.072,
+        0.072,
+        0.062,
+        0.062,
+        0.107,
+        0.107,
+        0.087,
+        0.087,
+        0.089,
+        0.089
+      ]
+    },
+    "image_root": "datasets",
+    "manifest": "keypoint_detection/01_2d_keypoint_detection/exp01001_dataset_preparation/split_sets/coco_keypoints_2k_v1/manifest.json",
+    "datasets": {
+      "train": "datasets/sets/keypoint_detection/coco_keypoints_2k_v1_train.json",
+      "val": "datasets/sets/keypoint_detection/coco_keypoints_2k_v1_val.json",
+      "test": "datasets/sets/keypoint_detection/coco_keypoints_2k_v1_test.json"
+    },
+    "target": "gaussian",
+    "sigma_pixels": 4.0,
+    "padding": 1.25,
+    "flip_probability": 0.5,
+    "mask_source": "none",
+    "epochs": 100,
+    "batch_size": 16,
+    "learning_rate": 0.001,
+    "weight_decay": 0.01,
+    "max_grad_norm": 1.0,
+    "seed": 42,
+    "model": "simcc",
+    "comparison_id": "P4",
+    "implementation_status": "self_made_verified",
+    "eval_batch_size": 16,
+    "num_workers": 2,
+    "amp": true,
+    "gpu_memory_fraction": 0.4082558959732573
+  },
+  "run": "runs/simcc_r50_coco_kpt_2k_v1_256x192_imagenet_ep100"
+}

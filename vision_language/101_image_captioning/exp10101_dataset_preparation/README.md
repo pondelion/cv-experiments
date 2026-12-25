@@ -24,11 +24,11 @@ Image captioning（中分類 01、番号帯 101xx）で使用する COCO Caption
 | val | 1,000 | 5,004 | Karpathy val | 毎epochの精度評価・設定と最良checkpointの選択 |
 | test | 5,000 | 25,010 | Karpathy test | 5 epochsごとの経過確認・学習終了後の最終比較 |
 
-[manifest](split_sets/coco_caption_karpathy_20k_v1/manifest.json)と [train ID](split_sets/coco_caption_karpathy_20k_v1/train_image_ids.json)・[val ID](split_sets/coco_caption_karpathy_20k_v1/val_image_ids.json)・[test ID](split_sets/coco_caption_karpathy_20k_v1/test_image_ids.json)を版管理する。画像はコピーせず、元のcaption注釈を参照する。
+[manifest](split_sets/coco_caption_karpathy_20k_v1/manifest.json)と [train ID](split_sets/coco_caption_karpathy_20k_v1/train_image_ids.json)・[val ID](split_sets/coco_caption_karpathy_20k_v1/val_image_ids.json)・[test ID](split_sets/coco_caption_karpathy_20k_v1/test_image_ids.json)を版管理する。画像はコピーせず、元のcaptionアノテーションを参照する。
 
 ### split別のデータセットファイル
 
-`datasets/sets/` のタスク別サブディレクトリ `image_captioning/` に、固定IDに対応する画像情報と全caption注釈を含むCOCO形式のJSONを配置する。
+`datasets/sets/` のタスク別サブディレクトリ `image_captioning/` に、固定IDに対応する画像情報と全captionアノテーションを含むCOCO形式のJSONを配置する。
 
 | split | ファイル |
 |---|---|
@@ -36,7 +36,7 @@ Image captioning（中分類 01、番号帯 101xx）で使用する COCO Caption
 | val | [coco_caption_karpathy_20k_v1_val.json](../../../datasets/sets/image_captioning/coco_caption_karpathy_20k_v1_val.json) |
 | test | [coco_caption_karpathy_20k_v1_test.json](../../../datasets/sets/image_captioning/coco_caption_karpathy_20k_v1_test.json) |
 
-各JSONは `images`・`annotations` を持ち、`file_name` は既存のsetと同じく `datasets/` からの相対パスとする。画像はコピーしない。captioningのため、物体検出用のbbox・mask・categoriesは含めない。現在の学習コードは上記manifestの固定IDと元注釈を読み込む構成で、これらのJSONと同じ画像・caption集合を使用する。
+各JSONは `images`・`annotations` を持ち、`file_name` は既存のsetと同じく `datasets/` からの相対パスとする。画像はコピーしない。captioningのため、物体検出用のbbox・mask・categoriesは含めない。現在の学習コードは上記manifestの固定IDと元アノテーションを読み込む構成で、これらのJSONと同じ画像・caption集合を使用する。
 
 ### この規模を選ぶ理由
 
@@ -90,7 +90,7 @@ captioning は1画像に複数captionが付き、decoder が単語・文法・�
 ### 固定・検証する条件
 
 - trainとvalは、それぞれ元の集合から `sha256(captioning:42:{split}:{image_id})` の昇順で選ぶ。testはKarpathy test全5,000画像を保持する。選択は画像内容・予測値によらない。
-- 画像IDの重複・split間の交差はゼロ。選択画像の元captionは全件保持し、captionを勝手に間引かない。原注釈・IDファイルのSHA-256、件数、選択方法をmanifestに固定する。
+- 画像IDの重複・split間の交差はゼロ。選択画像の元captionは全件保持し、captionを勝手に間引かない。原アノテーション・IDファイルのSHA-256、件数、選択方法をmanifestに固定する。
 - Aの語彙は選択したtrain 20,000画像のcaptionだけから作る。LMを使う方式はその既存tokenizerを利用するが、追加学習するcaption集合は同じにする。
 - valのCIDEr-D文書頻度は共通1,000画像、testは共通5,000画像から計算する。test画像のプレビューは予測前に6画像を固定し、全モデルで同じ画像を掲載する。
 - 実行結果とcheckpointにset名・manifestとIDファイルのハッシュを保存する。別集合・動作確認checkpointの混入はエラーにする。定義変更時は新versionにし、既存比較へ上書きしない。
@@ -114,7 +114,7 @@ captioning は1画像に複数captionが付き、decoder が単語・文法・�
 .venv/bin/python vision_language/101_image_captioning/exp10101_dataset_preparation/prepare_dataset.py
 ```
 
-`--download-only` は著者公開の split 一覧を、スクリプトで指定した commit に固定して保存する。2 行目は既存 COCO 注釈から split 別の caption JSON を生成する。既存の split・生成済み注釈がある場合は上書きせず終了する。取得 URL・commit・SHA-256 は `splits/source.json`、画像・caption 件数と入力・出力の SHA-256 は `validation.json` に記録する。
+`--download-only` は著者公開の split 一覧を、スクリプトで指定した commit に固定して保存する。2 行目は既存 COCO アノテーションから split 別の caption JSON を生成する。既存の split・生成済みアノテーションがある場合は上書きせず終了する。取得 URL・commit・SHA-256 は `splits/source.json`、画像・caption 件数と入力・出力の SHA-256 は `validation.json` に記録する。
 
 ### 対象範囲
 

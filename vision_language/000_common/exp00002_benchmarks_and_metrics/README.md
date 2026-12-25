@@ -30,7 +30,7 @@
 
 ## 容量の確認方法と表記
 
-容量は採用判断用の配布ファイルサイズ。原則として GB = 10^9 bytes、MB = 10^6 bytes とし、公式の概数しかない場合はその表記を残す。圧縮ファイル・展開後・画像入り Parquet・注釈のみを区別する。展開後容量は未検証。別形式や重複する split を合算しない。COCO などの共通画像は実験間で共有できる。
+容量は採用判断用の配布ファイルサイズ。原則として GB = 10^9 bytes、MB = 10^6 bytes とし、公式の概数しかない場合はその表記を残す。圧縮ファイル・展開後・画像入り Parquet・アノテーションのみを区別する。展開後容量は未検証。別形式や重複する split を合算しない。COCO などの共通画像は実験間で共有できる。
 
 容量の出典は HTTP Content-Length、公開ファイル一覧、配布元の公称値。取得したメタデータは [HTTP レスポンス](size_metadata.json) と [公開ファイル一覧・容量情報](size_metadata_hf.json) を参照。ミラーは原配布と収録 ID・画質・分割が同一とは限らず、採用前の照合が必要。「判定不能」は確認できない部分と理由を記す。
 
@@ -101,11 +101,11 @@ BLEU・METEOR・ROUGE-L・SPICE を 100 倍して表示する論文もある。C
 
 | データセット | 内容・分割・利用条件・一次資料 | 配布容量 | 容量の内訳・追加データ・出典 |
 |---|---|---|---|
-| COCO Captions | 1 画像に複数の人手で記述した説明文。短文 captioning の主要な比較対象<br>Karpathy split の val / test は各 5,000 画像という規約が広く使われる。COCO 2014 / 2017 の公式分割とは区別する<br>[分割・annotation の配布元](https://cs.stanford.edu/people/karpathy/deepimagesent/)、[公式 caption 評価](https://github.com/tylin/coco-caption) | train 画像 ZIP 13.51 GB、val 6.65 GB、合計 20.16 GB。trainval 注釈 ZIP 252.87 MB | 注釈込み約 20.41 GB。VQA の test2015 画像は別途 13.27 GB。[公式配布](https://cocodataset.org/#download) |
+| COCO Captions | 1 画像に複数の人手で記述した説明文。短文 captioning の主要な比較対象<br>Karpathy split の val / test は各 5,000 画像という規約が広く使われる。COCO 2014 / 2017 の公式分割とは区別する<br>[分割・annotation の配布元](https://cs.stanford.edu/people/karpathy/deepimagesent/)、[公式 caption 評価](https://github.com/tylin/coco-caption) | train 画像 ZIP 13.51 GB、val 6.65 GB、合計 20.16 GB。trainval アノテーション ZIP 252.87 MB | アノテーション込み約 20.41 GB。VQA の test2015 画像は別途 13.27 GB。[公式配布](https://cocodataset.org/#download) |
 | Flickr30k | 約 31K 画像、各画像に 5 文。COCO 以外の比較候補<br>一般的な論文用 val / test は各 1,000 画像。画像 ID の manifest と参照文を固定する<br>[論文と分割の公開元](https://cs.stanford.edu/people/karpathy/deepimagesent/) | 画像 TAR 4.44 GB、分割・説明 JSON 38.32 MB | 選択した 2 ファイルで約 4.48 GB。[公開ミラー](https://huggingface.co/datasets/cjc/flickr30k/tree/main) |
-| nocaps | 未知の対象を含む画像の説明。Open Images 由来の評価画像<br>in-domain / near-domain / out-of-domain を分ける。追加の画像 caption 対の使用条件と事前学習条件をそろえる<br>[nocaps](https://nocaps.org/) | 画像入り Parquet 全体 4.76 GB（val 1.42 GB、test 3.34 GB） | HF 自動変換のメタデータ値。元注釈約 8.55 MB と画像容量を混同しない。[公開データ](https://huggingface.co/datasets/HuggingFaceM4/NoCaps) |
-| VizWiz-Captions | 視覚障害のある利用者が撮った画像の説明。撮影条件が異なる補助評価<br>低品質画像・定型文など、正解として数える caption の公式フィルタを確認する<br>[VizWiz captioning](https://vizwiz.org/tasks-and-datasets/image-captioning/) | 公式画像 ZIP: train 11.30 GB、val 3.49 GB、test 3.98 GB、計 18.76 GB | caption 注釈の容量は判定不能。画像入り HF 版 7.45 GB は val / test のみで train を含まない。[公式](https://vizwiz.org/tasks-and-datasets/image-captioning/)、[ミラー](https://huggingface.co/datasets/lmms-lab/VizWiz-Caps/tree/main/data) |
-| STAIR Captions | 日本語 caption。COCO 由来で英語との画像 split をそろえる | 画像入り Parquet 20.132 GB（train 13.495 GB、val 6.636 GB） | 元配布の注釈ファイルは配布先に接続できず、容量を確認できない。Parquet は COCO 画像を含むため既存画像と重複し得る。[公開ミラー](https://huggingface.co/datasets/shunk031/STAIR-Captions/tree/main/v1.2.0) |
+| nocaps | 未知の対象を含む画像の説明。Open Images 由来の評価画像<br>in-domain / near-domain / out-of-domain を分ける。追加の画像 caption 対の使用条件と事前学習条件をそろえる<br>[nocaps](https://nocaps.org/) | 画像入り Parquet 全体 4.76 GB（val 1.42 GB、test 3.34 GB） | HF 自動変換のメタデータ値。元アノテーション約 8.55 MB と画像容量を混同しない。[公開データ](https://huggingface.co/datasets/HuggingFaceM4/NoCaps) |
+| VizWiz-Captions | 視覚障害のある利用者が撮った画像の説明。撮影条件が異なる補助評価<br>低品質画像・定型文など、正解として数える caption の公式フィルタを確認する<br>[VizWiz captioning](https://vizwiz.org/tasks-and-datasets/image-captioning/) | 公式画像 ZIP: train 11.30 GB、val 3.49 GB、test 3.98 GB、計 18.76 GB | caption アノテーションの容量は判定不能。画像入り HF 版 7.45 GB は val / test のみで train を含まない。[公式](https://vizwiz.org/tasks-and-datasets/image-captioning/)、[ミラー](https://huggingface.co/datasets/lmms-lab/VizWiz-Caps/tree/main/data) |
+| STAIR Captions | 日本語 caption。COCO 由来で英語との画像 split をそろえる | 画像入り Parquet 20.132 GB（train 13.495 GB、val 6.636 GB） | 元配布のアノテーションファイルは配布先に接続できず、容量を確認できない。Parquet は COCO 画像を含むため既存画像と重複し得る。[公開ミラー](https://huggingface.co/datasets/shunk031/STAIR-Captions/tree/main/v1.2.0) |
 
 ### 評価指標
 
@@ -114,7 +114,7 @@ BLEU・METEOR・ROUGE-L・SPICE を 100 倍して表示する論文もある。C
 | CIDEr / CIDEr-D | COCO Captions、Flickr30k、nocaps、VizWiz-Captions。標準的な caption 評価 | TF-IDF n-gram ベクトルによる生成文と参照文の cosine similarity。CIDEr-D は clipping・文長差の penalty を追加。上の共通定義を参照 | 高い方がよい。実装・文書頻度・参照数・倍率を固定 |
 | SPICE、BLEU-4、METEOR、ROUGE-L | 同上。併記する文章評価指標 | 順に semantic tuple の F1、n-gram precision、unigram alignment、LCS に基づく指標。共通定義を参照 | いずれも高い方がよい。画像中の事実の正しさを直接測るものではない |
 | 日本語の文章指標 | STAIR Captions。採用時に公式規約を確認 | CIDEr・BLEU などを日本語の参照文と比較して計算。tokenizer・分かち書き・参照文を固定 | 英語スコアと直接比較しない |
-| CHAIR_i | COCO。論文で提案された object hallucination の補助指標 | 画像に存在しない物体への言及数 / 生成文中の全物体言及数。存在判定は segmentation 注釈と人手 caption から作る正解物体集合に基づく | 0〜1、低い方がよい。色・数・関係の誤りは対象外 |
+| CHAIR_i | COCO。論文で提案された object hallucination の補助指標 | 画像に存在しない物体への言及数 / 生成文中の全物体言及数。存在判定は segmentation アノテーションと人手 caption から作る正解物体集合に基づく | 0〜1、低い方がよい。色・数・関係の誤りは対象外 |
 | CHAIR_s | 同上 | 画像に存在しない物体への言及を 1 件以上含む生成文数 / 全生成文数 | 0〜1、低い方がよい。対象語彙・同義語の処理を固定 |
 
 **主な指標**: CIDEr を主要候補にし、SPICE、BLEU-4、METEOR、ROUGE-L を併記する。
@@ -147,9 +147,9 @@ CIDEr / CIDEr-D の呼び名だけで同じ実装と判断せず、実際のコ�
 | データセット | 内容・分割・利用条件・一次資料 | 配布容量 | 容量の内訳・追加データ・出典 |
 |---|---|---|---|
 | Visual Genome(VG) の region descriptions | 領域の枠と短い説明。属性・関係を含む<br>画像と正解の枠を与え、1 領域ごとに生成文を評価する<br>[DenseCap のデータ・前処理・評価](https://github.com/jcjohnson/densecap) | 公式公称: 画像 ZIP 9.2 GB + 5.47 GB、領域説明 712.07 MB、画像メタデータ 17.62 MB | 合計の目安約 15.4 GB。公式表記の単位であり実測・展開後容量ではない。DenseCap の追加前処理データは別。[公式](https://visualgenome.org/api/v0/api_home.html) |
-| RefCOCOg | COCO 内の対象と比較的長い指示表現<br>領域を与えた生成の比較にも使われる。ただし本来は対象の識別表現で、一般の説明との違いを明記する<br>[注釈 API](https://github.com/lichengunc/refer)、[領域生成評価の例: DynRefer](https://openaccess.thecvf.com/content/CVPR2025/papers/Zhao_DynRefer_Delving_into_Region-level_Multimodal_Tasks_via_Dynamic_Resolution_CVPR_2025_paper.pdf) | 注釈のみ Parquet: 45.97 MB | 別途 COCO train2014 画像 13.51 GB。元 UNC 配布先に接続できず、ZIP 容量を確認できない。ミラーの split・schema の照合が必要。[RefCOCO](https://huggingface.co/datasets/jxu124/refcoco/tree/main/data)、[+](https://huggingface.co/datasets/jxu124/refcoco%2B/tree/main/data)、[g](https://huggingface.co/datasets/jxu124/refcocog/tree/main/data) |
+| RefCOCOg | COCO 内の対象と比較的長い指示表現<br>領域を与えた生成の比較にも使われる。ただし本来は対象の識別表現で、一般の説明との違いを明記する<br>[アノテーション API](https://github.com/lichengunc/refer)、[領域生成評価の例: DynRefer](https://openaccess.thecvf.com/content/CVPR2025/papers/Zhao_DynRefer_Delving_into_Region-level_Multimodal_Tasks_via_Dynamic_Resolution_CVPR_2025_paper.pdf) | アノテーションのみ Parquet: 45.97 MB | 別途 COCO train2014 画像 13.51 GB。元 UNC 配布先に接続できず、ZIP 容量を確認できない。ミラーの split・schema の照合が必要。[RefCOCO](https://huggingface.co/datasets/jxu124/refcoco/tree/main/data)、[+](https://huggingface.co/datasets/jxu124/refcoco%2B/tree/main/data)、[g](https://huggingface.co/datasets/jxu124/refcocog/tree/main/data) |
 
-採用した RefCOCO 系データセットの注釈と対応する COCO 画像だけを使う。
+採用した RefCOCO 系データセットのアノテーションと対応する COCO 画像だけを使う。
 
 ### 評価指標
 
@@ -178,11 +178,11 @@ VG は公開版・前処理・split が研究ごとに異なるため、「VG」
 
 | データセット | 内容・分割・利用条件・一次資料 | 配布容量 | 容量の内訳・追加データ・出典 |
 |---|---|---|---|
-| RefCOCO | 短い表現で複数の候補から対象を識別<br>`unc` などの split 名を明記。testA / testB をまとめず内訳も残す | 注釈のみ Parquet: 38.90 MB | 別途 COCO train2014 画像 13.51 GB。元 UNC 配布先に接続できず、ZIP 容量を確認できない。ミラーの split・schema の照合が必要。[RefCOCO](https://huggingface.co/datasets/jxu124/refcoco/tree/main/data)、[+](https://huggingface.co/datasets/jxu124/refcoco%2B/tree/main/data)、[g](https://huggingface.co/datasets/jxu124/refcocog/tree/main/data) |
-| RefCOCO+ | 位置を直接表す言葉に制約がある収集設定。外見などによる識別<br>RefCOCO とは別の注釈。両者の名前を省略しない | 注釈のみ Parquet: 39.77 MB | 別途 COCO train2014 画像 13.51 GB。元 UNC 配布先に接続できず、ZIP 容量を確認できない。ミラーの split・schema の照合が必要。[RefCOCO](https://huggingface.co/datasets/jxu124/refcoco/tree/main/data)、[+](https://huggingface.co/datasets/jxu124/refcoco%2B/tree/main/data)、[g](https://huggingface.co/datasets/jxu124/refcocog/tree/main/data) |
-| RefCOCOg | より長い表現や文脈・関係の利用<br>`google` と `umd` を区別。API は画像重複のない train / val / test を持つ `umd` を推奨 | 注釈のみ Parquet: 45.97 MB | 別途 COCO train2014 画像 13.51 GB。元 UNC 配布先に接続できず、ZIP 容量を確認できない。ミラーの split・schema の照合が必要。[RefCOCO](https://huggingface.co/datasets/jxu124/refcoco/tree/main/data)、[+](https://huggingface.co/datasets/jxu124/refcoco%2B/tree/main/data)、[g](https://huggingface.co/datasets/jxu124/refcocog/tree/main/data) |
+| RefCOCO | 短い表現で複数の候補から対象を識別<br>`unc` などの split 名を明記。testA / testB をまとめず内訳も残す | アノテーションのみ Parquet: 38.90 MB | 別途 COCO train2014 画像 13.51 GB。元 UNC 配布先に接続できず、ZIP 容量を確認できない。ミラーの split・schema の照合が必要。[RefCOCO](https://huggingface.co/datasets/jxu124/refcoco/tree/main/data)、[+](https://huggingface.co/datasets/jxu124/refcoco%2B/tree/main/data)、[g](https://huggingface.co/datasets/jxu124/refcocog/tree/main/data) |
+| RefCOCO+ | 位置を直接表す言葉に制約がある収集設定。外見などによる識別<br>RefCOCO とは別のアノテーション。両者の名前を省略しない | アノテーションのみ Parquet: 39.77 MB | 別途 COCO train2014 画像 13.51 GB。元 UNC 配布先に接続できず、ZIP 容量を確認できない。ミラーの split・schema の照合が必要。[RefCOCO](https://huggingface.co/datasets/jxu124/refcoco/tree/main/data)、[+](https://huggingface.co/datasets/jxu124/refcoco%2B/tree/main/data)、[g](https://huggingface.co/datasets/jxu124/refcocog/tree/main/data) |
+| RefCOCOg | より長い表現や文脈・関係の利用<br>`google` と `umd` を区別。API は画像重複のない train / val / test を持つ `umd` を推奨 | アノテーションのみ Parquet: 45.97 MB | 別途 COCO train2014 画像 13.51 GB。元 UNC 配布先に接続できず、ZIP 容量を確認できない。ミラーの split・schema の照合が必要。[RefCOCO](https://huggingface.co/datasets/jxu124/refcoco/tree/main/data)、[+](https://huggingface.co/datasets/jxu124/refcoco%2B/tree/main/data)、[g](https://huggingface.co/datasets/jxu124/refcocog/tree/main/data) |
 
-採用した RefCOCO 系データセットの注釈と対応する COCO 画像だけを使う。
+採用した RefCOCO 系データセットのアノテーションと対応する COCO 画像だけを使う。
 
 ### 評価指標
 
@@ -217,7 +217,7 @@ REC の正解率は、予測枠と正解枠の IoU が閾値を超えた割合�
 | データセット | 内容・分割・利用条件・一次資料 | 配布容量 | 容量の内訳・追加データ・出典 |
 |---|---|---|---|
 | DOCCI | 約 15K 画像に人手の長い英語説明。空間関係・数・文字などの細部を含む<br>長文の学習・評価の主要候補。公開の train / test を使い、必要な dev は train 側から確保<br>[DOCCI](https://google.github.io/docci/) | 画像 tar.gz 7.593 GB、説明 JSONL 11.00 MB、計約 7.604 GB | 公式の画像 7.1 GB 表記はGiB（2^30 bytes）換算値に近い。[公式](https://google.github.io/docci/) |
-| Densely Captioned Images(DCI) | 7,805 画像の詳細説明と領域に対応する説明<br>長文・局所説明の候補。人手で記述した説明文と、LLM による要約・負例を区別する<br>[DCI](https://github.com/facebookresearch/DCI) | 注釈 tar.gz 870.56 MB | 別途 SA-1B の sa_000138.tar が必要。その画像アーカイブの容量は認証付き配布で未確認のため総量は判定不能。SA-1B 全体は不要。[公式](https://github.com/facebookresearch/DCI) |
+| Densely Captioned Images(DCI) | 7,805 画像の詳細説明と領域に対応する説明<br>長文・局所説明の候補。人手で記述した説明文と、LLM による要約・負例を区別する<br>[DCI](https://github.com/facebookresearch/DCI) | アノテーション tar.gz 870.56 MB | 別途 SA-1B の sa_000138.tar が必要。その画像アーカイブの容量は認証付き配布で未確認のため総量は判定不能。SA-1B 全体は不要。[公式](https://github.com/facebookresearch/DCI) |
 
 ### 評価指標
 
@@ -292,8 +292,8 @@ DCI の公開実験には画像・caption の照合や負例選択があり、�
 
 | データセット | 内容・分割・利用条件・一次資料 | 配布容量 | 容量の内訳・追加データ・出典 |
 |---|---|---|---|
-| Flickr30k Entities | 画像の説明中の句と枠の対応。画像 grounded captioning の代表候補<br>通常の文章指標に、生成語句と領域の対応を加える<br>[データ原論文](https://arxiv.org/abs/1505.04870)、[GVD 公開実装](https://github.com/facebookresearch/grounded-video-description) | 著者配布の前処理注釈 tgz 34.45 MB | Flickr30k 画像は別途。検出器で抽出済みの特徴 HDF5 は任意で 14.13 GB、注釈と混同しない。[配布実装](https://github.com/aimagelab/show-control-and-tell) |
-| ActivityNet Entities | 動画内の説明と物体の枠注釈。動画への発展候補<br>動画の文章評価と語句の領域対応を、それぞれの指標と統合指標で評価する<br>[Grounded Video Description 原論文](https://arxiv.org/abs/1812.06587) | cleaned train / val 注釈 JSON 17.13 MB | 元動画は別途。任意の ROI 特徴 tar.gz 181.14 GB、hidden-test 用 16.34 GB、検出 HDF5 3.36 GB。[公式](https://github.com/facebookresearch/ActivityNet-Entities) |
+| Flickr30k Entities | 画像の説明中の句と枠の対応。画像 grounded captioning の代表候補<br>通常の文章指標に、生成語句と領域の対応を加える<br>[データ原論文](https://arxiv.org/abs/1505.04870)、[GVD 公開実装](https://github.com/facebookresearch/grounded-video-description) | 著者配布の前処理アノテーション tgz 34.45 MB | Flickr30k 画像は別途。検出器で抽出済みの特徴 HDF5 は任意で 14.13 GB、アノテーションと混同しない。[配布実装](https://github.com/aimagelab/show-control-and-tell) |
+| ActivityNet Entities | 動画内の説明と物体の枠アノテーション。動画への発展候補<br>動画の文章評価と語句の領域対応を、それぞれの指標と統合指標で評価する<br>[Grounded Video Description 原論文](https://arxiv.org/abs/1812.06587) | cleaned train / val アノテーション JSON 17.13 MB | 元動画は別途。任意の ROI 特徴 tar.gz 181.14 GB、hidden-test 用 16.34 GB、検出 HDF5 3.36 GB。[公式](https://github.com/facebookresearch/ActivityNet-Entities) |
 
 ### 評価指標
 
@@ -326,9 +326,9 @@ GVD の生成文に対する localization 評価では、F1_all は語の生成�
 
 | データセット | 内容・分割・利用条件・一次資料 | 配布容量 | 容量の内訳・追加データ・出典 |
 |---|---|---|---|
-| MSVD(YouTube2Text) | 慣用の 1,970 クリップ版では train / val / test = 1,200 / 100 / 670<br>小規模な短い動作説明。元コーパスと利用可能クリップ版の違いを明記する<br>[収集の原論文](https://aclanthology.org/P11-1020/)、[分割を用いた論文](https://shadow.merl.com/publications/docs/TR2017-183.pdf) | YouTubeClips.tar 1.856 GB | TAR の配布容量。字幕・分割注釈は別。[配布元](https://www.cs.utexas.edu/~ml/clamp/videoDescription/) |
+| MSVD(YouTube2Text) | 慣用の 1,970 クリップ版では train / val / test = 1,200 / 100 / 670<br>小規模な短い動作説明。元コーパスと利用可能クリップ版の違いを明記する<br>[収集の原論文](https://aclanthology.org/P11-1020/)、[分割を用いた論文](https://shadow.merl.com/publications/docs/TR2017-183.pdf) | YouTubeClips.tar 1.856 GB | TAR の配布容量。字幕・分割アノテーションは別。[配布元](https://www.cs.utexas.edu/~ml/clamp/videoDescription/) |
 | MSR-VTT | 10,000 クリップ、約 200K 文。captioning の一般的な分割は 6,513 / 497 / 2,990<br>検索用の 1K test 規約と混ぜない<br>[Microsoft Research の原論文](https://www.microsoft.com/en-us/research/wp-content/uploads/2016/06/cvpr16.msr-vtt.tmei_.pdf) | ミラーの動画 ZIP 2.189 GB | 検索用 7K / 9K / 1K split 情報を含む配布。captioning 全 10K と ID・解像度が同じか未検証。[ミラー](https://huggingface.co/datasets/friedrichor/MSR-VTT/tree/main) |
-| VATEX | 約 41.3K クリップ、英語・中国語の説明<br>言語・公開版・challenge の年と分割を固定する<br>[VATEX](https://eric-xw.github.io/vatex-website/) | 公式公称の注釈: train 57.3 MB、val 6.6 MB、public test v1.1 4.9 MB、private test 情報 0.26 MB | 元動画は YouTube の取得条件・欠損で変わり総量判定不能。ミラー raw_videos フォルダは公称 89.1 GB、公式配布との収録 ID・画質・分割の一致は未確認。公式配布の抽出済み特徴 3.0 GB のリンクは現在 404。[公式配布](https://eric-xw.github.io/vatex-website/download.html)、[ミラー](https://huggingface.co/datasets/VLM2Vec/VATEX/tree/main/raw_videos) |
+| VATEX | 約 41.3K クリップ、英語・中国語の説明<br>言語・公開版・challenge の年と分割を固定する<br>[VATEX](https://eric-xw.github.io/vatex-website/) | 公式公称のアノテーション: train 57.3 MB、val 6.6 MB、public test v1.1 4.9 MB、private test 情報 0.26 MB | 元動画は YouTube の取得条件・欠損で変わり総量判定不能。ミラー raw_videos フォルダは公称 89.1 GB、公式配布との収録 ID・画質・分割の一致は未確認。公式配布の抽出済み特徴 3.0 GB のリンクは現在 404。[公式配布](https://eric-xw.github.io/vatex-website/download.html)、[ミラー](https://huggingface.co/datasets/VLM2Vec/VATEX/tree/main/raw_videos) |
 
 ### 評価指標
 
@@ -355,7 +355,7 @@ CIDEr・METEOR・BLEU-4・ROUGE-L を主要候補とする。字幕・音声を�
 
 | データセット | 内容・分割・利用条件・一次資料 | 配布容量 | 容量の内訳・追加データ・出典 |
 |---|---|---|---|
-| ActivityNet Captions | 長い動画に開始・終了時刻と出来事の説明が付く。[公開元](https://cs.stanford.edu/people/ranjaykrishna/densevid/) | 注釈 ZIP 2.69 MB | 元動画は YouTube・画質・欠損で変動し総量判定不能。特徴やフレームの保存容量は別。[公式](https://cs.stanford.edu/people/ranjaykrishna/densevid/) |
+| ActivityNet Captions | 長い動画に開始・終了時刻と出来事の説明が付く。[公開元](https://cs.stanford.edu/people/ranjaykrishna/densevid/) | アノテーション ZIP 2.69 MB | 元動画は YouTube・画質・欠損で変動し総量判定不能。特徴やフレームの保存容量は別。[公式](https://cs.stanford.edu/people/ranjaykrishna/densevid/) |
 
 ### 評価指標
 
@@ -399,7 +399,7 @@ SODA_c の計算は [著者実装](https://github.com/fujiso/SODA/blob/master/so
 | TextVQA | 自然画像内の文字を読んで答える<br>公式 VQA 系の回答スコア<br>外部 OCR の文字列・枠・特徴を入力するかを明記。[公式サイト](https://textvqa.org/) | 画像入り Parquet 8.098 GB（train 6.215、val 0.920、test 0.963 GB） | OCR の追加配布物は含めない。[ミラー](https://huggingface.co/datasets/lmms-lab-encoder/textvqa/tree/main/data) |
 | DocVQA(Single Document VQA) | 文書画像から答えの文字列を読む<br>ANLS(Average Normalized Levenshtein Similarity)<br>文書コレクション検索などの別タスクと区別。[公式データ](https://www.docvqa.org/datasets/docvqa)、[原論文](https://arxiv.org/abs/2007.00398) | DocVQA フォルダの画像入り Parquet 9.556 GB（train 7.393、val 1.056、test 1.107 GB） | リポジトリ全体には別設定もあるため合計しない。[ミラー](https://huggingface.co/datasets/lmms-lab-encoder/DocVQA/tree/main/DocVQA) |
 | ChartQA | 図表の値・関係・演算について答える<br>数値の誤差を許容する relaxed accuracy<br>human / augmented の内訳、画像のみ / 元表ありを区別。[公式実装](https://github.com/vis-nlp/ChartQA)、[原論文](https://aclanthology.org/2022.findings-acl.177/) | 画像入り Parquet 964.10 MB（train 844.97、val 50.23、test 68.90 MB） | 元の表・追加 OCR などは別。[公開データ](https://huggingface.co/datasets/HuggingFaceM4/ChartQA/tree/main/data) |
-| NExT-QA | 動作の理由・時間関係・描写などの質問<br>選択式では Accuracy と質問種別の内訳。自由回答版と区別<br>[NExT-QA](https://github.com/doc-doc/NExT-QA) | 元配布 NExTVideo.zip 24.25 GB。別ミラー videos.zip 6.485 GB | 元配布は Drive の公開ファイル情報で確認。ミラーとの画質・収録範囲の一致は未検証。ミラー OE 注釈 3.08 MB。[公式](https://github.com/doc-doc/NExT-QA)、[ミラー](https://huggingface.co/datasets/lmms-eval/NExTQA/tree/main) |
+| NExT-QA | 動作の理由・時間関係・描写などの質問<br>選択式では Accuracy と質問種別の内訳。自由回答版と区別<br>[NExT-QA](https://github.com/doc-doc/NExT-QA) | 元配布 NExTVideo.zip 24.25 GB。別ミラー videos.zip 6.485 GB | 元配布は Drive の公開ファイル情報で確認。ミラーとの画質・収録範囲の一致は未検証。ミラー OE アノテーション 3.08 MB。[公式](https://github.com/doc-doc/NExT-QA)、[ミラー](https://huggingface.co/datasets/lmms-eval/NExTQA/tree/main) |
 
 ### 評価指標
 
@@ -440,11 +440,11 @@ VQA 全体の最初の案は VQA v2 + GQA。知識・OCR・文書・図表・動
 | データセット | 内容・分割・利用条件・一次資料 | 配布容量 | 容量の内訳・追加データ・出典 |
 |---|---|---|---|
 | Flickr30k の論文用 test | 文章 → 約 1K 画像、画像 → 対応する説明を含む候補文<br>test 画像 ID、各画像の複数 caption、両方向のクエリ数<br>[原論文・分割](https://cs.stanford.edu/people/karpathy/deepimagesent/) | 画像 TAR 4.44 GB、分割・説明 JSON 38.32 MB | 選択した 2 ファイルで約 4.48 GB。[公開ミラー](https://huggingface.co/datasets/cjc/flickr30k/tree/main) |
-| COCO 5K test | 文章 → 5K 画像、画像 → 対応する caption を含む全候補文<br>Karpathy split の画像 ID と候補文集合<br>[BLIP の検索実装・設定](https://github.com/salesforce/BLIP) | train 画像 ZIP 13.51 GB、val 6.65 GB、合計 20.16 GB。trainval 注釈 ZIP 252.87 MB | 注釈込み約 20.41 GB。VQA の test2015 画像は別途 13.27 GB。[公式配布](https://cocodataset.org/#download) |
-| COCO 1K test の 5-fold | 5K 画像を 1K ずつに分け、各集合で測って平均<br>fold の構成と平均規約。5K 全体での検索結果と別表示<br>[分割の公開元](https://cs.stanford.edu/people/karpathy/deepimagesent/) | train 画像 ZIP 13.51 GB、val 6.65 GB、合計 20.16 GB。trainval 注釈 ZIP 252.87 MB | 注釈込み約 20.41 GB。VQA の test2015 画像は別途 13.27 GB。[公式配布](https://cocodataset.org/#download) |
+| COCO 5K test | 文章 → 5K 画像、画像 → 対応する caption を含む全候補文<br>Karpathy split の画像 ID と候補文集合<br>[BLIP の検索実装・設定](https://github.com/salesforce/BLIP) | train 画像 ZIP 13.51 GB、val 6.65 GB、合計 20.16 GB。trainval アノテーション ZIP 252.87 MB | アノテーション込み約 20.41 GB。VQA の test2015 画像は別途 13.27 GB。[公式配布](https://cocodataset.org/#download) |
+| COCO 1K test の 5-fold | 5K 画像を 1K ずつに分け、各集合で測って平均<br>fold の構成と平均規約。5K 全体での検索結果と別表示<br>[分割の公開元](https://cs.stanford.edu/people/karpathy/deepimagesent/) | train 画像 ZIP 13.51 GB、val 6.65 GB、合計 20.16 GB。trainval アノテーション ZIP 252.87 MB | アノテーション込み約 20.41 GB。VQA の test2015 画像は別途 13.27 GB。[公式配布](https://cocodataset.org/#download) |
 | Winoground | 同じ単語でも関係・語順が違う 2 画像と 2 文の対応<br>text / image / group score。通常の大きな候補集合の R@K とは別指標<br>[原論文](https://arxiv.org/abs/2204.03162)、[公式データ](https://huggingface.co/datasets/facebook/winoground) | images.zip 363.80 MB + examples.jsonl 0.115 MB、または画像入り Parquet 367.37 MB | 代替形式なので合算しない。利用条件の承認が必要。[公式ファイル一覧](https://huggingface.co/datasets/facebook/winoground/tree/main/data) |
-| ARO | 属性・関係・語順を変えた文との区別<br>subset ごとの正解率。利用画像と学習画像の重複に注意<br>[原著者の実装](https://github.com/mertyg/vision-language-models-are-bows) | 著者公称の VG-Relation / Attribution 画像サブセット ZIP 1 GB | Order の COCO / Flickr30k 画像と注釈は別。全 ARO の総量ではない。[著者実装](https://github.com/mertyg/vision-language-models-are-bows) |
-| DCI の照合評価 | 長い詳細説明や難しい負例との区別<br>caption の選択と負例の識別を分ける。生成品質とは別<br>[DCI の評価](https://github.com/facebookresearch/DCI) | 注釈 tar.gz 870.56 MB + 別画像 | 詳細・長文の画像説明と同じ SA-1B の sa_000138.tar が必要。画像込み総量は判定不能 |
+| ARO | 属性・関係・語順を変えた文との区別<br>subset ごとの正解率。利用画像と学習画像の重複に注意<br>[原著者の実装](https://github.com/mertyg/vision-language-models-are-bows) | 著者公称の VG-Relation / Attribution 画像サブセット ZIP 1 GB | Order の COCO / Flickr30k 画像とアノテーションは別。全 ARO の総量ではない。[著者実装](https://github.com/mertyg/vision-language-models-are-bows) |
+| DCI の照合評価 | 長い詳細説明や難しい負例との区別<br>caption の選択と負例の識別を分ける。生成品質とは別<br>[DCI の評価](https://github.com/facebookresearch/DCI) | アノテーション tar.gz 870.56 MB + 別画像 | 詳細・長文の画像説明と同じ SA-1B の sa_000138.tar が必要。画像込み総量は判定不能 |
 
 COCO / Flickr30k の 1K・5K は評価候補数であり、配布アーカイブ容量ではない。DCI の画像条件は詳細・長文説明と共通。
 
@@ -466,7 +466,7 @@ COCO / Flickr30k の 1K・5K は評価候補数であり、配布アーカイブ
 
 複数の正解文の最良順位を使う規約は、[BLIP の `itm_eval`](https://raw.githubusercontent.com/salesforce/BLIP/main/train_retrieval.py) で確認できる。
 最初は厳密な類似度計算を基準とし、近似検索を採用する場合は検索精度の低下と速度を別に測る。
-同点順位、同じ意味だが正解注釈にない文、重複画像の扱いも記録する。
+同点順位、同じ意味だが正解アノテーションにない文、重複画像の扱いも記録する。
 
 Winoground・ARO・DCI は検索器の補助評価候補であり、実装対象への追加や採用を決定したものではない。
 
@@ -494,7 +494,7 @@ LIBERO の別形式: 公開フォルダ概数: Spatial 1.91 GB、Object 2.82 GB�
 
 | データセット | 内容・分割・利用条件・一次資料 | 配布容量 | 容量の内訳・追加データ・出典 |
 |---|---|---|---|
-| Open X-Embodiment(OXE) | 複数ロボット・環境の軌跡を使う事前学習<br>混合する元データ、行動・座標・正規化、言語注釈の有無を記録。単一の共通 test 成功率はない。[OXE](https://robotics-transformer-x.github.io/) | v1.1 を対象とした論文の計測例 8,964 GB | 混合・版ごとに変わり一意の総量はない。別の変換ミラー 1.13 TB と同一配布ではない。[計測論文](https://autolab.berkeley.edu/assets/publications/media/2025_ICRA_DataLoader_final_v3.pdf)、[変換ミラー](https://huggingface.co/datasets/jxu124/OpenX-Embodiment/tree/main) |
+| Open X-Embodiment(OXE) | 複数ロボット・環境の軌跡を使う事前学習<br>混合する元データ、行動・座標・正規化、言語アノテーションの有無を記録。単一の共通 test 成功率はない。[OXE](https://robotics-transformer-x.github.io/) | v1.1 を対象とした論文の計測例 8,964 GB | 混合・版ごとに変わり一意の総量はない。別の変換ミラー 1.13 TB と同一配布ではない。[計測論文](https://autolab.berkeley.edu/assets/publications/media/2025_ICRA_DataLoader_final_v3.pdf)、[変換ミラー](https://huggingface.co/datasets/jxu124/OpenX-Embodiment/tree/main) |
 | BridgeData V2 | ロボット操作のデモによる学習<br>カメラ・状態・言語・行動の対応を確認。実機とシミュレータの評価条件を分ける。[公式実装](https://github.com/rail-berkeley/bridge_data_v2) | demos_8_17.zip 441.42 GB、scripted_6_18.zip 32.46 GB、計 473.88 GB | OXE の選択構成に含まれる場合は二重計上しない。[公式配布](https://rail.eecs.berkeley.edu/datasets/bridge_release/data/) |
 
 | 学習データ | 役割 | 条件 |

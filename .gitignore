@@ -20,3 +20,5 @@ segmentation/instance_segmentation/exp00106_ssl_pretraining/results/backup_befor
 !segmentation/instance_segmentation/exp00106_ssl_pretraining/results/backup_before_ssl_fix_20261203/results/
 segmentation/instance_segmentation/exp00106_ssl_pretraining/results/backup_before_ssl_fix_20261203/results/*
 !segmentation/instance_segmentation/exp00106_ssl_pretraining/results/backup_before_ssl_fix_20261203/results/ssl_vis/
+# ローカルだけのバックアップ(コード修正前の写しなど。GitHub には上げない)
+bak/

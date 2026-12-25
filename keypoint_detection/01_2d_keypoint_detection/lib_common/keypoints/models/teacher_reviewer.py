@@ -1,115 +1,144 @@
-"""Mutual students with historical EMA reviewers and multi-level heads."""
+"""Paper implementation of Teacher-Reviewer-Student (arXiv:2501.09565).
+
+No matching public implementation was located. Settings the paper leaves
+open are listed in the exp01004 README (P14a/P14b).
+"""
 
 from __future__ import annotations
 
 import copy
 
 import torch
-import torch.nn.functional as F
 from torch import nn
 
 from ..interfaces import KeypointOutput
 from .base import KeypointModel
-from .blocks.coordinates import spatial_peak
-from .heatmap import HeatmapModel
+from .simple_baseline import SimpleBaselineModel
 
 
-class MultiLevelModel(HeatmapModel):
-    """Supervise the decoder and a separate penultimate-stage spatial head."""
+class MultiLevelModel(SimpleBaselineModel):
+    """Predict heatmaps independently from the last two backbone stages."""
 
     def __init__(
         self,
         backbone: nn.Module,
         channels: tuple[int, ...],
         num_keypoints: int,
-        width: int = 128,
+        width: int = 256,
     ) -> None:
-        """Add a second spatial prediction level.
+        """Add the paper's penultimate-stage upsampling supervision.
 
         Args:
-            backbone: Common feature extractor.
-            channels: Feature widths.
-            num_keypoints: Arbitrary point count.
-            width: Decoder width.
+            backbone: Common timm feature extractor.
+            channels: Feature widths ordered fine to coarse.
+            num_keypoints: Dataset-specific point count.
+            width: SimpleBaseline deconvolution width.
         """
         super().__init__(backbone, channels, num_keypoints, width)
-        self.auxiliary = nn.Conv2d(channels[-2], num_keypoints, 1)
+        # Stride16 needs two 2x stages, while stride32 uses three.
+        # The paper specifies multi-level upsampling but no exact auxiliary
+        # layer definition: mirror its stated SimpleBaseline head.
+        layers = []
+        incoming = channels[-2]
+        for _ in range(2):
+            layers.extend(
+                [
+                    nn.ConvTranspose2d(incoming, width, 4, 2, 1, bias=False),
+                    nn.BatchNorm2d(width),
+                    nn.ReLU(inplace=True),
+                ]
+            )
+            incoming = width
+        layers.append(nn.Conv2d(width, num_keypoints, 1))
+        self.auxiliary = nn.Sequential(*layers)
+        for module in self.auxiliary.modules():
+            if isinstance(module, (nn.Conv2d, nn.ConvTranspose2d)):
+                nn.init.normal_(module.weight, std=0.001)
+                if module.bias is not None:
+                    nn.init.zeros_(module.bias)
+            elif isinstance(module, nn.BatchNorm2d):
+                nn.init.ones_(module.weight)
+                nn.init.zeros_(module.bias)
 
     def forward(
         self, images: torch.Tensor, masks: torch.Tensor | None = None
     ) -> KeypointOutput:
-        """Predict the main and penultimate-stage maps.
+        """Estimate both levels from their own source features.
 
         Args:
-            images: Normalized images.
+            images: Normalized Bx3xHxW images.
             masks: Unused optional masks.
 
         Returns:
-            Common predictions and auxiliary spatial supervision.
+            Main predictions and penultimate-stage auxiliary heatmaps.
         """
         features = self.backbone(images)
-        heatmaps = self.head(self.decoder(features))
-        auxiliary = F.interpolate(
-            self.auxiliary(features[-2]),
-            size=heatmaps.shape[-2:],
-            mode="bilinear",
-            align_corners=False,
-        )
-        coordinates, confidence = spatial_peak(heatmaps)
-        return {
-            "coordinates": coordinates,
-            "confidence": confidence,
-            "heatmaps": heatmaps,
-            "auxiliary_heatmaps": auxiliary,
-        }
+        maps = self.head(self.decoder(features[-1]))
+        result = self.decode_maps(maps, images.shape[-2:])
+        result["auxiliary_heatmaps"] = self.auxiliary(features[-2])
+        return result
 
 
-def keypoint_mix(images: torch.Tensor, points: torch.Tensor) -> torch.Tensor:
-    """Occlude point-centered regions with patches from another image.
+def keypoint_mix(
+    images: torch.Tensor,
+    points: torch.Tensor,
+    count: int = 5,
+    patch_size: int = 16,
+) -> torch.Tensor:
+    """Average patches around randomly selected points within each image.
 
     Args:
-        images: Normalized Bx3xHxW images.
-        points: Detached normalized teacher point estimates.
+        images: Bx3xHxW images in a common coordinate system.
+        points: Detached BxKx2 normalized teacher predictions.
+        count: Number of selected points; five in the paper's best ablation.
+        patch_size: Square patch width, unspecified in the paper.
 
     Returns:
-        Strong views preserving the original coordinate system.
+        Hard views with the mean patch pasted at every selected position.
     """
     result = images.clone()
-    h, w = images.shape[-2:]
-    radius = max(1, min(h, w) // 16)
-    for i in range(len(images)):
-        # At batch size one, zero-fill instead of copying the same image.
-        donor = (
-            images[(i + 1) % len(images)]
-            if len(images) > 1
-            else torch.zeros_like(images[i])
+    height, width = images.shape[-2:]
+    size = min(patch_size, height, width)
+    for i, image in enumerate(images):
+        selected = torch.randperm(points.shape[1], device=points.device)[
+            : min(count, points.shape[1])
+        ]
+        positions = points[i, selected].clamp(0, 1).detach().tolist()
+        corners = [
+            (
+                min(width - size, max(0, int(x * width) - size // 2)),
+                min(height - size, max(0, int(y * height) - size // 2)),
+            )
+            for x, y in positions
+        ]
+        patches = torch.stack(
+            [image[:, y : y + size, x : x + size] for x, y in corners]
         )
-        for x, y in points[i, ::2].clamp(0, 1).tolist():
-            x0, y0 = max(0, int(x * w) - radius), max(0, int(y * h) - radius)
-            x1, y1 = min(w, int(x * w) + radius), min(h, int(y * h) + radius)
-            result[i, :, y0:y1, x0:x1] = donor[:, y0:y1, x0:x1]
-    return result * (0.8 + 0.4 * torch.rand((), device=images.device))
+        blended = patches.mean(0)
+        for x, y in corners:
+            result[i, :, y : y + size, x : x + size] = blended
+    return result
 
 
 class TeacherReviewerModel(KeypointModel):
-    """Train two students and two frozen historical reviewer copies."""
+    """Implement both teacher/student directions and supervised reviewers."""
 
     def __init__(
         self,
         backbone: nn.Module,
         channels: tuple[int, ...],
         num_keypoints: int,
-        width: int = 128,
+        width: int = 256,
         decay: float = 0.99,
     ) -> None:
-        """Build independent students and initialize their EMA reviewers.
+        """Build independent networks and EMA-initialized reviewers.
 
         Args:
-            backbone: First student's feature extractor.
-            channels: Feature channel metadata.
-            num_keypoints: Number of labels.
-            width: Decoder width.
-            decay: Reviewer exponential moving-average coefficient.
+            backbone: First model's ImageNet feature extractor.
+            channels: Common feature widths.
+            num_keypoints: Dataset-specific label count.
+            width: Both-level decoder width.
+            decay: Reviewer EMA momentum, unspecified in the paper.
         """
         super().__init__()
         self.students = nn.ModuleList(
@@ -120,26 +149,14 @@ class TeacherReviewerModel(KeypointModel):
                 ),
             ]
         )
-        self.reviewers = copy.deepcopy(self.students).requires_grad_(False)
-        self.reviewers.eval()
+        # Algorithm1 and Eq9 optimize reviewers on labeled data as well;
+        # Eq7 then applies EMA. They are not frozen pure EMA teachers.
+        self.reviewers = copy.deepcopy(self.students)
         self.decay = decay
-
-    def train(self, mode: bool = True) -> TeacherReviewerModel:
-        """Keep reviewers in inference mode during student training.
-
-        Args:
-            mode: Requested student mode.
-
-        Returns:
-            This model.
-        """
-        super().train(mode)
-        self.reviewers.eval()
-        return self
 
     @torch.no_grad()
     def update_state(self) -> None:
-        """Update reviewer parameters after a successful optimizer step."""
+        """Apply Eq7 after the joint Algorithm1 gradient update."""
         for student, reviewer in zip(self.students, self.reviewers):
             for source, target in zip(
                 student.parameters(), reviewer.parameters()
@@ -154,32 +171,37 @@ class TeacherReviewerModel(KeypointModel):
     def forward(
         self, images: torch.Tensor, masks: torch.Tensor | None = None
     ) -> KeypointOutput:
-        """Use mutual weak-view targets for two strong-view students.
+        """Evaluate both role directions before the joint loss/EMA update.
 
         Args:
-            images: Weak views; strong views retain their coordinate system.
+            images: Shared easy geometry, also retained by hard patch mixing.
             masks: Unused optional masks.
 
         Returns:
-            Primary predictions plus mutual and reviewer training tensors.
+            G predictions plus supervised and strong-view training branches.
         """
         if not self.training:
             return self.students[0](images)
-        with torch.no_grad():
-            # Detach teacher targets, and avoid updating student BN twice.
-            weak = []
-            for student in self.students:
-                student.eval()
-                weak.append(student(images))
-                student.train()
-            historical = [reviewer(images) for reviewer in self.reviewers]
-        strong = keypoint_mix(images, weak[0]["coordinates"])
-        outputs = [student(strong) for student in self.students]
-        result = outputs[0]
-        result["peer_heatmaps"] = outputs[1]["heatmaps"]
-        result["peer_auxiliary"] = outputs[1]["auxiliary_heatmaps"]
-        result["teacher_heatmaps"] = torch.stack([o["heatmaps"] for o in weak])
-        result["reviewer_heatmaps"] = torch.stack(
-            [o["heatmaps"] for o in historical]
+        # Weak predictions have gradients for supervised Eq9. Consistency
+        # targets detach them in the criterion, so teacher roles cannot learn
+        # from their own pseudo labels.
+        weak = [student(images) for student in self.students]
+        history = [reviewer(images) for reviewer in self.reviewers]
+        strong = [
+            self.students[i](keypoint_mix(images, weak[1 - i]["coordinates"]))
+            for i in range(2)
+        ]
+        result = dict(weak[0])
+        result["peer_heatmaps"] = weak[1]["heatmaps"]
+        result["peer_auxiliary"] = weak[1]["auxiliary_heatmaps"]
+        result["teacher_heatmaps"] = torch.stack(
+            [o["heatmaps"].detach() for o in weak]
         )
+        result["reviewer_heatmaps"] = torch.stack(
+            [o["heatmaps"].detach() for o in history]
+        )
+        result["reference_outputs"] = {
+            "supervised": [*weak, *history],
+            "strong": strong,
+        }
         return result

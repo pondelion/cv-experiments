@@ -55,8 +55,13 @@ def train_official(
         output_dir: New run directory; never overwrite an existing run.
         device_name: Explicit execution device.
     """
+    import torch
     import yaml
 
+    if device_name != "cpu":
+        torch.cuda.set_per_process_memory_fraction(
+            config.get("gpu_memory_fraction", 0.75), 0
+        )
     provenance = input_provenance(root, config)
     identity = source_identity(root, config)
     output_dir.mkdir(parents=True, exist_ok=False)
@@ -66,7 +71,12 @@ def train_official(
         ("official_source.json", identity),
     ):
         (output_dir / filename).write_text(json.dumps(value, indent=2) + "\n")
-    data_path = prepare_data(root, config, output_dir / "data")
+    if config.get("official_input") == "gt_crops":
+        from .crop_data import prepare_crop_data
+
+        data_path = prepare_crop_data(root, config, output_dir / "data")
+    else:
+        data_path = prepare_data(root, config, output_dir / "data")
     original = yaml.safe_load(
         (
             root
@@ -143,6 +153,19 @@ def predict_official(
     Raises:
         ValueError: Saved configuration, split, or source identity differs.
     """
+    if config.get("official_input") == "gt_crops":
+        from .gt_crops import evaluate_gt_crops
+
+        evaluate_gt_crops(
+            root,
+            checkpoint.parent.parent,
+            split,
+            device_name,
+            batch_size,
+            destination=output_dir,
+        )
+        return
+
     from ...engine.inference import evaluate_predictions
 
     if split not in ("val", "test") or batch_size < 1:

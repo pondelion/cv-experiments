@@ -1,0 +1,133 @@
+{
+  "method": "mean root-relative pose of threedpw_val_every10.json",
+  "set": {
+    "source": "3DPW",
+    "split": "test",
+    "frame_stride": 1
+  },
+  "people": 35515,
+  "mpjpe_mm": 227.67151189292028,
+  "pa_mpjpe_mm": 133.31391449161796,
+  "per_sequence": {
+    "downtown_arguing_00": {
+      "people": 1793,
+      "mpjpe_mm": 223.3051402540199,
+      "pa_mpjpe_mm": 132.28953309495668
+    },
+    "downtown_bar_00": {
+      "people": 2458,
+      "mpjpe_mm": 205.95641120598268,
+      "pa_mpjpe_mm": 122.13103125966623
+    },
+    "downtown_bus_00": {
+      "people": 2548,
+      "mpjpe_mm": 185.38832123911698,
+      "pa_mpjpe_mm": 124.37175020757809
+    },
+    "downtown_cafe_00": {
+      "people": 2076,
+      "mpjpe_mm": 257.6722982064972,
+      "pa_mpjpe_mm": 138.47358357758472
+    },
+    "downtown_car_00": {
+      "people": 1546,
+      "mpjpe_mm": 254.54261974757895,
+      "pa_mpjpe_mm": 128.2231798502635
+    },
+    "downtown_crossStreets_00": {
+      "people": 1042,
+      "mpjpe_mm": 173.1260719831136,
+      "pa_mpjpe_mm": 122.53986339329542
+    },
+    "downtown_downstairs_00": {
+      "people": 638,
+      "mpjpe_mm": 187.64292546791572,
+      "pa_mpjpe_mm": 112.21738274887551
+    },
+    "downtown_enterShop_00": {
+      "people": 1385,
+      "mpjpe_mm": 212.00814913930367,
+      "pa_mpjpe_mm": 128.9260243465344
+    },
+    "downtown_rampAndStairs_00": {
+      "people": 1954,
+      "mpjpe_mm": 221.61052638395316,
+      "pa_mpjpe_mm": 126.03471306157208
+    },
+    "downtown_runForBus_00": {
+      "people": 1303,
+      "mpjpe_mm": 191.0028772907622,
+      "pa_mpjpe_mm": 128.49082666078718
+    },
+    "downtown_runForBus_01": {
+      "people": 1438,
+      "mpjpe_mm": 268.35809366336093,
+      "pa_mpjpe_mm": 159.46541918184707
+    },
+    "downtown_sitOnStairs_00": {
+      "people": 2631,
+      "mpjpe_mm": 274.4821937880469,
+      "pa_mpjpe_mm": 159.70250423923886
+    },
+    "downtown_stairs_00": {
+      "people": 1197,
+      "mpjpe_mm": 211.6280023890316,
+      "pa_mpjpe_mm": 127.199094689099
+    },
+    "downtown_upstairs_00": {
+      "people": 825,
+      "mpjpe_mm": 205.99870374200373,
+      "pa_mpjpe_mm": 119.31661213917359
+    },
+    "downtown_walkBridge_01": {
+      "people": 1182,
+      "mpjpe_mm": 211.56655694944672,
+      "pa_mpjpe_mm": 116.88173200224672
+    },
+    "downtown_walkUphill_00": {
+      "people": 387,
+      "mpjpe_mm": 185.24983424960504,
+      "pa_mpjpe_mm": 129.13342153782307
+    },
+    "downtown_walking_00": {
+      "people": 2594,
+      "mpjpe_mm": 199.34926704651394,
+      "pa_mpjpe_mm": 126.90013945440094
+    },
+    "downtown_warmWelcome_00": {
+      "people": 1122,
+      "mpjpe_mm": 235.9811821748885,
+      "pa_mpjpe_mm": 127.90354844876636
+    },
+    "downtown_weeklyMarket_00": {
+      "people": 1055,
+      "mpjpe_mm": 263.88470084848365,
+      "pa_mpjpe_mm": 111.99289387441814
+    },
+    "downtown_windowShopping_00": {
+      "people": 1824,
+      "mpjpe_mm": 236.47040881861042,
+      "pa_mpjpe_mm": 115.37828375631238
+    },
+    "flat_guitar_01": {
+      "people": 748,
+      "mpjpe_mm": 297.4050412193357,
+      "pa_mpjpe_mm": 178.670173068247
+    },
+    "flat_packBags_00": {
+      "people": 1273,
+      "mpjpe_mm": 249.48826135347386,
+      "pa_mpjpe_mm": 140.90517430797692
+    },
+    "office_phoneCall_00": {
+      "people": 1557,
+      "mpjpe_mm": 220.64374117816462,
+      "pa_mpjpe_mm": 115.6167984882295
+    },
+    "outdoors_fencing_01": {
+      "people": 939,
+      "mpjpe_mm": 292.1858246518209,
+      "pa_mpjpe_mm": 234.7974557124808
+    }
+  }
+}

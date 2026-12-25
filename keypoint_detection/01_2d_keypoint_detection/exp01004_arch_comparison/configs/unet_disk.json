@@ -4,8 +4,8 @@
     256,
     192
   ],
-  "width": 128,
-  "pretrained": false,
+  "width": 64,
+  "pretrained": true,
   "frozen_backbone": false,
   "schema": {
     "names": [
@@ -165,5 +165,10 @@
   "seed": 42,
   "model": "unet_heatmap",
   "comparison_id": "P2b",
-  "implementation_status": "requires_upstream_alignment"
+  "implementation_status": "self_made_verified",
+  "eval_every_epochs": 5,
+  "test_every_epochs": 10,
+  "max_val_time_fraction": 0.1,
+  "max_test_eval_seconds": 300.0,
+  "log_every": 200
 }

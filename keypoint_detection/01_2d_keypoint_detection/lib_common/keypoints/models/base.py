@@ -16,6 +16,13 @@ class KeypointModel(nn.Module, ABC):
     def update_state(self) -> None:
         """Update optional non-gradient state after an optimizer step."""
 
+    def set_training_targets(self, batch: dict) -> None:
+        """Accept optional labels for training-only architectural branches.
+
+        Args:
+            batch: Common targets; unused by ordinary prediction heads.
+        """
+
     @abstractmethod
     def forward(
         self, images: torch.Tensor, masks: torch.Tensor | None = None

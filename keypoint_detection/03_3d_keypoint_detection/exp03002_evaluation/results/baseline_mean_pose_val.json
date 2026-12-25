@@ -1,0 +1,68 @@
+{
+  "method": "mean root-relative pose of threedpw_val_every10.json",
+  "set": {
+    "source": "3DPW",
+    "split": "validation",
+    "frame_stride": 10
+  },
+  "people": 997,
+  "mpjpe_mm": 217.30969923073422,
+  "pa_mpjpe_mm": 144.64668319612244,
+  "per_sequence": {
+    "courtyard_basketball_01": {
+      "people": 96,
+      "mpjpe_mm": 236.76629110084585,
+      "pa_mpjpe_mm": 163.89752193916664
+    },
+    "courtyard_dancing_00": {
+      "people": 83,
+      "mpjpe_mm": 207.4142654672946,
+      "pa_mpjpe_mm": 139.33685228559503
+    },
+    "courtyard_drinking_00": {
+      "people": 138,
+      "mpjpe_mm": 194.34369194955252,
+      "pa_mpjpe_mm": 114.38082993617118
+    },
+    "courtyard_hug_00": {
+      "people": 111,
+      "mpjpe_mm": 208.64949894283555,
+      "pa_mpjpe_mm": 144.48956854848024
+    },
+    "courtyard_jumpBench_01": {
+      "people": 62,
+      "mpjpe_mm": 246.11864841718025,
+      "pa_mpjpe_mm": 141.13180953158204
+    },
+    "courtyard_rangeOfMotions_01": {
+      "people": 106,
+      "mpjpe_mm": 191.71242620777412,
+      "pa_mpjpe_mm": 150.58752445388086
+    },
+    "downtown_walkDownhill_00": {
+      "people": 44,
+      "mpjpe_mm": 209.64458024848128,
+      "pa_mpjpe_mm": 113.58604334931862
+    },
+    "outdoors_freestyle_01": {
+      "people": 28,
+      "mpjpe_mm": 157.29138229734116,
+      "pa_mpjpe_mm": 112.96271330606567
+    },
+    "outdoors_golf_00": {
+      "people": 35,
+      "mpjpe_mm": 189.23502298565487,
+      "pa_mpjpe_mm": 102.3986561620356
+    },
+    "outdoors_parcours_00": {
+      "people": 162,
+      "mpjpe_mm": 234.65054654408945,
+      "pa_mpjpe_mm": 166.229368028914
+    },
+    "outdoors_parcours_01": {
+      "people": 132,
+      "mpjpe_mm": 249.1461388037426,
+      "pa_mpjpe_mm": 164.42745008509183
+    }
+  }
+}

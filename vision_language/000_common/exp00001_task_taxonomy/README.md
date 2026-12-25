@@ -56,10 +56,10 @@ VQA は自由文の生成だけでなく、短い回答の分類や選択肢か�
 |---|---|---|---|---|---|
 | 101xx | Image captioning | 画像 → 短い説明文 | 画像全体の主要な対象・動作・関係 | [COCO caption 評価](https://github.com/tylin/coco-caption)、[Flickr30k などの分割](https://cs.stanford.edu/people/karpathy/deepimagesent/) | CIDEr、SPICE、BLEU・METEOR など + 内容の正確さ |
 | 102xx | Region captioning | 画像 + 与えた領域 → その領域の説明文 | 対象の属性・動作・周囲との関係 | [Visual Genome を使う DenseCap](https://cs.stanford.edu/people/karpathy/densecap/) | 領域を固定した文章の品質・事実性 |
-| 103xx | Referring Expression Generation(REG) | 画像 + 指定対象 → 識別用の表現 | 同じ画像内のほかの対象と区別できる特徴 | [RefCOCO / RefCOCO+ / RefCOCOg の注釈](https://github.com/lichengunc/refer) | listener accuracy（生成文を入力した固定モデルの対象識別正解率） + 文章指標・人手評価 |
+| 103xx | Referring Expression Generation(REG) | 画像 + 指定対象 → 識別用の表現 | 同じ画像内のほかの対象と区別できる特徴 | [RefCOCO / RefCOCO+ / RefCOCOg のアノテーション](https://github.com/lichengunc/refer) | listener accuracy（生成文を入力した固定モデルの対象識別正解率） + 文章指標・人手評価 |
 | 104xx | Detailed image description | 画像 + 必要なら説明方針 → 詳細・長文 | 対象・属性・配置・関係・背景を広く説明 | 長文の画像説明データを別途選定。COCO の短文を長文の正解とはみなさない | 事実性、情報の網羅性、重複、根拠のない推測 |
 | 105xx | Dense image captioning | 画像 + 複数の与えた領域 → 領域ごとの説明文 | 画像内の各所をそれぞれ説明 | [DenseCap / Visual Genome](https://cs.stanford.edu/people/karpathy/densecap/) | 固定領域での説明品質。外部検出器の予測誤りを含む条件の値は別集計 |
-| 106xx | Grounded captioning | 画像 + 利用可能な領域 → 説明文 + 語句と領域 ID の対応 | 説明中の語句に画像内の根拠を付ける | [Neural Baby Talk](https://arxiv.org/abs/1803.09845) を方式の参考にし、対応注釈のあるデータを別途選定 | 文章品質 + 語句と領域の対応の正確さ |
+| 106xx | Grounded captioning | 画像 + 利用可能な領域 → 説明文 + 語句と領域 ID の対応 | 説明中の語句に画像内の根拠を付ける | [Neural Baby Talk](https://arxiv.org/abs/1803.09845) を方式の参考にし、対応アノテーションのあるデータを別途選定 | 文章品質 + 語句と領域の対応の正確さ |
 | 107xx | Video captioning | 動画・指定クリップ → 説明文 | 動作、出来事、時間的な関係 | [ActivityNet Captions](https://cs.stanford.edu/people/ranjaykrishna/densevid/) の正解区間を使う条件など | 文章品質、動作・時間関係の正確さ |
 | 108xx | Dense video captioning | 動画 → 時間区間と説明文の集合 | 複数の出来事を区間ごとに説明 | [ActivityNet Captions](https://cs.stanford.edu/people/ranjaykrishna/densevid/) | 時間区間と文章の統合評価、区間固定での説明品質 |
 | 109xx | VQA(Visual Question Answering) | 画像・動画など + 質問 → 回答(短答・自由文・選択肢) | 対象・属性・数・関係など、質問で求められた情報 | [VQA v2](https://visualqa.org/)、[GQA](https://cs.stanford.edu/people/dorarad/gqa/about.html)、[OK-VQA](https://okvqa.allenai.org/) | 各データセットの公式回答スコア・正解率、質問種別の内訳 |
@@ -184,8 +184,8 @@ Region / dense / grounded captioning や根拠付き VQA で枠・マスクが�
 
 | 条件 | 何を確かめるか | 記録すること |
 |---|---|---|
-| 正解の領域を入力 | 文章生成そのものの能力 | 注釈の版、領域 ID、全体画像・周囲の文脈も使うか |
-| 固定した外部モデルの領域を入力 | 実際の領域誤りを含む説明品質 | 出力元、重み、閾値、予測領域と注釈の照合方法 |
+| 正解の領域を入力 | 文章生成そのものの能力 | アノテーションの版、領域 ID、全体画像・周囲の文脈も使うか |
+| 固定した外部モデルの領域を入力 | 実際の領域誤りを含む説明品質 | 出力元、重み、閾値、予測領域とアノテーションの照合方法 |
 | 同じ領域で文章生成器だけ交換 | 生成方式の比較 | 全方式が同じ保存済み領域・入力情報を使うこと |
 
 必要になった時点で入力形式を決める。この段階で共有ライブラリや他タスク側のファイルを変更しない。
@@ -203,8 +203,8 @@ Region / dense / grounded captioning や根拠付き VQA で枠・マスクが�
 | 102xx 指定領域の説明 | 中 | 局所と全体の特徴の役割、属性・関係の説明 | 領域の表現・切り出し、周囲の文脈の与え方 |
 | 103xx REG | 中 | 対象を区別する属性・関係の選び方 | 他対象との対比、固定 listener と人手による識別性評価 |
 | 104xx 詳細説明 | 中〜大 | 長文化で情報が増えるか、幻覚も増えるか | 長文の正解、内容を atomic fact（単独で真偽を判定できる記述）単位で評価する仕組み |
-| 105xx 複数領域の説明 | 中〜大 | 局所説明の網羅性・重複・整合性 | 複数の注釈・外部領域との照合、計算量 |
-| 106xx 根拠付き生成 | 大 | 語句と視覚的根拠の対応、説明の裏付け | 語句と領域の対応注釈、文章と対応付けの同時評価 |
+| 105xx 複数領域の説明 | 中〜大 | 局所説明の網羅性・重複・整合性 | 複数のアノテーション・外部領域との照合、計算量 |
+| 106xx 根拠付き生成 | 大 | 語句と視覚的根拠の対応、説明の裏付け | 語句と領域の対応アノテーション、文章と対応付けの同時評価 |
 | 107xx 動画の説明 | 大 | 動作・時間関係を取り込む効果 | 動画準備、特徴抽出、フレーム選択、メモリ |
 | 108xx 区間ごとの出来事の説明 | 大 | 出来事の分割と説明の整合 | 時間区間の予測と文章生成の統合評価 |
 | 109xx VQA | 中〜大 | 質問文の言語特徴と画像特徴の融合、数・属性・関係の理解、言語だけでの推測への依存 | 回答の正規化、質問種別の評価、知識・OCR・動画などの設定別のデータ準備 |
@@ -252,7 +252,7 @@ CIDEr・BLEU・METEOR・SPICE などは候補とするが、それだけで正�
 | 事実性・幻覚 | 存在しない物、違う属性・数・関係・動作を書いていないか | atomic fact（単独で真偽を判定できる記述）単位の正誤、人手確認、object hallucination の評価指標を補助利用 |
 | 網羅性 | 必要な情報をどの程度説明できたか | 事実リストに対する再現率。長文と短文で要求を変える |
 | 識別性(REG) | その表現で指定対象をほかから区別できるか | 固定 listener の正解率 + 人手評価 |
-| 根拠との対応 | 語句が正しい領域を指すか | 対応注釈との一致。領域の位置誤差は別集計 |
+| 根拠との対応 | 語句が正しい領域を指すか | 対応アノテーションとの一致。領域の位置誤差は別集計 |
 | 不確実性 | 判別できないことを断定していないか | 曖昧な画像・隠れた対象を含む評価セット |
 | 検索の正しさ | 対応する画像・文章が上位に入るか | 両方向の Recall@K。候補数と複数正解の規約を固定 |
 | 行動の成功(VLA) | 指示された操作を環境内で達成したか | 固定した初期状態・複数回の試行での成功率、配置・対象・指示が未知の場合の内訳 |

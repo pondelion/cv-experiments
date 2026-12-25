@@ -38,7 +38,7 @@
 
 | exp | 内容 | 状態 |
 |---|---|---|
-| [exp01001](exp01001_dataset_preparation/README.md) | 既存 COCO から共通分割を作成し、画像・人物注釈の対応を確認 | 分割・manifest 作成済み。画像の全件デコードは未実施 |
+| [exp01001](exp01001_dataset_preparation/README.md) | 既存 COCO から共通分割を作成し、画像・人物アノテーションの対応を確認 | 分割・manifest 作成済み。画像の全件デコードは未実施 |
 | [exp01002](exp01002_evaluation/README.md) | 公式 COCOeval を使う評価 CLI、入力検証、少数データでの検証 | 実装、8 テスト、実データ 8 画像の確認済み |
 | [exp01003](exp01003_methods_survey/README.md) | 2025〜2026 年の方式を優先した手法・公開モデルの調査、自作範囲・比較計画 | 調査済み。モデル実装・重み取得・推論・学習・速度計測は未実施 |
 | [exp01004](exp01004_arch_comparison/README.md) | 共通 timm backbone によるモデル・損失の実装と構造比較 | 24 条件を定義。論文参考方式は公開コード準拠へ修正中。実モデル・学習・実データ推論は未実行 |

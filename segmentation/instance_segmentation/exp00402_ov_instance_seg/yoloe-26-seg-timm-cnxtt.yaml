@@ -1,0 +1,40 @@
+# 公式の yoloe-26-seg.yaml(ultralytics 8.4.211)の backbone(Conv と C3k2 の段)だけを timm の ConvNeXt-T(DINOv3)に差し替えたもの。
+# SPPF・C2PSA・neck・head(YOLOESegment26)と文の符号化器(MobileCLIP2-B)は公式のまま(層の番号はずれるので、つなぐ先の番号だけ直した)。
+# 大きさの版は l(depth 1.0・width 1.0・最大 512 チャンネル。neck の出力は 256・512・512 で、P1(自作)と同じ)。
+# exp00101 の yolo26-seg-timm-r50.yaml と同じ作り方(backbone の名前と段の番号・チャンネルだけが違う)。
+
+nc: 80 # 1 枚の画像に与える名前の数の上限(公式の学習と同じ)
+end2end: True # whether to use end-to-end mode
+reg_max: 1 # DFL bins
+text_model: mobileclip2:b
+scales:
+  # [depth, width, max_channels]
+  l: [1.00, 1.00, 512]
+
+backbone:
+  # [from, repeats, module, args]
+  - [-1, 1, TimmBackbone, [768, convnext_tiny.dinov3_lvd1689m, [1, 2, 3]]] # 0: stride 8・16・32 の特徴の list
+  - [0, 1, Index, [192, 0]] # 1-P3/8
+  - [0, 1, Index, [384, 1]] # 2-P4/16
+  - [0, 1, Index, [768, 2]] # 3-P5/32
+  - [-1, 1, SPPF, [1024, 5, 3, True]] # 4
+  - [-1, 2, C2PSA, [1024]] # 5
+
+head:
+  - [-1, 1, nn.Upsample, [None, 2, "nearest"]]
+  - [[-1, 2], 1, Concat, [1]] # cat backbone P4
+  - [-1, 2, C3k2, [512, True]] # 8
+
+  - [-1, 1, nn.Upsample, [None, 2, "nearest"]]
+  - [[-1, 1], 1, Concat, [1]] # cat backbone P3
+  - [-1, 2, C3k2, [256, True]] # 11 (P3/8-small)
+
+  - [-1, 1, Conv, [256, 3, 2]]
+  - [[-1, 8], 1, Concat, [1]] # cat head P4
+  - [-1, 2, C3k2, [512, True]] # 14 (P4/16-medium)
+
+  - [-1, 1, Conv, [512, 3, 2]]
+  - [[-1, 5], 1, Concat, [1]] # cat head P5
+  - [-1, 1, C3k2, [1024, True, 0.5, True]] # 17 (P5/32-large)
+
+  - [[11, 14, 17], 1, YOLOESegment26, [nc, 32, 256, 512, True]] # YOLOESegment26(P3, P4, P5)

@@ -46,7 +46,9 @@ class OffsetKeypointModel(HeatmapModel):
         features = self.decoder(self.backbone(images))
         heatmaps = self.head(features)
         b, k, h, w = heatmaps.shape
-        offsets = self.offset_head(features).reshape(b, k, 2, h, w)
+        # The offset loss is ~40x the heatmap MSE; detaching keeps its
+        # gradient from overwhelming the shared decoder's map learning.
+        offsets = self.offset_head(features.detach()).reshape(b, k, 2, h, w)
         score, index = heatmaps.flatten(2).max(-1)
         selected = (
             offsets.flatten(3)

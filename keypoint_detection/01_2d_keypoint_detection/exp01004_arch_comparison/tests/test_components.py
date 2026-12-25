@@ -204,7 +204,7 @@ class ComponentTests(unittest.TestCase):
         ) as forward:
             model(torch.zeros(2, 3, 64, 64), torch.zeros(2, 1, 64, 64))
             dimmed = forward.call_args.args[0]
-            expected = -0.75 * model.input_mean / model.input_std
+            expected = -0.25 * model.input_mean / model.input_std
             torch.testing.assert_close(dimmed, expected.expand_as(dimmed))
 
     def test_schema_roundtrip_and_invalid_reflection(self) -> None:
@@ -299,7 +299,7 @@ class ComponentTests(unittest.TestCase):
             load_config(p)
             for p in (TASK / "exp01004_arch_comparison/configs").glob("*.json")
         ]
-        self.assertEqual(len(configs), 24)
+        self.assertEqual(len(configs), 26)
         self.assertEqual({c["backbone"] for c in configs}, {"resnet50"})
         self.assertEqual(
             len({json.dumps(c["datasets"], sort_keys=True) for c in configs}),

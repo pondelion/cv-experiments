@@ -18,6 +18,8 @@ def predict_full_image(
     dataset: FullImageDataset,
     device: torch.device,
     batch_size: int,
+    num_workers: int = 0,
+    amp: bool = False,
 ) -> tuple[list[dict], dict]:
     """Export every query for every image without using target boxes as input.
 
@@ -26,11 +28,15 @@ def predict_full_image(
         dataset: Whole-image dataset including negative images.
         device: Explicit execution device.
         batch_size: Images per forward pass.
+        num_workers: Parallel image loader processes.
+        amp: Enable BF16 CUDA inference.
 
     Returns:
         COCO results and complete image-coverage metadata.
     """
     from scipy.optimize import linear_sum_assignment
+
+    from .common import loader_options
 
     records, processed = [], []
     error_sum, point_count = 0.0, 0
@@ -38,12 +44,17 @@ def predict_full_image(
     loader = DataLoader(
         dataset,
         batch_size=batch_size,
-        num_workers=0,
+        **loader_options(device, num_workers),
         shuffle=False,
         collate_fn=collate_instances,
     )
     for batch in loader:
-        output = model(batch["images"].to(device))
+        with torch.autocast(
+            device.type,
+            dtype=torch.bfloat16,
+            enabled=amp and device.type == "cuda",
+        ):
+            output = model(batch["images"].to(device, non_blocking=True))
         pixels, confidence = decode_points(output, dataset.input_size)
         scores = output.get(
             "instance_scores",

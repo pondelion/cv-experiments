@@ -97,8 +97,8 @@ class FullImageDataset(KeypointDataset):
         tolerance = np.full(
             (n, k, 2), self.uniform_tolerance, dtype=np.float32
         )
+        areas = np.asarray([row["area"] for row in rows], dtype=np.float32)
         if self.schema.sigmas is not None:
-            areas = np.asarray([row["area"] for row in rows], dtype=np.float32)
             tolerance = (
                 2
                 * np.asarray(self.schema.sigmas)[None, :, None]
@@ -130,6 +130,9 @@ class FullImageDataset(KeypointDataset):
             ),
             "tolerance": torch.tensor(tolerance, dtype=torch.float32),
             "boxes": torch.from_numpy(boxes),
+            "areas": torch.from_numpy(
+                areas / (transform.width * transform.height)
+            ),
             "instance_valid": torch.ones(n, dtype=torch.bool),
             "image_id": torch.tensor(image_id),
             "crop": torch.tensor(
@@ -157,6 +160,7 @@ def collate_instances(
         Stacked tensor batch with explicit instance-validity masks.
     """
     instance_fields = {
+        "areas",
         "coordinates",
         "known",
         "visible",

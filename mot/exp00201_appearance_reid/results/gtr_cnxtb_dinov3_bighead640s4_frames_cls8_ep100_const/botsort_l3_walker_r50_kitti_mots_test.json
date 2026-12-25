@@ -1,0 +1,44 @@
+{
+ "botsort_l3_walker_r50_th0.4": {
+  "config": {
+   "track_thresh": 0.4,
+   "low_thresh": 0.1,
+   "match_thresh": 0.8,
+   "second_thresh": 0.5,
+   "unconfirmed_thresh": 0.7,
+   "track_buffer": 30,
+   "fuse_score": true,
+   "min_box_area": 10.0,
+   "max_aspect": 1.6,
+   "duplicate_iou": 0.85,
+   "with_reid": true,
+   "proximity_thresh": 0.5,
+   "appearance_thresh": 0.25,
+   "feat_alpha": 0.9,
+   "new_track_thresh": 0.5
+  },
+  "tracker": "botsort",
+  "detector": "gtr_cnxtb_dinov3_bighead640s4_frames_cls8_ep100_const",
+  "feature": "l3_walker_r50",
+  "metrics": {
+   "car": {
+    "HOTA": 63.33545369269456,
+    "DetA": 62.43534954732182,
+    "AssA": 64.96798822423857,
+    "LocA": 85.20870559733608,
+    "MOTA": 72.31286586125296,
+    "IDSW": 156.0,
+    "IDF1": 76.53534584227654
+   },
+   "pedestrian": {
+    "HOTA": 44.2554986086873,
+    "DetA": 38.15040731070085,
+    "AssA": 51.61599776337078,
+    "LocA": 78.57238580489371,
+    "MOTA": 35.285330146399765,
+    "IDSW": 73.0,
+    "IDF1": 61.37444644907332
+   }
+  }
+ }
+}

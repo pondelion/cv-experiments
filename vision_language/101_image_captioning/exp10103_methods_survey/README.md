@@ -52,7 +52,7 @@ D0（SmallCap）と D（ViPCap）は自作する比較対象に採用し、検�
 | 評価指標 | CIDEr-D を主要指標、BLEU-4・METEOR・ROUGE-L・SPICE を併記。object hallucination は CHAIR_i / CHAIR_s で補助評価 |
 | 対象外 | 詳細・長文説明（104xx）、領域説明（102xx）、検索そのもの（201xx）、新規の検出器・セグメンテーションモデルの開発 |
 
-MM-SeR・MetaCaptioner などには長文説明や動画の結果もあるが、その結果を短文 COCO の精度として扱わない。新しい方式は、採用済みデータに適用できるか、追加の画像・注釈や teacher が必要かを分けて評価する。
+MM-SeR・MetaCaptioner などには長文説明や動画の結果もあるが、その結果を短文 COCO の精度として扱わない。新しい方式は、採用済みデータに適用できるか、追加の画像・アノテーションや teacher が必要かを分けて評価する。
 
 評価コードと前処理・集計規約は [exp10102](../exp10102_evaluation/README.md) を使用する。
 
@@ -213,7 +213,7 @@ D0・D の検索索引は Karpathy train のみから作り、学習時には同
 | 完成 VLM の task 指定 | Florence は短文の caption task を使う。Qwen は一文の画像説明を要求し、長文説明・reasoning を求めない。思考出力の設定と回答部分の抽出規則を固定 |
 | 完成 VLM の解釈 | ②の追加学習なしと③の fine-tuning を対にして比較。外部 pretraining / instruction tuning と、本実験の追加学習を分けて記録し、評価画像の重複・不明を注記する |
 | 文章指標 | CIDEr-D、BLEU-4、METEOR、ROUGE-L、SPICE。計算方法・版は [exp00002](../../000_common/exp00002_benchmarks_and_metrics/README.md#共通の文章評価指標) を参照 |
-| hallucination | CHAIR_i / CHAIR_s は低い方がよい。正解物体集合には既存 COCO の instance 注釈と caption を使用し、色・数・関係の誤りとは区別 |
+| hallucination | CHAIR_i / CHAIR_s は低い方がよい。正解物体集合には既存 COCO の instance アノテーションと caption を使用し、色・数・関係の誤りとは区別 |
 | 学習量 | train 画像数・caption 数・総更新数・実効 batch・学習対象パラメータ数・壁時計時間。epoch 数だけで同条件としない |
 | 速度・メモリ | 同じ機器・精度・batch で前処理、encoder、TTFT、全文生成、最大メモリを計測。C は初期生成と修正を合算し、D は検索時間・索引容量も含める |
 | backbone 比較 | encoder を変更するときは decoder・学習条件を固定。画像事前学習を含む総合差と、captioning 接続部の差を分ける |

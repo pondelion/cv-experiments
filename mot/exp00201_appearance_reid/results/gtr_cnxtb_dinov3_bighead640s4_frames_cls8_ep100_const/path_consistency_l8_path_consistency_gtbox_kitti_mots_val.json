@@ -1,0 +1,335 @@
+{
+ "path_consistency_l8_path_consistency_gtbox_th0.15": {
+  "config": {
+   "det_thr": 0.15,
+   "null_threshold": 0.3,
+   "activate_thresh": 0.0,
+   "hist_len": 47,
+   "len2": 4,
+   "motion_hist_len": 30,
+   "appear_weight": 1.0,
+   "motion_weight": 1.0,
+   "confi_motion_weight": 10.0,
+   "window_size": 64
+  },
+  "tracker": "path_consistency",
+  "detector": "gtr_cnxtb_dinov3_bighead640s4_frames_cls8_ep100_const",
+  "feature": "l8_path_consistency_gtbox",
+  "metrics": {
+   "car": {
+    "HOTA": 43.08271743280326,
+    "DetA": 48.98208045686059,
+    "AssA": 38.808282154558746,
+    "LocA": 82.07079006538301,
+    "MOTA": 35.26044005388415,
+    "IDSW": 590.0,
+    "IDF1": 48.16143964216987
+   },
+   "pedestrian": {
+    "HOTA": 21.465550396424817,
+    "DetA": 12.679091935150447,
+    "AssA": 36.930147953728834,
+    "LocA": 76.284370772064,
+    "MOTA": -279.67914438502675,
+    "IDSW": 26.0,
+    "IDF1": 22.981366459627328
+   }
+  }
+ },
+ "path_consistency_l8_path_consistency_gtbox_th0.2": {
+  "config": {
+   "det_thr": 0.2,
+   "null_threshold": 0.3,
+   "activate_thresh": 0.0,
+   "hist_len": 47,
+   "len2": 4,
+   "motion_hist_len": 30,
+   "appear_weight": 1.0,
+   "motion_weight": 1.0,
+   "confi_motion_weight": 10.0,
+   "window_size": 64
+  },
+  "tracker": "path_consistency",
+  "detector": "gtr_cnxtb_dinov3_bighead640s4_frames_cls8_ep100_const",
+  "feature": "l8_path_consistency_gtbox",
+  "metrics": {
+   "car": {
+    "HOTA": 48.13931547890114,
+    "DetA": 54.6123355663571,
+    "AssA": 43.34548185975326,
+    "LocA": 82.22998364016786,
+    "MOTA": 51.526717557251914,
+    "IDSW": 462.0,
+    "IDF1": 55.23724261414503
+   },
+   "pedestrian": {
+    "HOTA": 25.695636129379114,
+    "DetA": 16.159714444564198,
+    "AssA": 41.40407604162098,
+    "LocA": 76.45923888463206,
+    "MOTA": -172.72727272727272,
+    "IDSW": 15.0,
+    "IDF1": 29.935483870967744
+   }
+  }
+ },
+ "path_consistency_l8_path_consistency_gtbox_th0.3": {
+  "config": {
+   "det_thr": 0.3,
+   "null_threshold": 0.3,
+   "activate_thresh": 0.0,
+   "hist_len": 47,
+   "len2": 4,
+   "motion_hist_len": 30,
+   "appear_weight": 1.0,
+   "motion_weight": 1.0,
+   "confi_motion_weight": 10.0,
+   "window_size": 64
+  },
+  "tracker": "path_consistency",
+  "detector": "gtr_cnxtb_dinov3_bighead640s4_frames_cls8_ep100_const",
+  "feature": "l8_path_consistency_gtbox",
+  "metrics": {
+   "car": {
+    "HOTA": 52.18702083225617,
+    "DetA": 58.13600112780547,
+    "AssA": 47.68440438830958,
+    "LocA": 82.89857891028201,
+    "MOTA": 62.75258194881006,
+    "IDSW": 353.0,
+    "IDF1": 60.198019801980195
+   },
+   "pedestrian": {
+    "HOTA": 33.84081954837394,
+    "DetA": 24.252426620485707,
+    "AssA": 47.81639707414671,
+    "LocA": 77.10166990903544,
+    "MOTA": -40.64171122994652,
+    "IDSW": 10.0,
+    "IDF1": 46.1839530332681
+   }
+  }
+ },
+ "path_consistency_l8_path_consistency_gtbox_th0.4": {
+  "config": {
+   "det_thr": 0.4,
+   "null_threshold": 0.3,
+   "activate_thresh": 0.0,
+   "hist_len": 47,
+   "len2": 4,
+   "motion_hist_len": 30,
+   "appear_weight": 1.0,
+   "motion_weight": 1.0,
+   "confi_motion_weight": 10.0,
+   "window_size": 64
+  },
+  "tracker": "path_consistency",
+  "detector": "gtr_cnxtb_dinov3_bighead640s4_frames_cls8_ep100_const",
+  "feature": "l8_path_consistency_gtbox",
+  "metrics": {
+   "car": {
+    "HOTA": 51.41270596301739,
+    "DetA": 55.896528781376716,
+    "AssA": 47.7911886538708,
+    "LocA": 84.30783566306381,
+    "MOTA": 62.90974405029187,
+    "IDSW": 261.0,
+    "IDF1": 61.73334195049441
+   },
+   "pedestrian": {
+    "HOTA": 34.65527621496637,
+    "DetA": 27.600004931676764,
+    "AssA": 44.481329402492634,
+    "LocA": 77.42780034428841,
+    "MOTA": 8.55614973262032,
+    "IDSW": 6.0,
+    "IDF1": 49.59568733153639
+   }
+  }
+ },
+ "path_consistency_l8_path_consistency_gtbox_th0.5": {
+  "config": {
+   "det_thr": 0.5,
+   "null_threshold": 0.3,
+   "activate_thresh": 0.0,
+   "hist_len": 47,
+   "len2": 4,
+   "motion_hist_len": 30,
+   "appear_weight": 1.0,
+   "motion_weight": 1.0,
+   "confi_motion_weight": 10.0,
+   "window_size": 64
+  },
+  "tracker": "path_consistency",
+  "detector": "gtr_cnxtb_dinov3_bighead640s4_frames_cls8_ep100_const",
+  "feature": "l8_path_consistency_gtbox",
+  "metrics": {
+   "car": {
+    "HOTA": 50.76005540859608,
+    "DetA": 51.215362393799694,
+    "AssA": 50.603391217793494,
+    "LocA": 85.86570630115669,
+    "MOTA": 58.071396497530316,
+    "IDSW": 168.0,
+    "IDF1": 61.40266188538721
+   },
+   "pedestrian": {
+    "HOTA": 34.56767827345787,
+    "DetA": 26.77898892123168,
+    "AssA": 45.6024487533423,
+    "LocA": 78.76820088676023,
+    "MOTA": 29.946524064171122,
+    "IDSW": 3.0,
+    "IDF1": 48.529411764705884
+   }
+  }
+ },
+ "path_consistency_l8_path_consistency_gtbox_th0.6": {
+  "config": {
+   "det_thr": 0.6,
+   "null_threshold": 0.3,
+   "activate_thresh": 0.0,
+   "hist_len": 47,
+   "len2": 4,
+   "motion_hist_len": 30,
+   "appear_weight": 1.0,
+   "motion_weight": 1.0,
+   "confi_motion_weight": 10.0,
+   "window_size": 64
+  },
+  "tracker": "path_consistency",
+  "detector": "gtr_cnxtb_dinov3_bighead640s4_frames_cls8_ep100_const",
+  "feature": "l8_path_consistency_gtbox",
+  "metrics": {
+   "car": {
+    "HOTA": 47.94408060293486,
+    "DetA": 45.45789590900567,
+    "AssA": 50.74899264340679,
+    "LocA": 87.11183508138474,
+    "MOTA": 51.26852267624608,
+    "IDSW": 105.0,
+    "IDF1": 58.341862845445235
+   },
+   "pedestrian": {
+    "HOTA": 24.84140821110154,
+    "DetA": 17.904091364855727,
+    "AssA": 35.39642931431427,
+    "LocA": 80.99643483278352,
+    "MOTA": 20.855614973262032,
+    "IDSW": 4.0,
+    "IDF1": 30.434782608695656
+   }
+  }
+ },
+ "path_consistency_l8_path_consistency_gtbox_th0.7": {
+  "config": {
+   "det_thr": 0.7,
+   "null_threshold": 0.3,
+   "activate_thresh": 0.0,
+   "hist_len": 47,
+   "len2": 4,
+   "motion_hist_len": 30,
+   "appear_weight": 1.0,
+   "motion_weight": 1.0,
+   "confi_motion_weight": 10.0,
+   "window_size": 64
+  },
+  "tracker": "path_consistency",
+  "detector": "gtr_cnxtb_dinov3_bighead640s4_frames_cls8_ep100_const",
+  "feature": "l8_path_consistency_gtbox",
+  "metrics": {
+   "car": {
+    "HOTA": 39.52450221783862,
+    "DetA": 36.9014992455854,
+    "AssA": 42.43799246658518,
+    "LocA": 88.40185268000317,
+    "MOTA": 40.559048046699594,
+    "IDSW": 87.0,
+    "IDF1": 45.293746051800376
+   },
+   "pedestrian": {
+    "HOTA": 13.988021358849181,
+    "DetA": 4.272761266140809,
+    "AssA": 45.85610230934479,
+    "LocA": 88.2761004866068,
+    "MOTA": 4.81283422459893,
+    "IDSW": 0.0,
+    "IDF1": 9.183673469387756
+   }
+  }
+ },
+ "path_consistency_l8_path_consistency_gtbox_th0.8": {
+  "config": {
+   "det_thr": 0.8,
+   "null_threshold": 0.3,
+   "activate_thresh": 0.0,
+   "hist_len": 47,
+   "len2": 4,
+   "motion_hist_len": 30,
+   "appear_weight": 1.0,
+   "motion_weight": 1.0,
+   "confi_motion_weight": 10.0,
+   "window_size": 64
+  },
+  "tracker": "path_consistency",
+  "detector": "gtr_cnxtb_dinov3_bighead640s4_frames_cls8_ep100_const",
+  "feature": "l8_path_consistency_gtbox",
+  "metrics": {
+   "car": {
+    "HOTA": 28.486609794339746,
+    "DetA": 24.32141935180285,
+    "AssA": 33.43878790153307,
+    "LocA": 90.06662201646549,
+    "MOTA": 25.853165693758417,
+    "IDSW": 60.0,
+    "IDF1": 32.60504201680672
+   },
+   "pedestrian": {
+    "HOTA": 3.3645804681578504,
+    "DetA": 0.9849333197597475,
+    "AssA": 11.493808049535604,
+    "LocA": 90.51808827135119,
+    "MOTA": 1.06951871657754,
+    "IDSW": 0.0,
+    "IDF1": 2.1164021164021163
+   }
+  }
+ },
+ "path_consistency_l8_path_consistency_gtbox_th0.85": {
+  "config": {
+   "det_thr": 0.85,
+   "null_threshold": 0.3,
+   "activate_thresh": 0.0,
+   "hist_len": 47,
+   "len2": 4,
+   "motion_hist_len": 30,
+   "appear_weight": 1.0,
+   "motion_weight": 1.0,
+   "confi_motion_weight": 10.0,
+   "window_size": 64
+  },
+  "tracker": "path_consistency",
+  "detector": "gtr_cnxtb_dinov3_bighead640s4_frames_cls8_ep100_const",
+  "feature": "l8_path_consistency_gtbox",
+  "metrics": {
+   "car": {
+    "HOTA": 19.602750739995187,
+    "DetA": 14.239918999792046,
+    "AssA": 27.0160935916489,
+    "LocA": 91.22633324505088,
+    "MOTA": 14.885496183206106,
+    "IDSW": 31.0,
+    "IDF1": 20.06415864683581
+   },
+   "pedestrian": {
+    "HOTA": 0.0,
+    "DetA": 0.0,
+    "AssA": 0.0,
+    "LocA": 100.0,
+    "MOTA": 0.0,
+    "IDSW": 0.0,
+    "IDF1": 0.0
+   }
+  }
+ }
+}

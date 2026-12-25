@@ -1,0 +1,11 @@
+{
+  "name": "coco_kpt3d_neuralannot_2k_v1_val",
+  "source": "COCO train2017 + neuralannot",
+  "split": "val",
+  "images": 500,
+  "people": 1302,
+  "people_without_pseudo": [],
+  "json": "datasets/sets/keypoint3d/coco_kpt3d_neuralannot_2k_v1_val.json",
+  "sha256": "95341007a1871df6a6bf8734f999a090e88661c8c796bf546f6266b3f99e363b",
+  "pseudo_sha256": "89f109d0a0f713339f6520c8325e7d1aac60f103baf1693b36e7344b60ac3208"
+}

@@ -79,23 +79,43 @@ def train_arguments(
     Returns:
         Arguments passed unchanged to the official train method.
     """
-    return dict(
-        data=str(data_path),
-        epochs=config["epochs"],
-        batch=config["batch_size"],
-        imgsz=config["input_size"][0],
-        device=device_name.removeprefix("cuda:"),
-        workers=0,
-        pretrained=False,
-        seed=config.get("seed", 42),
-        project=str(output_dir.parent),
-        name=output_dir.name,
-        exist_ok=True,
-        plots=False,
-        amp=False,
-        save=True,
-        val=True,
-    )
+    arguments = {
+        "data": str(data_path),
+        "epochs": config["epochs"],
+        "batch": config["batch_size"],
+        "imgsz": config["input_size"][0],
+        "device": device_name.removeprefix("cuda:"),
+        "workers": config.get("num_workers", 0),
+        "pretrained": False,
+        "seed": config.get("seed", 42),
+        "project": str(output_dir.parent),
+        "name": output_dir.name,
+        "exist_ok": True,
+        "plots": False,
+        "amp": False,
+        "save": True,
+        "val": True,
+    }
+
+    if config.get("official_input") == "gt_crops":
+        # Match the common crop experiments: only horizontal flip augmentation.
+        arguments.update(
+            mosaic=0.0,
+            mixup=0.0,
+            cutmix=0.0,
+            copy_paste=0.0,
+            degrees=0.0,
+            translate=0.0,
+            scale=0.0,
+            shear=0.0,
+            perspective=0.0,
+            hsv_h=0.0,
+            hsv_s=0.0,
+            hsv_v=0.0,
+            flipud=0.0,
+            fliplr=config.get("flip_probability", 0.5),
+        )
+    return arguments
 
 
 def source_identity(root: Path, config: dict) -> dict:

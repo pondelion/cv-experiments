@@ -46,7 +46,14 @@ def class_synonyms(categories: list[dict]) -> list[list[str]]:
 class FrozenCLIP(nn.Module):
     """凍結した CLIP の ConvNeXt(画像の段の特徴、マスクの中の分類、文の特徴)。"""
 
-    def __init__(self, pretrained: bool = True):
+    def __init__(self, pretrained: bool = True, lora_rank: int = 0):
+        """
+        Args:
+            pretrained: 公式の重みを読むか。
+            lora_rank: 0 より大きければ、画像の部分の全ブロックの MLP(fc1・fc2)に peft の LoRA(この rank、alpha = 2 × rank)を
+                足して学習できるようにする(ほかの方式と同じく画像の backbone を学習するための版。元の重みは凍結のまま)。
+                学習に含まれないクラスの分類(推論の掛け合わせ)は、LoRA を外した元の CLIP の特徴で行う(frozen_last)。
+        """
         super().__init__()
         import open_clip
         weight = None
@@ -58,6 +65,11 @@ class FrozenCLIP(nn.Module):
         self.tokenizer = open_clip.get_tokenizer(CLIP_NAME)
         for p in self.clip.parameters():
             p.requires_grad_(False)
+        self.lora = lora_rank > 0
+        if self.lora:  # LoRA の重みだけが学習される(元の重みは上で凍結した)
+            from peft import LoraConfig, inject_adapter_in_model
+            inject_adapter_in_model(LoraConfig(r=lora_rank, lora_alpha=2 * lora_rank, target_modules=["mlp.fc1", "mlp.fc2"]),
+                                    self.clip.visual.trunk)
         trunk = self.clip.visual.trunk
         self.feature_info = type("Info", (), {"channels": lambda _: [s.blocks[-1].mlp.fc2.out_features
                                                                        for s in trunk.stages]})()
@@ -77,6 +89,19 @@ class FrozenCLIP(nn.Module):
             feats.append(x)
         feats[-1] = trunk.norm_pre(feats[-1])
         return feats
+
+    @torch.no_grad()
+    def frozen_last(self, images: torch.Tensor) -> torch.Tensor:
+        """LoRA を外した元の CLIP の最後の段の特徴(学習に含まれないクラスの分類に使う。LoRA がなければ forward と同じ)。"""
+        from peft.tuners.tuners_utils import BaseTunerLayer
+        layers = [m for m in self.clip.visual.trunk.modules() if isinstance(m, BaseTunerLayer)]
+        for m in layers:
+            m.enable_adapters(False)
+        try:
+            return self.forward(images)[-1]
+        finally:
+            for m in layers:
+                m.enable_adapters(True)
 
     def classify_pooled(self, pooled: torch.Tensor) -> torch.Tensor:
         """マスクの中で平均した最後の段の特徴 (B, Q, C5) を、CLIP の head に通して埋め込み (B, Q, E) にする。"""
@@ -124,12 +149,16 @@ class FCCLIP(Mask2Former):
         text_cache: クラスの文の特徴(FrozenCLIP.text_classifier の出力)の保存先。あれば読み、なければ作って保存する
             (14 個の型 × 全部の同義語を CLIP の文の部分に通すので、GPU があれば GPU で計算する)。None なら毎回作る。
         pretrained: CLIP の学習済みの重みを読むか。
+        init_logit_scale: 学習した分類の cos 類似度に掛ける倍率(温度の逆数)の初期値。公式は 1/0.07 ≈ 14.3(上限 100)。
+            似た名前のクラスが多い(LVIS)と、14.3 では正解のクラスの確率が上がりにくい。
+        clip_lora_rank: 0 より大きければ CLIP の画像の部分に LoRA を足して学習する(FrozenCLIP の lora_rank)。
         **kwargs: Mask2Former の引数(既定は公式の ConvNeXt-L の設定: クエリ 250、decoder 9 層、MSDeformAttn)。
     """
 
     def __init__(self, categories: list[dict], train_ids: list[int], text_cache: Path | None = None, pretrained: bool = True,
-                 num_queries: int = 250, dec_layers: int = 9, pixel_decoder: str = "msdeform", **kwargs):
-        clip = FrozenCLIP(pretrained)
+                 init_logit_scale: float = 1 / 0.07, clip_lora_rank: int = 0, num_queries: int = 250, dec_layers: int = 9,
+                 pixel_decoder: str = "msdeform", **kwargs):
+        clip = FrozenCLIP(pretrained, lora_rank=clip_lora_rank)
         super().__init__(len(categories), clip, num_queries=num_queries, dec_layers=dec_layers, pixel_decoder=pixel_decoder,
                          **kwargs)
         embed = clip.clip.visual.head.mlp.fc2.out_features
@@ -137,7 +166,7 @@ class FCCLIP(Mask2Former):
         self.class_embed = nn.Sequential(nn.Linear(D_MODEL, D_MODEL), nn.ReLU(), nn.Linear(D_MODEL, D_MODEL), nn.ReLU(),
                                          nn.Linear(D_MODEL, embed))
         self.pool_proj = nn.Sequential(nn.LayerNorm(D_MODEL), nn.Linear(D_MODEL, D_MODEL))
-        self.logit_scale = nn.Parameter(torch.tensor(math.log(1 / 0.07)))
+        self.logit_scale = nn.Parameter(torch.tensor(math.log(init_logit_scale)))
         self.void = nn.Embedding(1, embed)
         if text_cache is not None and text_cache.exists():
             feats, owner = torch.load(text_cache)
@@ -188,7 +217,8 @@ class FCCLIP(Mask2Former):
         if self.training:
             return super().forward(images)
         feats = self.backbone(images)
-        dense = feats[-1]  # 凍結した CLIP の最後の段 (B, C5, h, w)
+        # 凍結した CLIP の最後の段 (B, C5, h, w)。LoRA の版は、LoRA を外した元の CLIP の特徴を別に計算する
+        dense = self.backbone.frozen_last(images) if self.backbone.lora else feats[-1]
         cache = self.backbone.forward
         self.backbone.forward = lambda _: feats  # 同じ画像の特徴を Mask2Former.forward で使い回す
         try:

@@ -11,9 +11,9 @@ Image captioning（101xx）のモデル比較で使用する評価指標・前�
 | タスク | データセット | 評価対象 | 正解データ |
 |---|---|---|---|
 | Image captioning | [COCO Captions・Karpathy split](../../../datasets/coco_caption_karpathy/README.md) | val / test 各 5,000 画像、1 画像につき生成文 1 件 | 各 split の全参照 caption。各 25,010 文 |
-| 同上の object hallucination 評価 | 同上 + COCO instance 注釈 | 生成文中の COCO 80 カテゴリへの物体言及 | 対象画像の instance category と、全参照 caption から抽出した物体の和集合 |
+| 同上の object hallucination 評価 | 同上 + COCO instance アノテーション | 生成文中の COCO 80 カテゴリへの物体言及 | 対象画像の instance category と、全参照 caption から抽出した物体の和集合 |
 
-val は方式選定・生成条件の調整、test は選定後の比較に使用する。CHAIR 用の instance 注釈は既存の `instances_train2017.json` と `instances_val2017.json` を参照する。Karpathy split と COCO 2017 の画像保存先の分割は一致しないため、両方の注釈が必要となる。
+val は方式選定・生成条件の調整、test は選定後の比較に使用する。CHAIR 用の instance アノテーションは既存の `instances_train2017.json` と `instances_val2017.json` を参照する。Karpathy split と COCO 2017 の画像保存先の分割は一致しないため、両方のアノテーションが必要となる。
 
 ## 評価指標
 
@@ -97,10 +97,10 @@ PTBTokenizer・METEOR・SPICE 本体の JAR は pycocoevalcap に同梱される
 | オプション | 既定値 / 意味 |
 |---|---|
 | `--split` | `val`。`test` も選択可能 |
-| `--references` | 任意の COCO caption 注釈を指定。省略時は準備済み Karpathy split |
+| `--references` | 任意の COCO caption アノテーションを指定。省略時は準備済み Karpathy split |
 | `--metrics` | `bleu meteor rouge cider spice chair`。必要な指標だけの指定も可能 |
 | `--image-ids` | subset の整数 ID リスト JSON。省略時は split 全件を要求 |
-| `--instances` | CHAIR の COCO train2017 / val2017 instance 注釈 |
+| `--instances` | CHAIR の COCO train2017 / val2017 instance アノテーション |
 | `--cache-dir` | `vision_language/.cache/caption_evaluation/`。変更時は資源準備にも同じ値を指定 |
 | `--java-heap-mb` | METEOR / SPICE の最大 heap、既定 2,048 MiB。JVM の総使用メモリとは異なる |
 | `--timeout` | 各 Java scorer の上限秒数、既定 600 秒 |

@@ -105,7 +105,7 @@ zip はどれも配布元のサイズと一致し、`unzip -t` で壊れてい�
 - 画像は `training/image_02/{動画}/{フレーム}.png`(KITTI tracking の左のカラーのカメラ)。正解は 2 つの形式で同じ中身:
   `instances/{動画}/{フレーム}.png`(画素の値 = クラス × 1000 + ID)と `instances_txt/{動画}.txt`
   (1 行 = `フレーム ID クラス 縦 横 RLE`。クラス 1 = 車・2 = 歩行者、ID 10000・クラス 10 = 評価で無視する領域)
-- 正解の PNG の数は各動画の画像の数と一致した(`instances/0000/` には注釈の道具の隠しファイル `.history.voigtlaender` が 1 つ
+- 正解の PNG の数は各動画の画像の数と一致した(`instances/0000/` にはアノテーションの道具の隠しファイル `.history.voigtlaender` が 1 つ
   余分にあるが、データではない)
 
 ### 評価のセットと評価の仕組みの確認(`check_eval.py`)

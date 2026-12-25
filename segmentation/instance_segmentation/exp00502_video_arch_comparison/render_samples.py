@@ -73,7 +73,7 @@ def main() -> None:
         cand = sorted({x["video_id"] for x in gt["annotations"] if x["category_id"] == cid} - set(chosen))
         if cand:
             chosen.append(rng.choice(cand))
-    ds = VideoEvalDataset(a.set, cfg.size if cfg else 512)  # ByteTrack は画像を使わない(注釈と元の画像の大きさだけ使う)
+    ds = VideoEvalDataset(a.set, cfg.size if cfg else 512)  # ByteTrack は画像を使わない(アノテーションと元の画像の大きさだけ使う)
     index = {v["id"]: i for i, v in enumerate(ds.videos)}
     out_dir = common.RESULTS_DIR / "samples" / a.run / a.set
     for vid in chosen:

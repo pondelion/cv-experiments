@@ -54,7 +54,7 @@ def video_iou(d_seq: list, g_seq: list) -> float:
 
 
 def _to_coco(gt: dict, anns: list[dict]) -> COCO:
-    """動画を画像、物体を 1 つの注釈とした pycocotools の COCO を作る(COCOeval に渡すため)。
+    """動画を画像、物体を 1 つのアノテーションとした pycocotools の COCO を作る(COCOeval に渡すため)。
 
     Args:
         gt: 正解のセット(videos・categories を使う)。
@@ -151,14 +151,14 @@ def evaluate_frames(gt: dict, predictions: list[dict]) -> dict:
     images = [{"id": frame_id(v["id"], t), "height": v["height"], "width": v["width"]}
               for v in gt["videos"] for t in range(v["length"])]
     def per_frame(objs: list[dict], with_score: bool) -> list[dict]:
-        """物体ごとの動画の注釈を、フレームごとの画像の注釈に分ける。
+        """物体ごとの動画のアノテーションを、フレームごとの画像のアノテーションに分ける。
 
         Args:
             objs: 物体の並び(正解か予測)。
             with_score: 予測なら True(点数を写す)。
 
         Returns:
-            フレームの画像ごとの COCO の注釈の並び。
+            フレームの画像ごとの COCO のアノテーションの並び。
         """
         out = []
         for o in objs:
@@ -173,7 +173,7 @@ def evaluate_frames(gt: dict, predictions: list[dict]) -> dict:
                 out.append(d)
         return out
     def coco(anns: list[dict]) -> COCO:
-        """フレームの画像の注釈から pycocotools の COCO を作る。
+        """フレームの画像のアノテーションから pycocotools の COCO を作る。
 
         Args:
             anns: per_frame の返り値。

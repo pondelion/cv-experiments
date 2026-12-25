@@ -1,4 +1,4 @@
-"""DSNT loss port aligned with anibali/dsntnn's public basic example."""
+"""DSNT loss following the logic of anibali/dsntnn's basic example."""
 
 from __future__ import annotations
 

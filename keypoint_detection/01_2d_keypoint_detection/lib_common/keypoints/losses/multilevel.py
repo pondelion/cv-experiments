@@ -1,27 +1,27 @@
-"""Supervised control for multi-level label-limited comparisons."""
+"""Supervised two-level control for the paper-based TRS comparison."""
 
 from __future__ import annotations
 
 import torch
 
 from ..interfaces import KeypointOutput, PointTargets
-from .heatmap import GaussianHeatmapLoss
+from .msra import MSRAHeatmapLoss
 
 
-class MultiLevelLoss(GaussianHeatmapLoss):
-    """Supervise main and auxiliary maps with identical available labels."""
+class MultiLevelLoss(MSRAHeatmapLoss):
+    """Apply the same SimpleBaseline targets at both backbone levels."""
 
     def forward(
         self, output: KeypointOutput, batch: PointTargets
     ) -> dict[str, torch.Tensor]:
-        """Average the supervised objectives of both output levels.
+        """Sum both level losses, as in the one-network form of Eq9.
 
         Args:
-            output: Main and auxiliary spatial maps.
-            batch: Available point labels and eligibility masks.
+            output: Main and penultimate-stage heatmap predictions.
+            batch: Available coordinate labels.
 
         Returns:
-            Main, auxiliary, and total losses.
+            Per-level losses and their sum.
         """
         main = super().forward(output, batch)["total"]
         auxiliary = super().forward(
@@ -30,5 +30,5 @@ class MultiLevelLoss(GaussianHeatmapLoss):
         return {
             "main": main,
             "auxiliary": auxiliary,
-            "total": (main + auxiliary) / 2,
+            "total": main + auxiliary,
         }

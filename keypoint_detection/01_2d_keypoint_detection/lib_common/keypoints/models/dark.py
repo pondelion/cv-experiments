@@ -3,70 +3,51 @@
 from __future__ import annotations
 
 import torch
-import torch.nn.functional as F
+from torch import nn
 
-from ..interfaces import KeypointOutput
-from .heatmap import HeatmapModel
+from .simple_baseline import SimpleBaselineModel
 
 
 def dark_coordinates(heatmaps: torch.Tensor) -> torch.Tensor:
-    """Refine interior peaks with the local log-density Hessian.
+    """Apply the public DARK refinement in heatmap pixel-center coordinates.
 
     Args:
-        heatmaps: BxKxHxW predicted nonnegative heatmap scores.
+        heatmaps: BxKxHxW heatmap scores.
 
     Returns:
-        Normalized subpixel coordinates; border/singular peaks stay unchanged.
+        Normalized subpixel coordinates with the public blur/Taylor logic.
     """
-    b, k, h, w = heatmaps.shape
-    values = heatmaps.float().clamp_min(1e-10)
-    axis = torch.arange(-2, 3, device=values.device).float()
-    kernel = (-axis.square() / 2).exp()
-    kernel = kernel[:, None] * kernel[None, :]
-    kernel = (kernel / kernel.sum()).expand(k, 1, 5, 5)
-    smooth = F.conv2d(values, kernel, padding=2, groups=k).clamp_min(1e-10)
-    logmap = smooth.log().reshape(b * k, h, w)
-    index = values.flatten(2).argmax(-1).flatten()
-    x, y = index % w, index // w
-    row = torch.arange(b * k, device=values.device)
-    xc, yc = x.clamp(1, w - 2), y.clamp(1, h - 2)
-    center = logmap[row, yc, xc]
-    dx = (logmap[row, yc, xc + 1] - logmap[row, yc, xc - 1]) / 2
-    dy = (logmap[row, yc + 1, xc] - logmap[row, yc - 1, xc]) / 2
-    dxx = logmap[row, yc, xc + 1] + logmap[row, yc, xc - 1] - 2 * center
-    dyy = logmap[row, yc + 1, xc] + logmap[row, yc - 1, xc] - 2 * center
-    dxy = (
-        logmap[row, yc + 1, xc + 1]
-        - logmap[row, yc + 1, xc - 1]
-        - logmap[row, yc - 1, xc + 1]
-        + logmap[row, yc - 1, xc - 1]
-    ) / 4
-    determinant = dxx * dyy - dxy.square()
-    valid = (x == xc) & (y == yc) & (determinant > 1e-8) & (dxx < 0)
-    safe = torch.where(valid, determinant, torch.ones_like(determinant))
-    shift = torch.stack(
-        (-(dyy * dx - dxy * dy) / safe, -(-dxy * dx + dxx * dy) / safe), -1
-    )
-    shift = torch.where(valid[:, None], shift.clamp(-1, 1), 0)
-    centers = torch.stack((x + 0.5, y + 0.5), -1)
-    return ((centers + shift) / values.new_tensor([w, h])).reshape(b, k, 2)
+    import numpy as np
+
+    from ..postprocess.msra import get_heatmap_maximum, refine_keypoints_dark
+
+    height, width = heatmaps.shape[-2:]
+    outputs = []
+    for maps in heatmaps.detach().float().cpu().numpy():
+        points, _ = get_heatmap_maximum(maps)
+        refined = refine_keypoints_dark(points[None], maps.copy(), 11)[0]
+        outputs.append((refined + 0.5) / np.array([width, height]))
+    return heatmaps.new_tensor(np.stack(outputs)).float()
 
 
-class DarkKeypointModel(HeatmapModel):
-    """Apply distribution-aware subpixel decode to a Gaussian map head."""
+class DarkKeypointModel(SimpleBaselineModel):
+    """Use the public SimpleBaseline head with unbiased DARK encode/decode."""
 
-    def forward(
-        self, images: torch.Tensor, masks: torch.Tensor | None = None
-    ) -> KeypointOutput:
-        """Predict maps and refine their peaks.
+    def __init__(
+        self,
+        backbone: nn.Module,
+        channels: tuple[int, ...],
+        num_keypoints: int,
+        width: int = 256,
+    ) -> None:
+        """Select the public unbiased MSRA codec.
 
         Args:
-            images: Normalized images.
-            masks: Unused optional mask.
-
-        Returns:
-            Common predictions with Taylor-refined coordinates.
+            backbone: Configurable feature extractor.
+            channels: Extractor feature widths.
+            num_keypoints: Dataset point count.
+            width: Deconvolution stage width.
         """
-        output = super().forward(images, masks)
-        output["coordinates"] = dark_coordinates(output["heatmaps"])
-        return output
+        super().__init__(
+            backbone, channels, num_keypoints, width, unbiased=True
+        )
