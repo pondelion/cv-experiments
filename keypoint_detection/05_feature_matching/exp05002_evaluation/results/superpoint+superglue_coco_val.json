@@ -1,0 +1,28 @@
+{
+ "extractor": "superpoint",
+ "matcher": "superglue",
+ "benchmark": "coco_val",
+ "pairs": 500,
+ "max_keypoints": 1024,
+ "device": "cuda",
+ "threads": 2,
+ "summary": {
+  "H_error_ransac@1px": 0.0404,
+  "H_error_ransac@3px": 0.3056,
+  "H_error_ransac@5px": 0.4784,
+  "H_error_dlt@1px": 0.2413,
+  "H_error_dlt@3px": 0.5728,
+  "H_error_dlt@5px": 0.6901,
+  "mprec@1px": 0.39,
+  "mprec@3px": 0.925,
+  "mnum_matches": 488.5,
+  "mnum_keypoints": 1024.0,
+  "seconds_per_pair": 0.04325225218967534,
+  "viewpoint/H_error_ransac@1px": 0.0404,
+  "viewpoint/H_error_ransac@3px": 0.3056,
+  "viewpoint/H_error_ransac@5px": 0.4784,
+  "viewpoint/H_error_dlt@1px": 0.2413,
+  "viewpoint/H_error_dlt@3px": 0.5728,
+  "viewpoint/H_error_dlt@5px": 0.6901
+ }
+}

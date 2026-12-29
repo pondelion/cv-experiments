@@ -1,0 +1,26 @@
+{
+ "extractor": "disk",
+ "benchmark": "coco_val",
+ "pairs": 500,
+ "max_keypoints": 1024,
+ "device": "cpu",
+ "summary": {
+  "H_error_ransac@1px": 0.0353,
+  "H_error_ransac@3px": 0.2546,
+  "H_error_ransac@5px": 0.3952,
+  "H_error_dlt@1px": 0.0043,
+  "H_error_dlt@3px": 0.0068,
+  "H_error_dlt@5px": 0.0096,
+  "mprec@1px": 0.532,
+  "mprec@3px": 0.839,
+  "mnum_matches": 433.0,
+  "mnum_keypoints": 1024.0,
+  "seconds_per_image": 1.5344268621228985,
+  "viewpoint/H_error_ransac@1px": 0.0353,
+  "viewpoint/H_error_ransac@3px": 0.2546,
+  "viewpoint/H_error_ransac@5px": 0.3952,
+  "viewpoint/H_error_dlt@1px": 0.0043,
+  "viewpoint/H_error_dlt@3px": 0.0068,
+  "viewpoint/H_error_dlt@5px": 0.0096
+ }
+}

@@ -1,0 +1,84 @@
+[
+ {
+  "file": "coco_val_00_rot10-20.jpg",
+  "dataset": "coco_val",
+  "pair": "coco/val2017/000000002299.jpg",
+  "label": "rot10-20",
+  "num_keypoints": [
+   1024,
+   1024
+  ],
+  "redetected_ratio": 0.788,
+  "num_matches": 438,
+  "match_precision": 0.89,
+  "corner_error_px": 0.49
+ },
+ {
+  "file": "coco_val_01_rot30plus.jpg",
+  "dataset": "coco_val",
+  "pair": "coco/val2017/000000002592.jpg",
+  "label": "rot30plus",
+  "num_keypoints": [
+   1024,
+   1024
+  ],
+  "redetected_ratio": 0.0,
+  "num_matches": 37,
+  "match_precision": 0.0,
+  "corner_error_px": 559.09
+ },
+ {
+  "file": "hpatches_02_viewpoint.jpg",
+  "dataset": "hpatches",
+  "pair": "v_graffiti/4",
+  "label": "viewpoint",
+  "num_keypoints": [
+   1024,
+   1024
+  ],
+  "redetected_ratio": 0.433,
+  "num_matches": 335,
+  "match_precision": 0.304,
+  "corner_error_px": 53.69
+ },
+ {
+  "file": "hpatches_03_illumination.jpg",
+  "dataset": "hpatches",
+  "pair": "i_dome/6",
+  "label": "illumination",
+  "num_keypoints": [
+   1024,
+   1024
+  ],
+  "redetected_ratio": 0.657,
+  "num_matches": 314,
+  "match_precision": 0.525,
+  "corner_error_px": 0.0
+ },
+ {
+  "file": "megadepth1500_04_0015.jpg",
+  "dataset": "megadepth1500",
+  "pair": "0015/492130269_796b5bf602_o.jpg-0015/3611827485_281ac6d564_o.jpg",
+  "label": "0015",
+  "num_keypoints": [
+   2048,
+   2048
+  ],
+  "num_matches": 185,
+  "match_precision": 0.016,
+  "pose_error_deg": 38.34
+ },
+ {
+  "file": "megadepth1500_05_0022.jpg",
+  "dataset": "megadepth1500",
+  "pair": "0022/2835868540_572241d9f7_o.jpg-0022/1610927842_7027d5148d_o.jpg",
+  "label": "0022",
+  "num_keypoints": [
+   2048,
+   2048
+  ],
+  "num_matches": 538,
+  "match_precision": 0.043,
+  "pose_error_deg": 54.64
+ }
+]

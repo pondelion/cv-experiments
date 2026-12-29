@@ -1,0 +1,1 @@
+{"method": "o2_cell_detector", "batch_size": 4, "grad_accumulation": 2}

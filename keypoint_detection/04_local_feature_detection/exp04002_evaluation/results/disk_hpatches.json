@@ -1,0 +1,32 @@
+{
+ "extractor": "disk",
+ "benchmark": "hpatches",
+ "pairs": 540,
+ "max_keypoints": 1024,
+ "device": "cpu",
+ "summary": {
+  "H_error_ransac@1px": 0.335,
+  "H_error_ransac@3px": 0.5344,
+  "H_error_ransac@5px": 0.6442,
+  "H_error_dlt@1px": 0.0172,
+  "H_error_dlt@3px": 0.052,
+  "H_error_dlt@5px": 0.0767,
+  "mprec@1px": 0.406,
+  "mprec@3px": 0.885,
+  "mnum_matches": 599.0,
+  "mnum_keypoints": 1024.0,
+  "seconds_per_image": 1.6475973864998432,
+  "illumination/H_error_ransac@1px": 0.656,
+  "illumination/H_error_ransac@3px": 0.807,
+  "illumination/H_error_ransac@5px": 0.8704,
+  "illumination/H_error_dlt@1px": 0.0279,
+  "illumination/H_error_dlt@3px": 0.0832,
+  "illumination/H_error_dlt@5px": 0.1285,
+  "viewpoint/H_error_ransac@1px": 0.0386,
+  "viewpoint/H_error_ransac@3px": 0.2829,
+  "viewpoint/H_error_ransac@5px": 0.4359,
+  "viewpoint/H_error_dlt@1px": 0.0088,
+  "viewpoint/H_error_dlt@3px": 0.0242,
+  "viewpoint/H_error_dlt@5px": 0.0301
+ }
+}

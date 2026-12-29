@@ -1,0 +1,5 @@
+{
+ "file": "datasets/sets/local_features/coco_homography_train_2k_v1.json",
+ "count": 2000,
+ "sha256": "a6539417d6dac40c26921350f19432a4d6ffe67e11bfef10395744700abaa4b4"
+}

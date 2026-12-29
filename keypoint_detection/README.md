@@ -100,9 +100,9 @@ exp は `expSSEEE`(5 桁)。上 2 桁 `SS` がサブタスク、下 3 桁 `EEE` 
 | 00xxx | 共通基盤・評価 | 各タスクのデータ・アノテーション・公開モデル → 共通のデータ形式・評価手順・比較基準 | タスクと評価指標の整理、データの分割、座標・可視性の表現、評価コードの検証、速度計測 | exp00001 で仕様・既存データを整理済み。実装・計測は未実施 |
 | 01xxx | 2D keypoint detection / pose estimation | 画像 → 意味の決まった点の 2D 座標・確信度 | 点の表現、対象の分離方法、解像度による位置精度・遮蔽への強さ・速度の違い | exp01001〜01004 でデータ準備・評価・survey・全方式の学習と比較まで実施 |
 | 02xxx | Point tracking(2D) | 動画 + 指定フレームの任意点 → 各フレームの 2D 座標・可視性 | 大きな動き、遮蔽・再出現、長い動画での軌跡の精度 | 未着手 |
-| 03xxx | 3D keypoint detection / pose estimation | 画像・動画・2D 座標など → 意味の決まった点の 3D 座標 | 奥行きの曖昧さ、2D 誤差、時間情報・複数視点の効果 | exp03001・03002 でデータ準備・評価コードを作成中 |
-| 04xxx | 局所特徴点の検出・記述(ALIKED など) | 画像 → 局所特徴点の位置・スコア・記述子 | 再検出性・位置精度・記述子の識別性・速度 | 未着手 |
-| 05xxx | 画像間の特徴点マッチング | 同じ場面・物体を写した画像対(および特徴点・記述子) → 対応する点の組 | 視点・照明の変化や繰り返し模様に対する対応の精度 | 未着手 |
+| 03xxx | 3D keypoint detection / pose estimation | 画像・動画・2D 座標など → 意味の決まった点の 3D 座標 | 奥行きの曖昧さ、2D 誤差、時間情報・複数視点の効果 | exp03001〜03004 でデータ準備・評価・survey・全方式の実装まで実施（学習は未実施） |
+| 04xxx | 局所特徴点の検出・記述(ALIKED など) | 画像 → 局所特徴点の位置・スコア・記述子 | 再検出性・位置精度・記述子の識別性・速度 | exp04001〜04004 でデータ準備・評価・survey・全方式の実装まで実施（学習は未実施） |
+| 05xxx | 画像間の特徴点マッチング | 同じ場面・物体を写した画像対(および特徴点・記述子) → 対応する点の組 | 視点・照明の変化や繰り返し模様に対する対応の精度 | exp05001〜05004 でデータ準備・評価・survey・全方式の実装まで実施（学習は未実施） |
 | 06xxx | 意味的対応点の推定(semantic correspondence) | 別個体を含む同カテゴリの画像対 + 参照画像の点 → 相手画像上の意味的に対応する点 | 見た目や形状が異なる個体間で、同じ部位を対応付けられるか | 未着手 |
 | 07xxx | 複数対象の姿勢追跡(pose tracking) | 動画 → 対象 ID ごとの意味の決まった点の列 | 点の検出精度と、対象 ID・点の対応を時間方向に維持する精度 | 未着手 |
 | 08xxx | 3D point tracking | 動画 + 指定点(および方式に応じた深度・カメラ情報) → 点の 3D 軌跡・可視性 | カメラ運動と対象の動きを含む場面で、3D の点を継続して追えるか | 未着手 |
@@ -155,7 +155,7 @@ keypoint_detection/
 │   └── exp01001_dataset_preparation/
 ├── 02_point_tracking/
 ├── 03_3d_keypoint_detection/
-├── 04_local_features/
+├── 04_local_feature_detection/
 ├── 05_feature_matching/
 ├── 06_semantic_correspondence/
 ├── 07_pose_tracking/
@@ -174,6 +174,12 @@ keypoint_detection/
 | [exp01004](01_2d_keypoint_detection/exp01004_arch_comparison/README.md) | 共通 timm backbone によるモデル・損失の実装と構造比較 | 全 26 条件の学習・test 評価済み |
 | [exp03001](03_3d_keypoint_detection/exp03001_dataset_preparation/README.md) | 3D keypoint detection のデータ準備（COCO + 擬似 3D アノテーション、3DPW） | 作成済み（COCO 学習用 2 種類、3DPW の val・test） |
 | [exp03002](03_3d_keypoint_detection/exp03002_evaluation/README.md) | 3D の評価指標（MPJPE・PA-MPJPE）と評価コード | 評価コード・テスト・画像を見ない基準は済み。公開モデルの評価は未着手 |
+| [exp03003](03_3d_keypoint_detection/exp03003_methods_survey/README.md) | 3D の方式の調査（自作系・論文ベース、人以外への流用の観点） | 調査済み（自作 5 方式・論文の 8 方式を選定） |
+| [exp03004](03_3d_keypoint_detection/exp03004_arch_comparison/README.md) | 共通 backbone での 3D の方式比較 | 全 14 設定を実装・CPU で動作確認済み（学習は未実施） |
+| [exp04001](04_local_feature_detection/exp04001_dataset_preparation/README.md) | 局所特徴点のデータ準備（HPatches、MegaDepth-1500、COCO の学習画像・val の画像対） | 作成済み |
+| [exp04002](04_local_feature_detection/exp04002_evaluation/README.md) | 局所特徴点の評価コード（glue-factory と同じ手順）と公開モデルでの確認 | 作成済み（glue-factory と一致を確認、公開 4 モデルを評価） |
+| [exp04003](04_local_feature_detection/exp04003_methods_survey/README.md) | 局所特徴点の方式の調査（ルールベース・自作系・論文ベース） | 調査済み（ルールベース 4・自作 4・論文 7 方式を選定） |
+| [exp04004](04_local_feature_detection/exp04004_arch_comparison/README.md) | 局所特徴点の方式の比較 | 全方式を実装・公式コードと一致を確認・CPU で動作確認済み（学習は未実施） |
 
 ## ロードマップ
 

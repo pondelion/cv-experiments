@@ -7,6 +7,9 @@ One JSON file per set, close to COCO so the 2D tools stay familiar:
 - ``annotations``: id, image_id, ``bbox`` [x, y, w, h], ``joints_3d``
   (24 x 3, meters, camera frame), ``joints_2d`` (24 x 2, pixels, the
   projection of joints_3d), ``in_image`` (24 flags), plus source fields.
+  COCO pseudo-annotation sets also carry ``K`` per annotation and the
+  SMPL parameters ``smpl_pose`` (24 x 3 axis-angle, camera frame, root
+  first) and ``smpl_betas`` (10), used by the body-model methods.
 
 The bbox is the tight box around the projected 24 joints, clipped to the
 image. Both COCO and 3DPW use this same definition so that training and

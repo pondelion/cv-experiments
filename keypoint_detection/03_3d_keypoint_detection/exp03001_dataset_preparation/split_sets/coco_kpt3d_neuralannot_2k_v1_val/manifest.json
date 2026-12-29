@@ -6,6 +6,6 @@
   "people": 1302,
   "people_without_pseudo": [],
   "json": "datasets/sets/keypoint3d/coco_kpt3d_neuralannot_2k_v1_val.json",
-  "sha256": "95341007a1871df6a6bf8734f999a090e88661c8c796bf546f6266b3f99e363b",
+  "sha256": "111f32ac820b28f8ef3e05b1720134e58763917889034fde030cc3ece2139e75",
   "pseudo_sha256": "89f109d0a0f713339f6520c8325e7d1aac60f103baf1693b36e7344b60ac3208"
 }

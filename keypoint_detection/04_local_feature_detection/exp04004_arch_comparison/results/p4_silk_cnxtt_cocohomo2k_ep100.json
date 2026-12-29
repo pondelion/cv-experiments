@@ -1,0 +1,72 @@
+{
+ "id": "P4",
+ "name": "p4_silk_cnxtt_cocohomo2k_ep100",
+ "epochs_max": 100,
+ "steps_max": 200000,
+ "steps_per_epoch": 2000.0,
+ "selected_step": 80000,
+ "selected_epoch": 40.0,
+ "val_score": 0.3631333333333333,
+ "early_stop": {
+  "step": 120000,
+  "epoch": 60.0
+ },
+ "train_hours": 9.22,
+ "test": {
+  "coco_val": {
+   "H_error_ransac@1px": 0.1192,
+   "H_error_ransac@3px": 0.414,
+   "H_error_ransac@5px": 0.5562,
+   "H_error_dlt@1px": 0.0,
+   "H_error_dlt@3px": 0.0,
+   "H_error_dlt@5px": 0.0,
+   "mprec@1px": 0.788,
+   "mprec@3px": 0.83,
+   "mnum_matches": 362.5,
+   "mnum_keypoints": 1024.0,
+   "seconds_per_image": 0.027530141931027173,
+   "viewpoint/H_error_ransac@1px": 0.1192,
+   "viewpoint/H_error_ransac@3px": 0.414,
+   "viewpoint/H_error_ransac@5px": 0.5562,
+   "viewpoint/H_error_dlt@1px": 0.0,
+   "viewpoint/H_error_dlt@3px": 0.0,
+   "viewpoint/H_error_dlt@5px": 0.0
+  },
+  "hpatches": {
+   "H_error_ransac@1px": 0.3177,
+   "H_error_ransac@3px": 0.4812,
+   "H_error_ransac@5px": 0.5822,
+   "H_error_dlt@1px": 0.0036,
+   "H_error_dlt@3px": 0.0068,
+   "H_error_dlt@5px": 0.0085,
+   "mprec@1px": 0.458,
+   "mprec@3px": 0.713,
+   "mnum_matches": 380.0,
+   "mnum_keypoints": 1024.0,
+   "seconds_per_image": 0.03280081028771949,
+   "illumination/H_error_ransac@1px": 0.5998,
+   "illumination/H_error_ransac@3px": 0.7304,
+   "illumination/H_error_ransac@5px": 0.7927,
+   "illumination/H_error_dlt@1px": 0.0075,
+   "illumination/H_error_dlt@3px": 0.0142,
+   "illumination/H_error_dlt@5px": 0.0176,
+   "viewpoint/H_error_ransac@1px": 0.0576,
+   "viewpoint/H_error_ransac@3px": 0.2515,
+   "viewpoint/H_error_ransac@5px": 0.3885,
+   "viewpoint/H_error_dlt@1px": 0.0,
+   "viewpoint/H_error_dlt@3px": 0.0,
+   "viewpoint/H_error_dlt@5px": 0.0
+  },
+  "megadepth1500": {
+   "rel_pose_error@5deg": 0.1095,
+   "rel_pose_error@10deg": 0.1908,
+   "rel_pose_error@20deg": 0.2807,
+   "mepi_prec@1e-4": 0.081,
+   "mepi_prec@5e-4": 0.185,
+   "mepi_prec@1e-3": 0.21,
+   "mnum_matches": 478.888,
+   "mnum_keypoints": 2048.0,
+   "seconds_per_image": 0.14830886543809416
+  }
+ }
+}

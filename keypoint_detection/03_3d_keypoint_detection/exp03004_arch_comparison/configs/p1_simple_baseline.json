@@ -1,0 +1,3 @@
+{"base": "base", "method": "p1_simple_baseline", "two_d_stage": {"config": "keypoint_detection/03_3d_keypoint_detection/exp03004_arch_comparison/runs/s0_two_d_stage/config.json", "checkpoint": "keypoint_detection/03_3d_keypoint_detection/exp03004_arch_comparison/runs/s0_two_d_stage/best.pt"},
+ "optimizer": "Adam", "learning_rate": 0.001, "weight_decay": 0.0, "batch_size": 64, "epochs": 200,
+ "scheduler": "exponential_step", "lr_gamma": 0.96, "lr_decay_steps": 100000, "max_grad_norm": null}

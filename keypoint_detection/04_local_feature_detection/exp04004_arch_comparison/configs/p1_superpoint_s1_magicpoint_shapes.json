@@ -1,0 +1,15 @@
+{
+  "run_tag": "cnxtt_synthshapes_50ksteps",
+  "method": "p1_superpoint",
+  "model": {"stage": "magicpoint_shapes"},
+  "train_data": "synthetic_shapes",
+  "synthetic_cache": "synthetic_shapes_v1",
+  "batch_size": 64,
+  "learning_rate": 0.001,
+  "scheduler": "constant",
+  "max_grad_norm": null,
+  "steps": 50000,
+  "val_every": 0,
+  "test_every": 0,
+  "epochs": null
+}

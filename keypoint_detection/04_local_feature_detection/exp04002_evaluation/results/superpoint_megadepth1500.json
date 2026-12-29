@@ -1,0 +1,18 @@
+{
+ "extractor": "superpoint",
+ "benchmark": "megadepth1500",
+ "pairs": 1500,
+ "max_keypoints": 2048,
+ "device": "cuda",
+ "summary": {
+  "rel_pose_error@5deg": 0.2985,
+  "rel_pose_error@10deg": 0.4507,
+  "rel_pose_error@20deg": 0.5883,
+  "mepi_prec@1e-4": 0.081,
+  "mepi_prec@5e-4": 0.286,
+  "mepi_prec@1e-3": 0.385,
+  "mnum_matches": 704.844,
+  "mnum_keypoints": 2048.0,
+  "seconds_per_image": 0.02221095589348503
+ }
+}

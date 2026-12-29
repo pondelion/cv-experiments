@@ -1,0 +1,3 @@
+{"base": "base", "method": "p3_nlf",
+ "nlf_canonical": "keypoint_detection/03_3d_keypoint_detection/exp03004_arch_comparison/nlf_canonical/canonical.npz", "nlf_gps": "keypoint_detection/03_3d_keypoint_detection/exp03004_arch_comparison/nlf_canonical/gps.pt",
+ "uncertainty_gate_start_step": 3360}

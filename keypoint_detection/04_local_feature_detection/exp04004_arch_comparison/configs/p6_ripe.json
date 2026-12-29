@@ -1,0 +1,16 @@
+{
+  "method": "p6_ripe",
+  "model": {"schedule_steps": 20000},
+  "smoke_model": {"pretrained_backbone": false},
+  "view_size": [560, 560],
+  "batch_size": 2,
+  "grad_accumulation": 12,
+  "optimizer": "AdamW",
+  "learning_rate": 0.001,
+  "weight_decay": 1e-05,
+  "scheduler": "linear",
+  "final_lr_ratio": 0.001,
+  "max_grad_norm": null,
+  "precision": "bf16",
+  "steps": 20000
+}

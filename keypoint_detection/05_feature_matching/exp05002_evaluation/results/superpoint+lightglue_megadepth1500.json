@@ -1,0 +1,20 @@
+{
+ "extractor": "superpoint",
+ "matcher": "lightglue",
+ "benchmark": "megadepth1500",
+ "pairs": 1500,
+ "max_keypoints": 2048,
+ "device": "cuda",
+ "threads": 2,
+ "summary": {
+  "rel_pose_error@5deg": 0.5126,
+  "rel_pose_error@10deg": 0.682,
+  "rel_pose_error@20deg": 0.8088,
+  "mepi_prec@1e-4": 0.15,
+  "mepi_prec@5e-4": 0.569,
+  "mepi_prec@1e-3": 0.796,
+  "mnum_matches": 613.307,
+  "mnum_keypoints": 2048.0,
+  "seconds_per_pair": 0.07231221576368747
+ }
+}

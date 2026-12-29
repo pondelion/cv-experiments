@@ -1,0 +1,15 @@
+{
+  "method": "p7_traqpoint",
+  "model": {"stage": "detector", "descriptor_checkpoint": "runs/p7_traqpoint_s1_descriptor_cnxtt_cocohomo2k_ep100/best.pt", "schedule_steps": 55000},
+  "smoke_model": {"descriptor_checkpoint": null, "pretrained_backbone": false},
+  "view_size": [480, 480],
+  "batch_size": 2,
+  "grad_accumulation": 60,
+  "optimizer": "AdamW",
+  "learning_rate": 0.0002,
+  "weight_decay": 0.0001,
+  "scheduler": "cosine",
+  "final_lr_ratio": 0.025,
+  "max_grad_norm": 1.0,
+  "steps": 55000
+}

@@ -121,6 +121,11 @@ def main() -> None:
             )
             # Each COCO person has its own fitted camera, so K lives here.
             entry["K"] = k.round(4).tolist()
+            # Body-model methods also learn the parameters themselves:
+            # axis-angle pose (24 x 3, root first, camera frame) and shape.
+            smpl = pseudo[str(person["id"])]["smpl_param"]
+            entry["smpl_pose"] = np.round(smpl["pose"], 5).tolist()
+            entry["smpl_betas"] = np.round(smpl["shape"], 5).tolist()
             out_anns.append(entry)
         name = f"coco_kpt3d_{args.source}_2k_v1_{split}"
         info = {"source": f"COCO train2017 + {args.source}", "split": split}

@@ -1,0 +1,5 @@
+{
+ "file": "datasets/sets/local_features/coco_homography_val_500_v1.json",
+ "count": 500,
+ "sha256": "b6e8a764af180967d70e0b263fd7c0e55bc36c7ee80539238b2ad84b3c63ee41"
+}

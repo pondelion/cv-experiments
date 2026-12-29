@@ -1,0 +1,16 @@
+{
+  "method": "p7_traqpoint_s1_descriptor",
+  "model": {"stage": "descriptor", "keypoint_checkpoint": "runs/p2_aliked_mnv4s_cocohomo2k_ep100/best.pt"},
+  "smoke_model": {"keypoint_checkpoint": null, "pretrained_backbone": false},
+  "view_size": [800, 800],
+  "batch_size": 1,
+  "grad_accumulation": 32,
+  "optimizer": "AdamW",
+  "learning_rate": 0.0001,
+  "weight_decay": 0.0001,
+  "scheduler": "multistep",
+  "milestone_fractions": [0.1667, 0.4167, 0.6667, 0.9167],
+  "gamma": 0.5,
+  "max_grad_norm": 1.0,
+  "steps": 22800
+}

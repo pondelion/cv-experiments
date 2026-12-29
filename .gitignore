@@ -22,3 +22,7 @@ segmentation/instance_segmentation/exp00106_ssl_pretraining/results/backup_befor
 !segmentation/instance_segmentation/exp00106_ssl_pretraining/results/backup_before_ssl_fix_20261203/results/ssl_vis/
 # ローカルだけのバックアップ(コード修正前の写しなど。GitHub には上げない)
 bak/
+# P3 NLF の基準の形（SMPL から作ったデータ。SMPL のライセンスで再配布できないのでローカルだけに残す）
+keypoint_detection/03_3d_keypoint_detection/exp03004_arch_comparison/nlf_canonical/
+# 点の定義（基準の関節の位置を SMPL のモデルから計算するので、同じ理由でローカルだけ。make_smpl_schema.py で作る）
+keypoint_detection/03_3d_keypoint_detection/exp03004_arch_comparison/configs/smpl24.json

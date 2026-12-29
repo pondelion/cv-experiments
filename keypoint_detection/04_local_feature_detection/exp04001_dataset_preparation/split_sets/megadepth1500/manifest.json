@@ -1,0 +1,14 @@
+{
+ "source": "https://cvg-data.inf.ethz.ch/megadepth/megadepth1500.zip",
+ "zip_bytes": 1425813679,
+ "zip_sha256": "586c8403913ac58ce00e82a6dc480fb22c057fcd360a4441594051f09b69f9d6",
+ "root": "datasets/megadepth1500/megadepth1500",
+ "pairs": 1500,
+ "views": 806,
+ "scenes": [
+  "0015",
+  "0022"
+ ],
+ "missing_views": [],
+ "missing_images": []
+}

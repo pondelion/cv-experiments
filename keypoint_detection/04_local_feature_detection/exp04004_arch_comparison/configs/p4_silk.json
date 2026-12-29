@@ -1,0 +1,10 @@
+{
+  "method": "p4_silk",
+  "view_size": [192, 192],
+  "source_crop": [192, 192],
+  "batch_size": 1,
+  "learning_rate": 0.0001,
+  "scheduler": "constant",
+  "max_grad_norm": null,
+  "steps": 100000
+}

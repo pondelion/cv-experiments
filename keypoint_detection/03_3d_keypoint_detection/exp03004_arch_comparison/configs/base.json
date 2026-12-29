@@ -1,0 +1,28 @@
+{
+  "schema": "keypoint_detection/03_3d_keypoint_detection/exp03004_arch_comparison/configs/smpl24.json",
+  "body_model_dir": "datasets/body_models",
+  "backbone": "resnet50",
+  "pretrained": true,
+  "input_size": [256, 256],
+  "padding": 1.25,
+  "flip_probability": 0.5,
+  "datasets": {
+    "train": {"set": "datasets/sets/keypoint3d/coco_kpt3d_three_recipes_2k_v1_train.json", "image_root": "datasets"},
+    "val": {"set": "datasets/sets/keypoint3d/threedpw_val_every10.json", "image_root": "datasets"},
+    "test": {"set": "datasets/sets/keypoint3d/threedpw_test.json", "image_root": "datasets"}
+  },
+  "epochs": 100,
+  "batch_size": 16,
+  "eval_batch_size": 32,
+  "optimizer": "AdamW",
+  "learning_rate": 0.001,
+  "weight_decay": 0.01,
+  "scheduler": "cosine",
+  "max_grad_norm": 1.0,
+  "seed": 42,
+  "num_workers": 4,
+  "val_every": 1,
+  "test_every": 10,
+  "log_every": 100,
+  "num_samples": 8
+}

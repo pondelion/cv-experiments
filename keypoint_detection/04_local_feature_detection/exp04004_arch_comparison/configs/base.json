@@ -1,0 +1,29 @@
+{
+  "datasets": {
+    "train": "sets/local_features/coco_homography_train_2k_v1.json",
+    "val": "sets/local_features/coco_homography_val_500_v1.json",
+    "hpatches": "hpatches/hpatches-sequences-release",
+    "megadepth1500": "megadepth1500/megadepth1500"
+  },
+  "view_size": [640, 480],
+  "photometric": true,
+  "steps": 40000,
+  "batch_size": 8,
+  "optimizer": "Adam",
+  "learning_rate": 0.0003,
+  "weight_decay": 0.0,
+  "scheduler": "cosine",
+  "max_grad_norm": 1.0,
+  "seed": 42,
+  "num_workers": 2,
+  "log_every": 100,
+  "val_every": 2000,
+  "test_every": 10000,
+  "val_pairs": 500,
+  "num_samples": 0,
+  "epochs": 100,
+  "run_tag": "cnxtt_cocohomo2k_ep100",
+  "val_every_epochs": 5,
+  "test_every_epochs": 0,
+  "patience_epochs": 20, "min_improvement": 0.01
+}

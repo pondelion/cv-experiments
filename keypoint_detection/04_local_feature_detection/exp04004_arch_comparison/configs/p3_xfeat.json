@@ -1,0 +1,13 @@
+{
+  "run_tag": "mnv4s_cocohomo2k_ep100",
+  "method": "p3_xfeat",
+  "model": {"teacher_checkpoint": "runs/p2_aliked_mnv4s_cocohomo2k_ep100/best.pt"},
+  "smoke_model": {"teacher_checkpoint": null},
+  "view_size": [800, 608],
+  "batch_size": 10,
+  "learning_rate": 0.0003,
+  "scheduler": "step",
+  "step_size": 30000,
+  "gamma": 0.5,
+  "steps": 160000
+}

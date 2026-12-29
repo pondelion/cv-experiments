@@ -1,0 +1,17 @@
+{
+  "method": "p5_rdd",
+  "model": {"stage": "detector", "descriptor_checkpoint": "runs/p5_rdd_s1_descriptor_cnxtt_cocohomo2k_ep100/best.pt"},
+  "smoke_model": {"descriptor_checkpoint": "runs/p5_rdd_s1_descriptor_cnxtt_cocohomo2k_ep100_SMOKETEST/best.pt", "pretrained_backbone": false},
+  "view_size": [800, 800],
+  "batch_size": 1,
+  "grad_accumulation": 32,
+  "optimizer": "AdamW",
+  "learning_rate": 0.0001,
+  "weight_decay": 0.0001,
+  "scheduler": "multistep",
+  "milestone_fractions": [0.6],
+  "gamma": 0.5,
+  "warmup_steps": 3000,
+  "max_grad_norm": 1.0,
+  "steps": 4800
+}

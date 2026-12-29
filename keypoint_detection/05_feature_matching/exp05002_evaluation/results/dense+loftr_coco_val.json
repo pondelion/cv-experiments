@@ -1,0 +1,28 @@
+{
+ "extractor": null,
+ "matcher": "loftr",
+ "benchmark": "coco_val",
+ "pairs": 500,
+ "max_keypoints": null,
+ "device": "cuda",
+ "threads": 2,
+ "summary": {
+  "H_error_ransac@1px": 0.1692,
+  "H_error_ransac@3px": 0.5215,
+  "H_error_ransac@5px": 0.6469,
+  "H_error_dlt@1px": 0.1123,
+  "H_error_dlt@3px": 0.2416,
+  "H_error_dlt@5px": 0.3142,
+  "mprec@1px": 0.727,
+  "mprec@3px": 0.965,
+  "mnum_matches": 2045.0,
+  "mnum_keypoints": 0.0,
+  "seconds_per_pair": 0.035327097319066525,
+  "viewpoint/H_error_ransac@1px": 0.1692,
+  "viewpoint/H_error_ransac@3px": 0.5215,
+  "viewpoint/H_error_ransac@5px": 0.6469,
+  "viewpoint/H_error_dlt@1px": 0.1123,
+  "viewpoint/H_error_dlt@3px": 0.2416,
+  "viewpoint/H_error_dlt@5px": 0.3142
+ }
+}

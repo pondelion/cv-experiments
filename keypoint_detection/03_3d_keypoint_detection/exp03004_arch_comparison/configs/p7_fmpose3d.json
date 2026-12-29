@@ -1,0 +1,3 @@
+{"base": "base", "method": "p7_fmpose3d", "two_d_stage": {"config": "keypoint_detection/03_3d_keypoint_detection/exp03004_arch_comparison/runs/s0_two_d_stage/config.json", "checkpoint": "keypoint_detection/03_3d_keypoint_detection/exp03004_arch_comparison/runs/s0_two_d_stage/best.pt"},
+ "optimizer": "Adam", "amsgrad": true, "learning_rate": 0.001, "weight_decay": 0.0, "batch_size": 256, "epochs": 80,
+ "scheduler": "exponential_epoch", "lr_gamma": 0.98, "lr_gamma_large": 0.8, "large_decay_every": 5, "max_grad_norm": null}

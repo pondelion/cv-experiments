@@ -6,6 +6,6 @@
   "people": 5382,
   "people_without_pseudo": [],
   "json": "datasets/sets/keypoint3d/coco_kpt3d_three_recipes_2k_v1_train.json",
-  "sha256": "23cd3a93071e99983af63127bcf4f32cb83cdd1740f3d1c56ba758cd9f1198b8",
+  "sha256": "6d9ae3a2006df21d147a63dd23a2808acd9519e2f3100645f9363ef225cbf30b",
   "pseudo_sha256": "8ce400d54c80c44cf005746cbbb39d6f1f88452fd78eb2722758900d04d0bfec"
 }

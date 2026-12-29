@@ -1,0 +1,13 @@
+{
+  "method": "p1_superpoint",
+  "model": {"stage": "magicpoint_coco", "labels_path": "runs/p1_superpoint_s1_magicpoint_shapes_cnxtt_synthshapes_50ksteps/labels.npz"},
+  "smoke_model": {"labels_path": "runs/p1_superpoint_s1_magicpoint_shapes_cnxtt_synthshapes_50ksteps_SMOKETEST/labels.npz"},
+  "view_size": [320, 240],
+  "batch_size": 32,
+  "learning_rate": 0.001,
+  "scheduler": "constant",
+  "max_grad_norm": null,
+  "steps": 18000,
+  "val_every": 0,
+  "test_every": 0
+}

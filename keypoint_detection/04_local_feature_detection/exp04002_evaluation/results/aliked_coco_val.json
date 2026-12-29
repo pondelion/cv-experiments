@@ -1,0 +1,26 @@
+{
+ "extractor": "aliked",
+ "benchmark": "coco_val",
+ "pairs": 500,
+ "max_keypoints": 1024,
+ "device": "cpu",
+ "summary": {
+  "H_error_ransac@1px": 0.1092,
+  "H_error_ransac@3px": 0.4086,
+  "H_error_ransac@5px": 0.5425,
+  "H_error_dlt@1px": 0.0036,
+  "H_error_dlt@3px": 0.0119,
+  "H_error_dlt@5px": 0.0181,
+  "mprec@1px": 0.543,
+  "mprec@3px": 0.808,
+  "mnum_matches": 497.0,
+  "mnum_keypoints": 1024.0,
+  "seconds_per_image": 0.7801622506131535,
+  "viewpoint/H_error_ransac@1px": 0.1092,
+  "viewpoint/H_error_ransac@3px": 0.4086,
+  "viewpoint/H_error_ransac@5px": 0.5425,
+  "viewpoint/H_error_dlt@1px": 0.0036,
+  "viewpoint/H_error_dlt@3px": 0.0119,
+  "viewpoint/H_error_dlt@5px": 0.0181
+ }
+}

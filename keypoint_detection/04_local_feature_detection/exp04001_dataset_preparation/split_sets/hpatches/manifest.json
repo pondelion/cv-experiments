@@ -1,0 +1,10 @@
+{
+ "source": "https://huggingface.co/datasets/vbalnt/hpatches/resolve/main/hpatches-sequences-release.zip",
+ "zip_bytes": 1279545572,
+ "zip_sha256": "99cf7e1ca167896eb4ca2fe3d903beff6566243a3c0c8e07a13a2596648ad670",
+ "root": "datasets/hpatches/hpatches-sequences-release",
+ "sequences": 116,
+ "illumination": 57,
+ "viewpoint": 59,
+ "incomplete_sequences": []
+}

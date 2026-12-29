@@ -1,0 +1,32 @@
+{
+ "coco_homography_train_20k_v1": {
+  "file": "datasets/sets/local_features/coco_homography_train_20k_v1.json",
+  "same_sha256": true,
+  "count": 20000
+ },
+ "coco_homography_val_500_v1": {
+  "file": "datasets/sets/local_features/coco_homography_val_500_v1.json",
+  "same_sha256": true,
+  "count": 500
+ },
+ "hpatches": {
+  "root": "datasets/hpatches/hpatches-sequences-release",
+  "same_counts": true,
+  "sequences": 116,
+  "illumination": 57,
+  "viewpoint": 59,
+  "incomplete_sequences": []
+ },
+ "megadepth1500": {
+  "root": "datasets/megadepth1500/megadepth1500",
+  "same_counts": true,
+  "pairs": 1500,
+  "views": 806,
+  "scenes": [
+   "0015",
+   "0022"
+  ],
+  "missing_views": [],
+  "missing_images": []
+ }
+}

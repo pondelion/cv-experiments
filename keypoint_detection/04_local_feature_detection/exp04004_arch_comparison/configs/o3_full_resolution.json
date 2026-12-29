@@ -1,0 +1,1 @@
+{"method": "o3_full_resolution", "batch_size": 4, "grad_accumulation": 2}

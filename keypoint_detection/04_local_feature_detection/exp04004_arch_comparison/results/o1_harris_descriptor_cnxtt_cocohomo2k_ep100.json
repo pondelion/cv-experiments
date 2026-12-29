@@ -1,0 +1,72 @@
+{
+ "id": "O1",
+ "name": "o1_harris_descriptor_cnxtt_cocohomo2k_ep100",
+ "epochs_max": 100,
+ "steps_max": 25000,
+ "steps_per_epoch": 250.0,
+ "selected_step": 6250,
+ "selected_epoch": 25.0,
+ "val_score": 0.36963333333333326,
+ "early_stop": {
+  "step": 11250,
+  "epoch": 45.0
+ },
+ "train_hours": 1.35,
+ "test": {
+  "coco_val": {
+   "H_error_ransac@1px": 0.084,
+   "H_error_ransac@3px": 0.4317,
+   "H_error_ransac@5px": 0.5932,
+   "H_error_dlt@1px": 0.0024,
+   "H_error_dlt@3px": 0.0101,
+   "H_error_dlt@5px": 0.0184,
+   "mprec@1px": 0.531,
+   "mprec@3px": 0.889,
+   "mnum_matches": 618.5,
+   "mnum_keypoints": 1024.0,
+   "seconds_per_image": 0.017083067947020025,
+   "viewpoint/H_error_ransac@1px": 0.084,
+   "viewpoint/H_error_ransac@3px": 0.4317,
+   "viewpoint/H_error_ransac@5px": 0.5932,
+   "viewpoint/H_error_dlt@1px": 0.0024,
+   "viewpoint/H_error_dlt@3px": 0.0101,
+   "viewpoint/H_error_dlt@5px": 0.0184
+  },
+  "hpatches": {
+   "H_error_ransac@1px": 0.3383,
+   "H_error_ransac@3px": 0.5413,
+   "H_error_ransac@5px": 0.6486,
+   "H_error_dlt@1px": 0.0172,
+   "H_error_dlt@3px": 0.0478,
+   "H_error_dlt@5px": 0.0797,
+   "mprec@1px": 0.32,
+   "mprec@3px": 0.801,
+   "mnum_matches": 618.5,
+   "mnum_keypoints": 1024.0,
+   "seconds_per_image": 0.02170433246296347,
+   "illumination/H_error_ransac@1px": 0.6496,
+   "illumination/H_error_ransac@3px": 0.7955,
+   "illumination/H_error_ransac@5px": 0.8595,
+   "illumination/H_error_dlt@1px": 0.0279,
+   "illumination/H_error_dlt@3px": 0.0784,
+   "illumination/H_error_dlt@5px": 0.1261,
+   "viewpoint/H_error_ransac@1px": 0.051,
+   "viewpoint/H_error_ransac@3px": 0.3071,
+   "viewpoint/H_error_ransac@5px": 0.4543,
+   "viewpoint/H_error_dlt@1px": 0.0082,
+   "viewpoint/H_error_dlt@3px": 0.021,
+   "viewpoint/H_error_dlt@5px": 0.0385
+  },
+  "megadepth1500": {
+   "rel_pose_error@5deg": 0.2463,
+   "rel_pose_error@10deg": 0.3855,
+   "rel_pose_error@20deg": 0.5172,
+   "mepi_prec@1e-4": 0.074,
+   "mepi_prec@5e-4": 0.248,
+   "mepi_prec@1e-3": 0.329,
+   "mnum_matches": 738.318,
+   "mnum_keypoints": 2048.0,
+   "seconds_per_image": 0.060565193461006854
+  }
+ }
+}
